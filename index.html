@@ -408,16 +408,23 @@ function evaluate(){
 }
 function sameMap(a,b){for(const k in a)if(!!a[k]!==!!b[k])return false;for(const k in b)if(!!a[k]!==!!b[k])return false;return true;}
 function solve(){
-  let R=null,stable=false;
-  for(let i=0;i<40;i++){
+  // Les relais changent d'état UN À LA FOIS, dans l'ordre du schéma (de haut en bas),
+  // comme en vrai où un relais colle toujours un peu avant l'autre.
+  let R=null,stable=false;const seen=new Set();S.flapTag=null;
+  const order=[];Object.keys(D.cells).map(k=>k.split(',').map(Number)).sort((a,b)=>a[0]-b[0]||a[1]-b[1]).forEach(([r,c])=>{const e=D.cells[r+','+c];if((e.type==='coil'||e.type==='timer')&&e.tag&&!order.includes(e.tag))order.push(e.tag);});
+  for(let i=0;i<200;i++){
     R=evaluate();
     const nc={};
     for(const[k,e]of Object.entries(D.cells))if((e.type==='coil'||e.type==='timer')&&e.tag)nc[e.tag]=nc[e.tag]||!!R.loadsOn[k];
     const pi={};for(const[k,e]of Object.entries(D.cells))if(e.type==='plcin'&&e.tag)pi[e.tag]=pi[e.tag]||!!R.loadsOn[k];
     const po={};for(const e of Object.values(D.cells))if(e.type==='plcout'&&e.tag){const n=e.tag.replace(/^Q/i,'I');po[e.tag]=!!S.plcForce[e.tag]||(!!(D.plc&&D.plc.copy)&&!!pi[n]);}
     S.plcIn=pi;
-    if(sameMap(nc,S.coils)&&sameMap(po,S.plcOut)){stable=true;break;}
-    S.coils=nc;S.plcOut=po;
+    const ch=order.find(t=>!!nc[t]!==!!S.coils[t]);
+    if(ch===undefined&&sameMap(po,S.plcOut)){stable=true;break;}
+    const sig=JSON.stringify(S.coils)+JSON.stringify(S.plcOut);
+    if(seen.has(sig)){S.flapTag=ch||null;break;}seen.add(sig);
+    if(ch!==undefined){S.coils=Object.assign({},S.coils,{[ch]:!!nc[ch]});}
+    else S.plcOut=po;
   }
   S.unstable=!stable;
   if(R.shorts.length){
@@ -1184,7 +1191,7 @@ function updatePanel(R,T){
   else if(es.length)bh=`<div class="ban err">🛑 <b>Arrêt d'urgence ${esc(es.join(', '))} enfoncé.</b> Clique dessus (schéma ou panneau) pour le réarmer.</div>`;
   else if(!S.power)bh='<div class="ban info">Le sectionneur principal est ouvert : aucun circuit n\'est alimenté.</div>';
   else if(D.secs.some(x=>S.pw[x.id]===false)||(triOn()&&S.pw.T===false)){const off=[...D.secs.filter(x=>S.pw[x.id]===false).map(x=>x.name),...(triOn()&&S.pw.T===false?[D.tri.name||'Triphasé']:[])];bh=`<div class="ban info">⏻ Alimentation coupée : <b>${esc(off.join(' · '))}</b></div>`;}
-  else if(S.unstable)bh='<div class="ban warn">⚠ Circuit instable : un relais se coupe lui-même (pompage). Vérifie tes contacts.</div>';
+  else if(S.unstable)bh=`<div class="ban warn">⚠ <b>${S.flapTag?'Le relais '+esc(S.flapTag):'Un relais'} n'arrive pas à se stabiliser :</b> dès qu'il colle, un de ses propres contacts lui coupe l'alimentation, alors il colle et décolle sans arrêt (en vrai, on l'entendrait claquer). Vérifie les contacts NF de ${S.flapTag?esc(S.flapTag):'ce relais'} placés dans sa propre ligne.</div>`;
   bh=UPDBAN+bh;
   const bn=$('banner');if(bn.dataset.h!==bh){bn.dataset.h=bh;bn.innerHTML=bh;const b=$('banFuse');if(b)b.onclick=replaceFuse;}
 }
@@ -1960,8 +1967,9 @@ document.getElementById('tabs').addEventListener('click',ev=>{const b=ev.target.
 window.addEventListener('hashchange',()=>{const p=profFromHash();if(p&&p!==PROF)switchProfile(p,true);});
 
 /* ---------- version et nouveautés ---------- */
-const VERSION='2.4';
+const VERSION='2.5';
 const CHANGELOG=[
+ ['2.5','Relais verrouillés entre eux',['Correction : deux relais qui se verrouillent mutuellement (contacts NF croisés) ne déclenchent plus un faux avertissement. Comme en vrai, le premier dans le schéma colle et bloque l\'autre.','Le message d\'un vrai relais instable est plus clair et nomme le relais en cause.']],
  ['2.4','Plusieurs circuits, chacun son alimentation',['☰ Menu → ➕ Ajouter un circuit : 24 V c.c., 24 V c.a., 120 V c.a., 120 V L1-N ou 240 V L1-L2, autant que tu veux.','Chaque circuit a son interrupteur dans le panneau (et un bouton ⏻ ON/OFF à côté de son titre en simulation) et son propre fusible.','Le sectionneur principal coupe encore tout.','Dans les réglages d\'un circuit (clique son titre en Montage) : alimentation rapide, nombre de lignes, monter, descendre ou supprimer.','Nouveaux exemples : 24 V c.c. + 24 V c.a., et trois circuits.']],
  ['2.3','Mises à jour plus rapides',['L\'app vérifie toute seule s\'il existe une nouvelle version et affiche un bouton « Mettre à jour ».','☰ Menu → 🔄 Rechercher une mise à jour, pour vérifier à la main.']],
  ['2.2','Enregistrer ses schémas',['☰ Menu → 💾 Enregistrer (Ctrl+S) garde le schéma dans ton appareil, avec un nom.','📂 Mes schémas (Ctrl+O) : ouvrir, renommer, supprimer, trié par onglet.','⬇️ Télécharger le fichier (.json) pour le garder ou le donner à quelqu\'un; sur téléphone, le partage permet de l\'enregistrer dans Fichiers ou Drive.','📄 Ouvrir un fichier recharge un schéma téléchargé, et ouvre le bon onglet.']],
