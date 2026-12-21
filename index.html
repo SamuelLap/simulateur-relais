@@ -106,6 +106,8 @@ header .btn.on{background:#ffb347;color:#16202b;border-color:#ffb347;font-weight
 .out.on .mot{border-color:#2f9e44;background:conic-gradient(#2f9e44 0 25%,transparent 0 50%,#2f9e44 0 75%,transparent 0);animation:spin .6s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
 .heat{width:16px;height:16px;flex:none;border-radius:3px;background:#e5e9ee;border:2px solid #9aa4af}.out.on .heat{background:#ff6a00;border-color:#b84a00;box-shadow:0 0 10px #ff6a00}
+#dfStatus .dfhist{display:block;font-weight:500;color:#55626f;margin-top:2px}
+.dfsuivi{max-height:55vh;overflow:auto;margin:8px 0}.dfsuivi table{width:100%;border-collapse:collapse;font-size:13px}.dfsuivi th,.dfsuivi td{border-bottom:1px solid #e5e9ef;padding:5px 6px;text-align:left;vertical-align:top}.dfsuivi th{position:sticky;top:0;background:#f5f7fa}
 #dayBan{position:fixed;left:50%;transform:translateX(-50%);bottom:18px;z-index:13;background:#16202b;color:#fff;border-radius:12px;padding:10px 12px;display:flex;gap:10px;align-items:center;box-shadow:0 10px 30px rgba(0,0,0,.3);font-size:13.5px;max-width:94vw}
 #dayBan[hidden]{display:none}#dayBan button{border:0;border-radius:8px;padding:7px 12px;font:inherit;font-size:13px;cursor:pointer}#dayBan #dayGo{background:#ffb347;color:#16202b;font-weight:700}#dayBan #dayX{background:transparent;color:#cbd5e1}
 .dfday{border:1px solid #ffe08a;background:#fffbea;border-radius:12px;padding:10px 12px;margin:10px 0}.dfday h4{margin:0 0 8px;font-size:14px}.dfday details{margin-top:8px}.dfday summary{cursor:pointer;font-weight:600;font-size:13px;margin-bottom:6px}
@@ -2071,8 +2073,10 @@ document.getElementById('tabs').addEventListener('click',ev=>{const b=ev.target.
 window.addEventListener('hashchange',()=>{const p=profFromHash();if(p&&p!==PROF)switchProfile(p,true);});
 
 /* ---------- version et nouveautés ---------- */
-const VERSION='2.17';
+const VERSION='2.19';
 const CHANGELOG=[
+ ['2.19','Corrections',['🚗 Plafonnier de l\'auto : les portes s\'ouvrent maintenant vers l\'extérieur.']],
+ ['2.18','Suivi des mises en situation',['🕓 Chaque mise en situation garde la date et l\'heure de la première réussite, le nombre de vérifications et la date du premier montage optimal.','📊 Nouveau bouton « Mon suivi » dans la liste des mises en situation : tableau de toutes tes réussites, que tu peux copier pour l\'envoyer à ton enseignant.']],
  ['2.17','Icônes NF corrigées',['Dans la palette, les fins de course et les capteurs NF sont maintenant dessinés fermés (au repos), comme sur le schéma.']],
  ['2.16','Section Capteurs dans la palette',['⏲ Nouvelle section « Capteurs » dans la palette (Relais, moteurs, automate) : pressostat, interrupteur à flotte, thermostat et interrupteur de débit, en NO et en NF.','Repères automatiques : PS1, FS1, TS1, FLS1…']],
  ['2.15','Capteurs physiques',['⏲ Nouveaux capteurs à deux fils : pressostat, interrupteur à flotte, thermostat et interrupteur de débit. Place une fin de course, puis choisis le « Type de capteur » dans ses propriétés.','Le symbole de la grandeur physique est dessiné sous le contact (actionnement par le bas).']],
@@ -2440,6 +2444,16 @@ function blankOf(sc){const rows=sc.secs.reduce((a,s)=>a+s.rows,0);return{cols:8,
 function idealOf(sc){const rows=sc.secs.reduce((a,s)=>a+s.rows,0);const o=mk(rows,sc.ideal.list,sc.ideal.links||[]);return{cols:8,rows,cells:o.cells,vlinks:o.vlinks,lineNames:{},secs:secsOf(sc)};}
 const defiKey=id=>'simrelais.defi.'+id;
 function doneMap(){try{return JSON.parse(localStorage.getItem('simrelais.defi.done')||'{}');}catch(_){return{};}}
+const HK='simrelais.defi.hist';
+function histMap(){try{return JSON.parse(localStorage.getItem(HK)||'{}');}catch(_){return{};}}
+function histRec(id,ok,opt){const m=histMap(),h=m[id]||(m[id]={t:0,n:0}),now=Date.now();h.t++;
+  if(ok){h.n++;if(!h.f){h.f=now;h.tf=h.t;}h.l=now;if(opt&&!h.o)h.o=now;}
+  try{localStorage.setItem(HK,JSON.stringify(m));}catch(_){}}
+function fmtTs(ts){const d=new Date(ts);return d.getDate()+' '+MOIS[d.getMonth()]+' '+d.getFullYear()+', '+d.getHours()+' h '+String(d.getMinutes()).padStart(2,'0');}
+function fmtD(ts){const d=new Date(ts);return d.getDate()+' '+MOIS[d.getMonth()];}
+function histTxt(id){const h=histMap()[id];if(!h)return'';
+  if(!h.n)return `${h.t} vérification${h.t>1?'s':''}, pas encore réussi`;
+  return `Réussi le ${fmtTs(h.f)} (${h.tf} vérification${h.tf>1?'s':''})`+(h.o&&h.o!==h.f?` · optimal le ${fmtTs(h.o)}`:'')+(h.n>1?` · réussi ${h.n} fois, dernière fois le ${fmtTs(h.l)}`:'');}
 function setDone(id,v){const m=doneMap();if((m[id]||0)<v){m[id]=v;try{localStorage.setItem('simrelais.defi.done',JSON.stringify(m));}catch(_){}if(id.startsWith('jour-')&&typeof rpSave==='function'){rpSave(rpGet());const b=$('dayBan');if(b)b.hidden=true;}}}
 function defiPrep(){
   let id=null;try{id=localStorage.getItem('simrelais.defi.cur');}catch(_){}
@@ -2566,6 +2580,7 @@ function verifyDefi(){
     cmp={nm,nb,extra,optimal:nm<=nb};
     setDone(sc.id,cmp.optimal?2:1);
   }
+  histRec(sc.id,ok,ok&&cmp.optimal);
   DEFI.lastRes={st,tests,ok,cmp};
   showResult();renderDefi();
 }
@@ -2608,19 +2623,19 @@ function closeDfModal(){$('dfModal').hidden=true;}
 $('dfModal').addEventListener('click',ev=>{if(ev.target.id==='dfModal')closeDfModal();});
 let pickLvl=0;
 function openPicker(){
-  const done=doneMap();
-  const card=sc=>`<button class="dfcard" data-defi="${sc.id}"><span class="ic">${sc.icon}</span><span class="tx"><b>${esc(sc.title)}</b><small>${esc(sc.sum)}</small><span class="meta"><span class="lvl" style="--c:${LVL[sc.lvl][1]}">${LVL[sc.lvl][0]}</span>${done[sc.id]===2?'<span class="dn">⭐ optimal</span>':done[sc.id]?'<span class="dn">✅ réussi</span>':''}${DEFI.sc&&DEFI.sc.id===sc.id?'<span class="cur">en cours</span>':''}</span><small class="from">${esc(sc.from)}</small></span></button>`;
+  const done=doneMap();let HM=histMap();
+  const card=sc=>`<button class="dfcard" data-defi="${sc.id}"><span class="ic">${sc.icon}</span><span class="tx"><b>${esc(sc.title)}</b><small>${esc(sc.sum)}</small><span class="meta"><span class="lvl" style="--c:${LVL[sc.lvl][1]}">${LVL[sc.lvl][0]}</span>${(()=>{const h=HM[sc.id],d=h&&h.f?' '+fmtD(h.f):'';return done[sc.id]===2?`<span class="dn">⭐ optimal${d}</span>`:done[sc.id]?`<span class="dn">✅ réussi${d}</span>`:'';})()}${DEFI.sc&&DEFI.sc.id===sc.id?'<span class="cur">en cours</span>':''}</span><small class="from">${esc(sc.from)}</small></span></button>`;
   const render=()=>{
     const list=DEFIS.filter(s=>!s.jour&&(!pickLvl||s.lvl===pickLvl));
     const days=dailyEntries(),t=todayStr(),today=days.find(e=>e.date===t),dn=doneMap();
-    const dayCard=e=>`<button class="dfcard day" data-day="${e.date}"><span class="ic">${esc(e.icon||'🌟')}</span><span class="tx"><b>${esc(e.title||'Défi du jour')}</b><small>${esc(e.sum||'')}</small><span class="meta"><span class="lvl" style="--c:${(LVL[e.lvl]||LVL[3])[1]}">${(LVL[e.lvl]||LVL[3])[0]}</span>${dn['jour-'+e.date]===2?'<span class="dn">⭐ optimal</span>':dn['jour-'+e.date]?'<span class="dn">✅ réussi</span>':''}</span><small class="from">${e.date===t?'Aujourd\'hui':'🌟 Défi du '+fmtDay(e.date)}</small></span></button>`;
+    const dayCard=e=>`<button class="dfcard day" data-day="${e.date}"><span class="ic">${esc(e.icon||'🌟')}</span><span class="tx"><b>${esc(e.title||'Défi du jour')}</b><small>${esc(e.sum||'')}</small><span class="meta"><span class="lvl" style="--c:${(LVL[e.lvl]||LVL[3])[1]}">${(LVL[e.lvl]||LVL[3])[0]}</span>${(()=>{const h=HM['jour-'+e.date],d=h&&h.f?' '+fmtD(h.f):'',v=dn['jour-'+e.date];return v===2?`<span class="dn">⭐ optimal${d}</span>`:v?`<span class="dn">✅ réussi${d}</span>`:'';})()}</span><small class="from">${e.date===t?'Aujourd\'hui':'🌟 Défi du '+fmtDay(e.date)}</small></span></button>`;
     const past=days.filter(e=>e.date!==t&&(!pickLvl||(e.lvl||3)===pickLvl)).sort((a,b)=>((a.lvl||3)-(b.lvl||3))||(a.date<b.date?1:-1));
     const dayH=`<div class="dfday"><h4>🌟 Défi du jour</h4>${today?dayCard(today):`<p class="dfnote">${DAILY.idx?'Le défi d\'aujourd\'hui n\'est pas encore publié. Reviens un peu plus tard!':'Chargement…'}</p>`}
       ${rpHTML()}</div>`;
     $('dfMBox').innerHTML=`<h3>🎯 Mises en situation</h3><p class="dfnote">Lis la mise en situation, monte le circuit avec le matériel fourni, essaie-le, puis vérifie-le. Tous les montages qui fonctionnent sont acceptés, et on te montre la meilleure option.</p>${dayH}
     <div class="dfflt">${['Tous',...LVL.slice(1).map(l=>l[0])].map((n,i)=>`<button data-lv="${i}" class="${pickLvl===i?'on':''}" ${i?`style="--c:${LVL[i][1]}"`:''}>${n}</button>`).join('')}</div>
-    <div class="dfgrid">${list.map(card).join('')}${past.map(dayCard).join('')}</div>${!list.length&&!past.length?'<p class="dfnote">Aucune mise en situation de ce niveau pour l\'instant.</p>':''}<div class="dfbtns"><button class="pri" id="dfPClose">Fermer</button></div>`;
-    $('dfPClose').onclick=closeDfModal;
+    <div class="dfgrid">${list.map(card).join('')}${past.map(dayCard).join('')}</div>${!list.length&&!past.length?'<p class="dfnote">Aucune mise en situation de ce niveau pour l\'instant.</p>':''}<div class="dfbtns"><button id="dfPHist">📊 Mon suivi</button><button class="pri" id="dfPClose">Fermer</button></div>`;
+    $('dfPClose').onclick=closeDfModal;$('dfPHist').onclick=openSuivi;
     $('dfMBox').querySelectorAll('[data-lv]').forEach(b=>b.onclick=()=>{pickLvl=+b.dataset.lv;render();});
     $('dfMBox').querySelectorAll('[data-defi]').forEach(b=>b.onclick=()=>{closeDfModal();if(!DEFI.sc||b.dataset.defi!==DEFI.sc.id)defiLoad(b.dataset.defi);});
     $('dfMBox').querySelectorAll('[data-day]').forEach(b=>b.onclick=()=>{closeDfModal();openDaily(b.dataset.day);});
@@ -2628,6 +2643,17 @@ function openPicker(){
   };
   $('dfModal').hidden=false;render();if(!DAILY.idx||!DAILY.fresh){DAILY.fresh=true;loadDailyIndex().then(()=>{if(!$('dfModal').hidden&&$('dfMBox').querySelector('.dfday'))render();});}
 }
+function suiviRows(){const H=histMap(),dn=doneMap(),days=(DAILY.idx&&DAILY.idx.defis)||[];
+  const name=id=>{const b=DEFIS.find(s=>s.id===id);if(b&&!b.jour)return[b.title,b.lvl];const e=days.find(x=>'jour-'+x.date===id);return e?['🌟 '+e.title+' ('+fmtDay(e.date)+')',e.lvl||3]:[id,0];};
+  return Object.entries(H).map(([id,h])=>{const[t,l]=name(id);return{id,t,l,h,v:dn[id]||0};}).sort((a,b)=>(b.h.l||0)-(a.h.l||0)||a.t.localeCompare(b.t));}
+function openSuivi(){const rows=suiviRows(),ok=rows.filter(r=>r.h.n),opt=rows.filter(r=>r.v===2);
+  $('dfMBox').innerHTML=`<h3>📊 Mon suivi des mises en situation</h3><p class="dfnote">${ok.length} réussie${ok.length>1?'s':''}, dont ${opt.length} optimale${opt.length>1?'s':''}. Le suivi est gardé sur cet appareil.</p>
+  ${rows.length?`<div class="dfsuivi"><table><tr><th>Mise en situation</th><th>Niveau</th><th>Résultat</th><th>1re réussite</th><th>Vérif.</th></tr>${rows.map(r=>`<tr><td>${esc(r.t)}</td><td>${r.l?`<span class="lvl" style="--c:${LVL[r.l][1]}">${LVL[r.l][0]}</span>`:''}</td><td>${r.v===2?'⭐ optimal':r.h.n?'✅ réussi':'🔧 pas encore'}</td><td>${r.h.f?fmtTs(r.h.f):'—'}</td><td>${r.h.t}</td></tr>`).join('')}</table></div>`:'<p class="dfnote">Aucune vérification pour l\'instant.</p>'}
+  <div class="dfbtns">${rows.length?'<button id="dfSCopy">📋 Copier le suivi</button>':''}<button id="dfSBack">↩ Retour</button><button class="pri" id="dfSClose">Fermer</button></div>`;
+  $('dfSBack').onclick=openPicker;$('dfSClose').onclick=closeDfModal;
+  if($('dfSCopy'))$('dfSCopy').onclick=()=>{const txt='Suivi des mises en situation – Simulateur à relais\n'+rows.map(r=>`${r.t} | ${r.l?LVL[r.l][0]:''} | ${r.v===2?'optimal':r.h.n?'réussi':'pas encore'} | ${r.h.f?fmtTs(r.h.f):'—'} | ${r.h.t} vérification(s)`).join('\n');
+    (navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(()=>toast('Suivi copié : colle-le dans un courriel ou un document.'),()=>toast('Copie impossible sur cet appareil.'));};
+  $('dfModal').hidden=false;}
 function renderDefi(){
   const sc=DEFI.sc;if(!sc)return;
   const L=LVL[sc.lvl];
@@ -2640,7 +2666,7 @@ function renderDefi(){
   $('dfKit').innerHTML='<ul>'+sc.kit.map(k=>`<li><b>${esc(k.tag)}</b> · ${esc(k.k==='relay'?`Relais, bobine ${k.V} V ${k.dc?'c.c.':'c.a.'}, 4 contacts`:k.k==='timer'?`Relais temporisé ${k.mode||'TON'} ${k.preset} s${k.desc?' : '+k.desc:''}`:k.k==='pb'?`Bouton-poussoir « ${k.desc} » (1 NO + 1 NF)`:k.k==='ls'?`${(SENS[k.sens]||SENS.fc)[0]} (1 NO + 1 NF) : ${k.desc}`:k.k==='pot'?`Potentiomètre ${k.R} Ω : ${k.desc}`:k.k==='es'?`Arrêt d'urgence à accrochage (bloc NF)${k.desc?' : '+k.desc:''}`:k.k==='sel'?`Sélecteur 2 positions : 1 = ${(k.pos||{})[1]||'?'}, 2 = ${(k.pos||{})[2]||'?'}${k.ret==='ressort'?' (à rappel)':''}`:k.k==='ol'?`Relais de surcharge : contact NF + élément thermique${k.desc?' ('+k.desc+')':''}`:k.desc)}</li>`).join('')+'</ul>'+
     '<p class="hint">Les circuits (sources) sont déjà prêts : '+sc.secs.map(s=>{const x=secsOf({secs:[s]})[0];return `${esc(x.name)}`;}).join(', ')+'.</p>';
   const R=DEFI.lastRes;
-  $('dfStatus').innerHTML=R?(R.ok?(R.cmp.optimal?'⭐ Montage réussi et optimal':'✅ Montage réussi'):'🔧 Dernière vérification : pas encore'):'';
+  $('dfStatus').innerHTML=(R?(R.ok?(R.cmp.optimal?'⭐ Montage réussi et optimal':'✅ Montage réussi'):'🔧 Dernière vérification : pas encore'):'')+(histTxt(sc.id)?`<small class="dfhist">🕓 ${histTxt(sc.id)}</small>`:'');
 }
 $('dfPick').onclick=openPicker;$('dfCheck').onclick=verifyDefi;$('dfIdeal').onclick=()=>showIdeal(false);
 $('dfStatus').onclick=()=>{if(DEFI.lastRes)showResult();};
@@ -2689,7 +2715,7 @@ const SCN={
   draw(c){const on=dOn('L1'),b=dFr('L1');c.fillStyle='#dfe5eb';c.fillRect(0,0,300,200);
     c.fillStyle='#3d6fb6';rr(c,100,14,100,168,26);c.fill();c.fillStyle='#bcd3ee';rr(c,110,34,80,30,8);c.fill();rr(c,112,140,76,24,8);c.fill();
     c.fillStyle=on?`rgba(255,240,170,${.35+.5*Math.min(1,b)})`:'#2b4f86';rr(c,110,66,80,72,6);c.fill();sBulb(c,150,102,6,on?Math.min(1,b*b):0);
-    const door=(x,open,lab,flip)=>{c.save();c.translate(x,72);c.rotate(open?(flip?.9:-.9):0);c.fillStyle='#2f5e9e';c.fillRect(flip?0:-8,0,8,58);c.restore();sT(c,lab,flip?255:45,102,'700 10px system-ui');sT(c,open?'ouverte':'fermée',flip?255:45,116,'600 10px system-ui',open?'#c2410c':'#2f9e44');};
+    const door=(x,open,lab,flip)=>{c.save();c.translate(x,72);c.rotate(open?(flip?-.9:.9):0);c.fillStyle='#2f5e9e';c.fillRect(flip?0:-8,0,8,58);c.restore();sT(c,lab,flip?250:50,148,'700 10px system-ui');sT(c,open?'ouverte':'fermée',flip?250:50,162,'600 10px system-ui',open?'#c2410c':'#2f9e44');};
     door(100,!S.ls.LS1,'Conducteur',false);door(200,!S.ls.LS2,'Passager',true);
     hitBox(10,40,110,110,()=>{S.ls.LS1=!S.ls.LS1;});hitBox(180,40,110,110,()=>{S.ls.LS2=!S.ls.LS2;});
     sT(c,'Clique une porte pour l\'ouvrir ou la fermer',150,192,'600 10.5px system-ui','#55626f');}},
