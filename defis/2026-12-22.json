@@ -1,0 +1,675 @@
+{
+ "lvl": 2,
+ "icon": "🗜️",
+ "title": "Le compresseur d'atelier",
+ "sum": "Réservoir d'air comprimé : pressostat, surchauffe, surcharge et maintien.",
+ "story": "Dans un garage, un compresseur remplit un <b>réservoir d'air comprimé</b>. On appuie sur <b>Marche</b> pour le mettre en service (contacteur <b>KM1</b>) et sur <b>Arrêt</b> pour le mettre hors service. En service, le moteur tourne tant que le pressostat <b>PS1</b> n'est pas actionné (<b>actionné = pression ≥ 120 psi</b>) ; il s'arrête à pleine pression et repart tout seul quand PS1 se relâche (pression redescendue sous 95 psi). Le voyant ambre <b>L1</b> s'allume quand le compresseur est en service et que le réservoir est à pleine pression. Le thermostat <b>TS1</b> (<b>actionné = tête du compresseur en surchauffe</b>) ou le relais de surcharge <b>OL1</b> mettent le compresseur hors service : il ne doit alors jamais repartir sans un nouvel appui sur Marche, et c’est pareil après une panne de courant. L’Arrêt a toujours priorité sur Marche.",
+ "hint": "Sépare les deux idées : ce qui met le compresseur <b>en service</b> (et qui doit le faire retomber pour de bon) et ce qui ne fait qu'<b>arrêter le moteur</b> pendant que la pression est suffisante. PS1 actionné = pression ≥ 120 psi.",
+ "secs": [
+  {
+   "id": "C",
+   "pre": "ca24",
+   "rows": 3,
+   "name": "Commande 24 V c.a."
+  },
+  {
+   "id": "P",
+   "pre": "ca120",
+   "rows": 1,
+   "name": "Puissance 120 V c.a."
+  }
+ ],
+ "kit": [
+  {
+   "k": "pb",
+   "tag": "PB1",
+   "desc": "Marche"
+  },
+  {
+   "k": "pb",
+   "tag": "PB2",
+   "desc": "Arrêt"
+  },
+  {
+   "k": "ls",
+   "sens": "pres",
+   "tag": "PS1",
+   "desc": "Pressostat (actionné = pression ≥ 120 psi)"
+  },
+  {
+   "k": "ls",
+   "sens": "temp",
+   "tag": "TS1",
+   "desc": "Thermostat de la tête (actionné = surchauffe)"
+  },
+  {
+   "k": "ol",
+   "tag": "OL1",
+   "desc": "Surcharge du moteur"
+  },
+  {
+   "k": "relay",
+   "tag": "KM1",
+   "desc": "Contacteur du compresseur",
+   "V": 24,
+   "dc": false
+  },
+  {
+   "k": "load",
+   "type": "lamp",
+   "tag": "L1",
+   "desc": "Voyant : réservoir plein",
+   "p": {
+    "Vn": 24,
+    "color": "A"
+   }
+  },
+  {
+   "k": "load",
+   "type": "motor",
+   "tag": "M1",
+   "desc": "Moteur du compresseur",
+   "p": {
+    "P": 1440,
+    "Vn": 120
+   }
+  }
+ ],
+ "tests": [
+  {
+   "t": "Remplissage et cycle du pressostat",
+   "steps": [
+    {
+     "m": "Au repos : tout est arrêté",
+     "ex": {
+      "M1": false,
+      "L1": false,
+      "KM1": false
+     }
+    },
+    {
+     "m": "Réservoir vide, sans appui sur Marche : rien ne démarre",
+     "wait": 1,
+     "ex": {
+      "M1": false,
+      "L1": false,
+      "KM1": false
+     }
+    },
+    {
+     "m": "Marche : le compresseur démarre",
+     "do": {
+      "press": "PB1"
+     },
+     "ex": {
+      "M1": true,
+      "L1": false,
+      "KM1": true
+     }
+    },
+    {
+     "m": "On relâche Marche : il continue",
+     "do": {
+      "release": "PB1"
+     },
+     "ex": {
+      "M1": true,
+      "L1": false,
+      "KM1": true
+     }
+    },
+    {
+     "m": "120 psi : le moteur s'arrête, voyant allumé, toujours en service",
+     "do": {
+      "ls": {
+       "PS1": true
+      }
+     },
+     "ex": {
+      "M1": false,
+      "L1": true,
+      "KM1": true
+     }
+    },
+    {
+     "m": "La pression redescend : le moteur repart tout seul",
+     "do": {
+      "ls": {
+       "PS1": false
+      }
+     },
+     "ex": {
+      "M1": true,
+      "L1": false,
+      "KM1": true
+     }
+    },
+    {
+     "m": "Arrêt : tout s'arrête",
+     "do": {
+      "press": "PB2"
+     },
+     "ex": {
+      "M1": false,
+      "L1": false,
+      "KM1": false
+     }
+    },
+    {
+     "m": "Le compresseur reste hors service",
+     "do": {
+      "release": "PB2"
+     },
+     "wait": 2,
+     "ex": {
+      "M1": false,
+      "L1": false,
+      "KM1": false
+     }
+    }
+   ]
+  },
+  {
+   "t": "Mise en service à pleine pression",
+   "steps": [
+    {
+     "m": "Réservoir plein, hors service : voyant éteint",
+     "do": {
+      "ls": {
+       "PS1": true
+      }
+     },
+     "ex": {
+      "M1": false,
+      "L1": false,
+      "KM1": false
+     }
+    },
+    {
+     "m": "Marche : en service, le moteur ne tourne pas, voyant allumé",
+     "do": {
+      "press": "PB1"
+     },
+     "ex": {
+      "M1": false,
+      "L1": true,
+      "KM1": true
+     }
+    },
+    {
+     "m": "",
+     "do": {
+      "release": "PB1"
+     },
+     "ex": {
+      "M1": false,
+      "L1": true,
+      "KM1": true
+     }
+    },
+    {
+     "m": "On utilise de l'air : le moteur démarre",
+     "do": {
+      "ls": {
+       "PS1": false
+      }
+     },
+     "ex": {
+      "M1": true,
+      "L1": false,
+      "KM1": true
+     }
+    },
+    {
+     "m": "",
+     "do": {
+      "ls": {
+       "PS1": true
+      }
+     },
+     "ex": {
+      "M1": false,
+      "L1": true,
+      "KM1": true
+     }
+    },
+    {
+     "m": "Arrêt à pleine pression : le voyant s'éteint",
+     "do": {
+      "press": "PB2"
+     },
+     "ex": {
+      "M1": false,
+      "L1": false,
+      "KM1": false
+     }
+    },
+    {
+     "m": "Arrêt et Marche ensemble : l'Arrêt l'emporte",
+     "do": {
+      "press": "PB1"
+     },
+     "ex": {
+      "M1": false,
+      "L1": false,
+      "KM1": false
+     }
+    },
+    {
+     "m": "",
+     "do": {
+      "release": [
+       "PB1",
+       "PB2"
+      ]
+     },
+     "ex": {
+      "M1": false,
+      "L1": false,
+      "KM1": false
+     }
+    },
+    {
+     "m": "La pression baisse hors service : rien ne démarre",
+     "do": {
+      "ls": {
+       "PS1": false
+      }
+     },
+     "ex": {
+      "M1": false,
+      "L1": false,
+      "KM1": false
+     }
+    }
+   ]
+  },
+  {
+   "t": "Surchauffe de la tête",
+   "steps": [
+    {
+     "m": "",
+     "do": {
+      "press": "PB1"
+     }
+    },
+    {
+     "m": "",
+     "do": {
+      "release": "PB1"
+     },
+     "ex": {
+      "M1": true,
+      "L1": false,
+      "KM1": true
+     }
+    },
+    {
+     "m": "TS1 actionné : tout s'arrête",
+     "do": {
+      "ls": {
+       "TS1": true
+      }
+     },
+     "ex": {
+      "M1": false,
+      "L1": false,
+      "KM1": false
+     }
+    },
+    {
+     "m": "Marche est sans effet tant que la tête est chaude",
+     "do": {
+      "press": "PB1"
+     },
+     "ex": {
+      "M1": false,
+      "L1": false,
+      "KM1": false
+     }
+    },
+    {
+     "m": "",
+     "do": {
+      "release": "PB1"
+     }
+    },
+    {
+     "m": "La tête refroidit : rien ne repart tout seul",
+     "do": {
+      "ls": {
+       "TS1": false
+      }
+     },
+     "wait": 2,
+     "ex": {
+      "M1": false,
+      "L1": false,
+      "KM1": false
+     }
+    },
+    {
+     "m": "Marche redémarre le compresseur",
+     "do": {
+      "press": "PB1"
+     },
+     "ex": {
+      "M1": true,
+      "L1": false,
+      "KM1": true
+     }
+    },
+    {
+     "m": "",
+     "do": {
+      "release": "PB1"
+     },
+     "ex": {
+      "M1": true,
+      "L1": false,
+      "KM1": true
+     }
+    }
+   ]
+  },
+  {
+   "t": "Surcharge du moteur",
+   "steps": [
+    {
+     "m": "",
+     "do": {
+      "press": "PB1"
+     }
+    },
+    {
+     "m": "",
+     "do": {
+      "release": "PB1"
+     },
+     "ex": {
+      "M1": true,
+      "L1": false,
+      "KM1": true
+     }
+    },
+    {
+     "m": "OL1 déclenche : tout s'arrête",
+     "do": {
+      "ol": {
+       "OL1": true
+      }
+     },
+     "ex": {
+      "M1": false,
+      "L1": false,
+      "KM1": false
+     }
+    },
+    {
+     "m": "Marche est sans effet tant que OL1 est déclenché",
+     "do": {
+      "press": "PB1"
+     },
+     "ex": {
+      "M1": false,
+      "L1": false,
+      "KM1": false
+     }
+    },
+    {
+     "m": "",
+     "do": {
+      "release": "PB1"
+     }
+    },
+    {
+     "m": "OL1 réarmé : rien ne repart tout seul",
+     "do": {
+      "ol": {
+       "OL1": false
+      }
+     },
+     "wait": 2,
+     "ex": {
+      "M1": false,
+      "L1": false,
+      "KM1": false
+     }
+    }
+   ]
+  },
+  {
+   "t": "Panne de courant",
+   "steps": [
+    {
+     "m": "",
+     "do": {
+      "press": "PB1"
+     }
+    },
+    {
+     "m": "",
+     "do": {
+      "release": "PB1"
+     },
+     "ex": {
+      "M1": true,
+      "L1": false,
+      "KM1": true
+     }
+    },
+    {
+     "m": "Coupure de courant : tout s'arrête",
+     "do": {
+      "power": false
+     },
+     "ex": {
+      "M1": false,
+      "L1": false,
+      "KM1": false
+     }
+    },
+    {
+     "m": "Le courant revient : le compresseur ne repart pas tout seul",
+     "do": {
+      "power": true
+     },
+     "wait": 2,
+     "ex": {
+      "M1": false,
+      "L1": false,
+      "KM1": false
+     }
+    }
+   ]
+  }
+ ],
+ "ideal": {
+  "list": [
+   [
+    0,
+    0,
+    "pbnf",
+    {
+     "tag": "PB2",
+     "desc": "Arrêt"
+    }
+   ],
+   [
+    0,
+    1,
+    "lsnf",
+    {
+     "tag": "TS1",
+     "desc": "Thermostat de la tête (actionné = surchauffe)",
+     "sens": "temp"
+    }
+   ],
+   [
+    0,
+    2,
+    "ol",
+    {
+     "tag": "OL1",
+     "desc": ""
+    }
+   ],
+   [
+    0,
+    3,
+    "pbno",
+    {
+     "tag": "PB1",
+     "desc": "Marche"
+    }
+   ],
+   [
+    0,
+    4,
+    "wire"
+   ],
+   [
+    0,
+    5,
+    "coil",
+    {
+     "tag": "KM1",
+     "desc": "Contacteur",
+     "Vn": 24
+    }
+   ],
+   [
+    0,
+    [
+     6,
+     7
+    ],
+    "wire"
+   ],
+   [
+    1,
+    3,
+    "no",
+    {
+     "tag": "KM1",
+     "desc": "Maintien"
+    }
+   ],
+   [
+    2,
+    0,
+    "no",
+    {
+     "tag": "KM1",
+     "desc": ""
+    }
+   ],
+   [
+    2,
+    1,
+    "lsno",
+    {
+     "tag": "PS1",
+     "desc": "Pressostat (actionné = pression ≥ 120 psi)",
+     "sens": "pres"
+    }
+   ],
+   [
+    2,
+    [
+     2,
+     5
+    ],
+    "wire"
+   ],
+   [
+    2,
+    6,
+    "lamp",
+    {
+     "tag": "L1",
+     "desc": "Réservoir plein",
+     "Vn": 24,
+     "color": "A"
+    }
+   ],
+   [
+    2,
+    7,
+    "wire"
+   ],
+   [
+    3,
+    0,
+    "no",
+    {
+     "tag": "KM1",
+     "desc": ""
+    }
+   ],
+   [
+    3,
+    1,
+    "lsnf",
+    {
+     "tag": "PS1",
+     "desc": "Pressostat (actionné = pression ≥ 120 psi)",
+     "sens": "pres"
+    }
+   ],
+   [
+    3,
+    2,
+    "olh",
+    {
+     "tag": "OL1",
+     "desc": ""
+    }
+   ],
+   [
+    3,
+    [
+     3,
+     5
+    ],
+    "wire"
+   ],
+   [
+    3,
+    6,
+    "motor",
+    {
+     "tag": "M1",
+     "desc": "Compresseur",
+     "P": 1440,
+     "Vn": 120
+    }
+   ],
+   [
+    3,
+    7,
+    "wire"
+   ]
+  ],
+  "links": [
+   "0,3",
+   "0,4"
+  ]
+ },
+ "keys": [
+  "<b>Maintien</b> : PB1 fait coller KM1, et un contact NO de KM1 en parallèle sur PB1 le garde en service.",
+  "PB2 (NF), TS1 (NF) et le contact NF d'OL1 sont <b>en série avant le maintien</b> : KM1 retombe et rien ne repart sans un nouvel appui sur Marche.",
+  "Le contact <b>NF de PS1</b> est dans la puissance, <b>hors du maintien</b> : à 120 psi le moteur s'arrête, mais KM1 reste collé et le moteur repart tout seul quand la pression baisse.",
+  "Le même pressostat fournit un contact <b>NO</b> pour le voyant L1, en série avec un contact de KM1."
+ ],
+ "qs": [
+  [
+   "Courant du moteur du compresseur",
+   "12 A (1440 W ÷ 120 V), en alternatif."
+  ],
+  [
+   "Pourquoi PS1 ne doit-il pas être dans le maintien de KM1 ?",
+   "Il ferait retomber KM1 à 120 psi : il faudrait réappuyer sur Marche à chaque baisse de pression."
+  ]
+ ]
+}
