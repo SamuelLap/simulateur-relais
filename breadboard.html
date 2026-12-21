@@ -29,6 +29,14 @@ header h1{font-size:18px;margin:0 10px 0 0;font-weight:700}
 select.btn{padding:0 8px}
 label.chk{display:flex;align-items:center;gap:6px;color:var(--mut);cursor:pointer;padding:0 6px}
 label.chk input{width:20px;height:20px}
+.sp{flex:1}
+#menu{position:fixed;right:12px;top:66px;z-index:40;background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:0 14px 34px rgba(0,0,0,.5);padding:8px;width:290px;max-height:calc(100dvh - 80px);overflow:auto}
+#menu[hidden]{display:none}
+#menu h4{margin:8px 8px 4px;font-size:11px;text-transform:uppercase;letter-spacing:.8px;color:var(--mut)}
+#menu select{width:100%;min-height:42px;border-radius:9px;border:1px solid var(--line);background:var(--panel2);color:var(--txt);font:inherit;padding:0 8px;margin:2px 0 4px}
+#menu .mi{display:flex;align-items:center;gap:10px;width:100%;border:0;background:none;color:var(--txt);font:inherit;font-size:14.5px;text-align:left;padding:10px;border-radius:8px;cursor:pointer}
+#menu .mi:hover{background:var(--panel2)}#menu .mi.bad{color:#ff8a8a}
+#menu .mi input{width:20px;height:20px;accent-color:var(--acc)}
 #palette{background:var(--panel);border-right:1px solid var(--line);padding:8px;display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:70px;gap:6px;align-content:start;overflow-y:auto}
 .tool{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border-radius:12px;border:1px solid var(--line);background:var(--panel2);color:var(--txt);cursor:pointer;font:inherit;font-size:12px;font-weight:600;padding:2px;touch-action:manipulation}
 .tool svg{width:48px;height:28px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
@@ -70,6 +78,11 @@ input[type=range]{width:100%;height:36px;accent-color:var(--acc)}
  body{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto minmax(0,1fr)}
  header{padding:6px 8px;min-height:56px}header h1{display:none}
  header .btn{min-height:40px;padding:0 10px;font-size:14px}
+ #btnFromSch{font-size:0}#btnFromSch::before{content:'📐→🍞';font-size:15px}
+ #menu{top:60px;right:8px}
+ #btnMenu{font-size:0;padding:0 12px}#btnMenu::before{content:'☰';font-size:19px}
+ .sub a{padding:8px 8px;font-size:13px}
+ header{gap:5px;padding:6px 6px}
  #palette{display:flex;overflow-x:auto;overflow-y:hidden;border-right:0;border-bottom:1px solid var(--line);padding:6px;gap:6px}
  #palette .tool{flex:none;width:66px;height:60px;font-size:11px}
  #hint{left:8px;right:8px;top:8px;bottom:auto;max-width:none;font-size:12.5px;padding:6px 10px}
@@ -84,7 +97,15 @@ input[type=range]{width:100%;height:36px;accent-color:var(--acc)}
 <header>
   <h1>🍞 Breadboard</h1>
   <div class="sub"><a href="electronique.html">📐 Schéma</a><a class="on" href="breadboard.html">🍞 Breadboard</a></div>
-  <select class="btn" id="examples" title="Charger un montage d'exemple">
+  <button class="btn" id="btnUndo" title="Annuler (Ctrl+Z)">↶</button>
+  <button class="btn" id="btnFromSch" title="Prend le schéma de l'onglet Schéma et le monte sur le Breadboard">📐→🍞 Depuis le schéma</button>
+  <span class="sp"></span>
+  <button class="btn" id="btnMenu">☰ Menu</button>
+  <input type="file" id="fileIn" accept=".json,application/json" hidden>
+</header>
+<div id="menu" hidden>
+  <h4>Montage</h4>
+  <select id="examples" title="Charger un montage d'exemple">
     <option value="">Exemples…</option>
     <option value="led">1. LED + résistance</option>
     <option value="div">2. Diviseur de tension</option>
@@ -96,18 +117,17 @@ input[type=range]{width:100%;height:36px;accent-color:var(--acc)}
     <option value="rc">8. Charge d'un condensateur (RC)</option>
     <option value="bz">9. Avertisseur sonore (buzzer)</option>
   </select>
-  <button class="btn" id="btnFromSch" title="Prend le schéma de l'onglet Schéma et le monte sur le Breadboard">📐→🍞 Depuis le schéma</button>
-  <button class="btn" id="btnUndo">↶ Annuler</button>
-  <button class="btn bad" id="btnClear">Tout effacer</button>
-  <button class="btn" id="btnOpen">Ouvrir…</button>
-  <button class="btn" id="btnSave">Enregistrer</button>
-  <label class="chk"><input type="checkbox" id="chkLabels" checked>Étiquettes broches</label>
-  <label class="chk" title="Colore chaque rangée selon sa tension"><input type="checkbox" id="chkVolt" checked>Tensions</label>
-  <label class="chk" title="Au survol d'un trou, montre tous les trous reliés électriquement"><input type="checkbox" id="chkNet" checked>Liaisons</label>
-  <label class="chk"><input type="checkbox" id="chkSound" checked>🔊 Son</label>
-  <input type="file" id="fileIn" accept=".json,application/json" hidden>
-</header>
-<nav id="tabs"><a href="index.html#relais">⚡ Relais</a><a class="on" href="electronique.html">🔌 Électronique</a><a href="index.html#mono">🌀 Moteur monophasé</a><a href="index.html#triphase">⚙️ Moteur triphasé</a><a href="index.html#automate">🖥️ Automate</a></nav>
+  <button class="mi bad" id="btnClear">🗑 Tout effacer</button>
+  <h4>Fichier</h4>
+  <button class="mi" id="btnOpen">📂 Ouvrir…</button>
+  <button class="mi" id="btnSave">💾 Enregistrer</button>
+  <h4>Affichage</h4>
+  <label class="mi"><input type="checkbox" id="chkLabels" checked>Étiquettes des broches</label>
+  <label class="mi" title="Colore chaque rangée selon sa tension"><input type="checkbox" id="chkVolt" checked>Tensions sur les rangées</label>
+  <label class="mi" title="Au survol d'un trou, montre tous les trous reliés électriquement"><input type="checkbox" id="chkNet" checked>Liaisons au survol</label>
+  <label class="mi"><input type="checkbox" id="chkSound" checked>🔊 Son du buzzer</label>
+</div>
+<nav id="tabs"><a href="index.html#relais">⚡ Relais</a><a href="index.html#defis">🎯 Mises en situation</a><a class="on" href="electronique.html">🔌 Électronique</a><a href="index.html#mono">🌀 Moteur monophasé</a><a href="index.html#triphase">⚙️ Moteur triphasé</a><a href="index.html#automate">🖥️ Automate</a></nav>
 <nav id="palette"></nav>
 <main id="stage">
   <svg id="svg" xmlns="http://www.w3.org/2000/svg" viewBox="-290 -20 960 440">
@@ -1526,6 +1546,13 @@ function importFromSchema(){
   toast(m,!r.skip.length);clearTimeout(toastT);toastT=setTimeout(()=>$('#toast').style.display='none',r.skip.length||r.notes.length?14000:7000);
   try{localStorage.removeItem('simelec.xfer');}catch(_){}
 }
+/* ---------- menu ---------- */
+(function(){const m=$('#menu'),b=$('#btnMenu');
+  b.onclick=ev=>{ev.stopPropagation();m.hidden=!m.hidden;};
+  document.addEventListener('pointerdown',ev=>{if(!m.hidden&&!m.contains(ev.target)&&ev.target!==b)m.hidden=true;});
+  m.addEventListener('click',ev=>{if(ev.target.closest('button.mi'))m.hidden=true;});
+  $('#examples').addEventListener('change',()=>{m.hidden=true;});
+})();
 $('#btnFromSch').onclick=()=>{location.href='electronique.html#tobb';};
 (function(){let st=null;try{st=localStorage.getItem(BBKEY);}catch(_){}
   try{if(st){loadState(st);if(!S.comps.length)loadExample('led');}else loadExample('led');}catch(_){loadExample('led');}
