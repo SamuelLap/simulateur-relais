@@ -1366,7 +1366,7 @@ function buildPalette(){
   pal.querySelectorAll('canvas[data-icon]').forEach(c=>{
     c.width=60*dpr;c.height=36*dpr;const x=c.getContext('2d');x.setTransform(dpr*.7,0,0,dpr*.7,0,0);
     const kt=KIT[c.dataset.icon],sk=SKIT[c.dataset.icon],type=kt?kt.type:sk?sk[0]:(TRI_ICON[c.dataset.icon]||c.dataset.icon),e={type,tag:'',mode:'TON',color:kt&&kt.p.color||'V',pos:1,sens:kt?kt.p.sens:sk?sk[1]:undefined};
-    drawEl(x,e,0,26,86,{lc:DEAD,rc:DEAD,sc:INK,closed:false,live:false,on:type==='lamp'||type==='bulb',progress:type==='timer'?.6:0,fl:false,t:0,pressed:false,mode:'TON',icon:true});
+    drawEl(x,e,0,26,86,{lc:DEAD,rc:DEAD,sc:INK,closed:type==='lsnf',live:false,on:type==='lamp'||type==='bulb',progress:type==='timer'?.6:0,fl:false,t:0,pressed:false,mode:'TON',icon:true});
   });
   pal.querySelectorAll('.tool').forEach(b=>{const id=b.dataset.tool;if((TYPES[id]&&id!=='wire')||KIT[id]||SKIT[id]||(TRI_TOOLS.has(id)&&id!=='tw'&&id!=='tlink'))b.dataset.drag='1';});
   if(pal.dataset.bound){setTool('select');return;}pal.dataset.bound='1';
@@ -2071,8 +2071,9 @@ document.getElementById('tabs').addEventListener('click',ev=>{const b=ev.target.
 window.addEventListener('hashchange',()=>{const p=profFromHash();if(p&&p!==PROF)switchProfile(p,true);});
 
 /* ---------- version et nouveautés ---------- */
-const VERSION='2.16';
+const VERSION='2.17';
 const CHANGELOG=[
+ ['2.17','Icônes NF corrigées',['Dans la palette, les fins de course et les capteurs NF sont maintenant dessinés fermés (au repos), comme sur le schéma.']],
  ['2.16','Section Capteurs dans la palette',['⏲ Nouvelle section « Capteurs » dans la palette (Relais, moteurs, automate) : pressostat, interrupteur à flotte, thermostat et interrupteur de débit, en NO et en NF.','Repères automatiques : PS1, FS1, TS1, FLS1…']],
  ['2.15','Capteurs physiques',['⏲ Nouveaux capteurs à deux fils : pressostat, interrupteur à flotte, thermostat et interrupteur de débit. Place une fin de course, puis choisis le « Type de capteur » dans ses propriétés.','Le symbole de la grandeur physique est dessiné sous le contact (actionnement par le bas).']],
  ['2.14','Défi du jour pour tous les niveaux',['🌟 Le défi du jour change de niveau selon le jour de la semaine : Facile (lundi, samedi), Intermédiaire (mardi, jeudi), Avancé (mercredi, dimanche) et Expert (vendredi).','📚 Les défis des jours précédents restent dans la banque des mises en situation, classés avec les autres par niveau, pour les refaire en tout temps.']],
