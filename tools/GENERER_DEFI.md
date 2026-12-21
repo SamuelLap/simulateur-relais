@@ -54,6 +54,10 @@ termes du métier (contacteur, relais de surcharge, fin de course, sélecteur, m
 - **Matériel riche** (Avancé et Expert) : 6 à 12 éléments, plusieurs commandes, au moins un relais ou une minuterie;
   n'hésite pas à utiliser 2–4 relais, des minuteries TON/TOF, un arrêt d'urgence, un sélecteur,
   un relais de surcharge. Tout doit servir dans la solution idéale.
+- **Capteurs** : utilise des capteurs physiques à deux fils (pressostat, flotte, thermostat, débit) quand la
+  situation s'y prête. Dis toujours dans `desc` et dans `story` ce que veut dire « actionné »
+  (ex. « PS1 actionné = pression ≥ 120 psi », « FS1 actionné = réservoir plein »). Dans les tests, on les
+  actionne avec `"ls"` comme une fin de course.
 - **Sécurité** quand c'est réaliste : arrêt d'urgence et Arrêt en série avant le maintien, la machine ne
   redémarre jamais toute seule, verrouillages électriques entre sens opposés.
 - **Tensions** : commande en 24 V c.a. (`ca24`) ou 24 V c.c. (`cc24`); puissance en 120 V c.a. (`ca120`,
@@ -92,6 +96,7 @@ termes du métier (contacteur, relais de surcharge, fin de course, sélecteur, m
 |---|---|---|
 | `pb` | `{"k":"pb","tag":"PB1","desc":"Marche"}` (option `"ret":"maintenu"` = bouton à accrochage) | 1 NO (`pbno`) + 1 NF (`pbnf`) |
 | `ls` | `{"k":"ls","tag":"LS1","desc":"Porte (actionné = fermée)"}` (option `"ret":"ressort"`) | 1 NO (`lsno`) + 1 NF (`lsnf`) |
+| `ls` capteur | `{"k":"ls","sens":"pres","tag":"PS1","desc":"Pression ≥ 120 psi"}` — `sens` : `pres` (pressostat, repère PS), `niv` (flotte, FS), `temp` (thermostat, TS), `deb` (débit, FLS); `fc` = fin de course (défaut) | 1 NO + 1 NF, actionné par le bas; dans `ideal`, ajoute `"sens"` dans les props (`[r,c,"lsnf",{"tag":"PS1","desc":"…","sens":"pres"}]`) |
 | `es` | `{"k":"es","tag":"AU1","desc":"Arrêt d'urgence"}` | 2 blocs NF (`estop`) |
 | `sel` | `{"k":"sel","tag":"SS1","desc":"Mode","pos":{"1":"Manuel","2":"Auto"}}` | 2 contacts fermés en pos. 1, 2 en pos. 2 (`sel` avec `"pos":1` ou `2`) |
 | `ol` | `{"k":"ol","tag":"OL1","desc":"Surcharge du moteur"}` | 1 contact NF (`ol`) + 1 élément thermique (`olh`, dans la puissance) |

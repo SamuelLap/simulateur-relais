@@ -70,6 +70,8 @@ def verifier_format(o):
             err.append(f"matériel : type inconnu {k.get('k')}")
         if not re.fullmatch(r'[A-Z]{1,4}\d{0,2}', str(k.get('tag', ''))):
             err.append(f"repère invalide : {k.get('tag')}")
+        if k.get('k') == 'ls' and k.get('sens', 'fc') not in ('fc', 'pres', 'niv', 'temp', 'deb'):
+            err.append(f"capteur {k.get('tag')} : sens doit être fc, pres, niv, temp ou deb")
         if k.get('k') == 'load' and k.get('type') not in ('lamp', 'motor', 'heater', 'bulb', 'coil'):
             err.append(f"charge {k.get('tag')} : type invalide")
         if k.get('k') == 'timer' and (k.get('mode', 'TON') not in ('TON', 'TOF') or not 0.5 <= float(k.get('preset', 0)) <= 30):
