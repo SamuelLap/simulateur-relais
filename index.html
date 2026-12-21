@@ -756,6 +756,7 @@ function draw(R,fl,t,T,tfl){
       else if(e.type==='pbno')tg+=' NO';else if(e.type==='pbnf')tg+=' NF';
       else if(e.type==='lsno')tg+=' NO';else if(e.type==='lsnf')tg+=' NF';
       else if(e.type==='sel')tg+=' · pos. '+(e.pos||1);
+      {const rk=RET_KIND(e.type);if(rk&&(e.ret||RET_DEF[rk])!==RET_DEF[rk])tg+=rk==='pb'?' ⏸':' ↺';}
       fitText(ctx,tg,xc,(e.type==='sel'||e.type==='pbno'||e.type==='estop')?top-7:(e.type==='motor'?top-3:top),mw,'700 11.5px system-ui',INK);
       fitText(ctx,e.desc,xc,(e.type==='tno'||e.type==='tnf'||e.type==='ol')?bot+4:bot,mw,'11px system-ui','#6b7785');
       if(e.type==='estop'&&S.estop[e.tag]){ctx.font='700 11px system-ui';ctx.fillStyle=HOT;ctx.fillText('ENFONCÉ',xc,y-49);}
@@ -811,11 +812,28 @@ function paint(h){
   else if(painting==='erase'){delete D.cells[h.key];if(selected===h.key){selected=null;renderProps();}}
   changed();
 }
+/* ---------- action à ressort ou maintenue ---------- */
+const RET_DEF={pb:'ressort',ls:'maintenu',sel:'maintenu'};
+const RET_TYPES={pb:['pbno','pbnf'],ls:['lsno','lsnf'],sel:['sel']};
+const RET_KIND=t=>t==='pbno'||t==='pbnf'?'pb':t==='lsno'||t==='lsnf'?'ls':t==='sel'?'sel':null;
+function retOf(kind,t){
+  for(const g of[D.cells,D.tri&&D.tri.cells])if(g)for(const e of Object.values(g))if(e.tag===t&&RET_TYPES[kind].includes(e.type)&&e.ret)return e.ret;
+  return RET_DEF[kind];
+}
+let heldIn=null;
+function inputDown(kind,t,ev){
+  const ret=retOf(kind,t);
+  if(kind==='pb'){if(ret==='maintenu'){S.latched[t]=!S.latched[t];S.pressed[t]=false;return;}pressPB(t,ev);return;}
+  if(ret==='ressort'){heldIn={kind,t};if(kind==='ls')S.ls[t]=true;else S.sel[t]=2;return;}
+  if(kind==='ls')S.ls[t]=!S.ls[t];else S.sel[t]=(S.sel[t]||1)===1?2:1;
+}
+function inputUp(){if(heldIn){if(heldIn.kind==='ls')S.ls[heldIn.t]=false;else S.sel[heldIn.t]=1;heldIn=null;}}
+window.addEventListener('pointerup',inputUp);window.addEventListener('pointercancel',inputUp);
 function actOn(e,ev){
   const t=e.tag;if(!t)return;
-  if(e.type==='pbno'||e.type==='pbnf')pressPB(t,ev);
-  else if(e.type==='sel')S.sel[t]=(S.sel[t]||1)===1?2:1;
-  else if(e.type==='lsno'||e.type==='lsnf')S.ls[t]=!S.ls[t];
+  if(e.type==='pbno'||e.type==='pbnf')inputDown('pb',t,ev);
+  else if(e.type==='sel')inputDown('sel',t,ev);
+  else if(e.type==='lsno'||e.type==='lsnf')inputDown('ls',t,ev);
   else if(e.type==='ol'||e.type==='olh')S.ol[t]=!S.ol[t];
   else if(e.type==='estop')S.estop[t]=!S.estop[t];
   else if(e.type==='ds')S.ds[t]=S.ds[t]===false;
@@ -828,7 +846,7 @@ function pressPB(t,ev){
   S.pressed[t]=true;heldPB=t;clearTimeout(lpTimer);
   if(ev&&ev.pointerType&&ev.pointerType!=='mouse')lpTimer=setTimeout(()=>{if(heldPB===t){S.latched[t]=true;S.pressed[t]=false;heldPB=null;try{navigator.vibrate&&navigator.vibrate(30);}catch(_){}}},700);
 }
-function releasePB(){clearTimeout(lpTimer);if(heldPB){S.pressed[heldPB]=false;heldPB=null;}}
+function releasePB(){clearTimeout(lpTimer);if(heldPB){S.pressed[heldPB]=false;heldPB=null;}inputUp();}
 const INPUTS=new Set(['pbno','pbnf','estop','sel','lsno','lsnf','ol','olh','ds','pot']);
 const pts=new Map();let gest=null;
 /* ---------- sélection multiple ---------- */
@@ -1075,11 +1093,10 @@ const KEYOF={select:'Échap'};for(const[k,v]of Object.entries(KEYMAP))KEYOF[v]=(
 let simKeys=[];
 function simKey(it,down){
   const[kind,t]=it;
-  if(kind==='pb'){if(down){S.pressed[t]=true;heldPB=t;}else{S.pressed[t]=false;if(heldPB===t)heldPB=null;}return;}
+  if(kind==='pb'){if(retOf('pb',t)==='maintenu'){if(down)S.latched[t]=!S.latched[t];return;}if(down){S.pressed[t]=true;heldPB=t;}else{S.pressed[t]=false;if(heldPB===t)heldPB=null;}return;}
+  if(kind==='ls'||kind==='sel'){if(down)inputDown(kind,t);else if(heldIn&&heldIn.t===t)inputUp();return;}
   if(!down)return;
   if(kind==='es')S.estop[t]=!S.estop[t];
-  else if(kind==='sel')S.sel[t]=(S.sel[t]||1)===1?2:1;
-  else if(kind==='ls')S.ls[t]=!S.ls[t];
   else if(kind==='ol')S.ol[t]=!S.ol[t];
   else if(kind==='ds')S.ds[t]=S.ds[t]===false;
 }
@@ -1143,12 +1160,12 @@ function renderDevices(){
   const dss=Object.values(d.ds);
   if(dss.length)h+='<h3 class="t">Sectionneurs</h3>'+dss.map(x=>`<button class="tog" data-ds="${esc(x.tag)}"><b>${esc(x.tag)}</b><small>${esc(x.desc||'Sectionneur')}</small><span class="st"></span></button>`).join('');
   const pbs=Object.values(d.pb);
-  if(pbs.length)h+='<h3 class="t">Boutons-poussoirs</h3><div class="pbgrid">'+pbs.map(x=>`<button class="pbb ${x.types.every(t=>t==='pbnf')?'red':'green'}" data-pb="${esc(x.tag)}" title="Maj+clic : garder enfoncé"><span class="cap"></span><b>${esc(x.tag)}</b><small>${esc(x.desc)}</small></button>`).join('')+'</div>';
+  if(pbs.length)h+='<h3 class="t">Boutons-poussoirs</h3><div class="pbgrid">'+pbs.map(x=>`<button class="pbb ${x.types.every(t=>t==='pbnf')?'red':'green'}" data-pb="${esc(x.tag)}" title="${retOf('pb',x.tag)==='maintenu'?'Bouton maintenu : un clic l\'enfonce, un autre le relâche':'À ressort : enfoncé tant qu\'on clique (Maj+clic : garder enfoncé)'}"><span class="cap"></span><b>${esc(x.tag)}</b><small>${esc(x.desc)}${retOf('pb',x.tag)==='maintenu'?' · maintenu':''}</small></button>`).join('')+'</div>';
   const sels=Object.values(d.sel),lss=Object.values(d.ls),ols=Object.values(d.ol);
   if(sels.length||lss.length||ols.length){
     h+='<h3 class="t">Sélecteurs, fins de course, surcharges</h3>';
-    h+=sels.map(x=>`<button class="tog" data-sel="${esc(x.tag)}"><b>${esc(x.tag)}</b><small>${esc([x.pos[1]&&'1 : '+x.pos[1],x.pos[2]&&'2 : '+x.pos[2]].filter(Boolean).join(' · '))}</small><span class="st"></span></button>`).join('');
-    h+=lss.map(x=>`<button class="tog" data-ls="${esc(x.tag)}"><b>${esc(x.tag)}</b><small>${esc(x.desc)}</small><span class="st"></span></button>`).join('');
+    h+=sels.map(x=>`<button class="tog" data-sel="${esc(x.tag)}"><b>${esc(x.tag)}</b><small>${esc([x.pos[1]&&'1 : '+x.pos[1],x.pos[2]&&'2 : '+x.pos[2]].filter(Boolean).join(' · '))}${retOf('sel',x.tag)==='ressort'?' · ↺ rappel en 1':''}</small><span class="st"></span></button>`).join('');
+    h+=lss.map(x=>`<button class="tog" data-ls="${esc(x.tag)}" title="${retOf('ls',x.tag)==='ressort'?'À ressort : actionné tant qu\'on garde le clic':'Maintenu : un clic l\'actionne, un autre le relâche'}"><b>${esc(x.tag)}</b><small>${esc(x.desc)}${retOf('ls',x.tag)==='ressort'?' · ↺ ressort':''}</small><span class="st"></span></button>`).join('');
     h+=ols.map(x=>`<button class="tog" data-ol="${esc(x.tag)}"><b>${esc(x.tag)}</b><small>${esc(x.desc||'Relais de surcharge')}</small><span class="st"></span></button>`).join('');
   }
   const pts=Object.values(d.pot);
@@ -1175,13 +1192,11 @@ function renderDevices(){
 }
 const devs=$('devs');
 devs.addEventListener('pointerdown',ev=>{
-  const b=ev.target.closest('[data-pb]');if(!b)return;ev.preventDefault();
-  pressPB(b.dataset.pb,ev);
+  const b=ev.target.closest('[data-pb],[data-ls],[data-sel]');if(!b)return;ev.preventDefault();
+  if(b.dataset.pb)inputDown('pb',b.dataset.pb,ev);else if(b.dataset.ls)inputDown('ls',b.dataset.ls,ev);else inputDown('sel',b.dataset.sel,ev);
 });
 devs.addEventListener('click',ev=>{
   const b=ev.target.closest('button');if(!b)return;
-  if(b.dataset.sel){const t=b.dataset.sel;S.sel[t]=(S.sel[t]||1)===1?2:1;}
-  if(b.dataset.ls){const t=b.dataset.ls;S.ls[t]=!S.ls[t];}
   if(b.dataset.ol){const t=b.dataset.ol;S.ol[t]=!S.ol[t];}
   if(b.dataset.es){const t=b.dataset.es;S.estop[t]=!S.estop[t];}
   if(b.dataset.ds){const t=b.dataset.ds;S.ds[t]=S.ds[t]===false;}
@@ -1280,6 +1295,11 @@ function renderProps(){
     if(e.type==='lamp')h+=`<label>Couleur</label><select id="pColor">${Object.keys(LAMPC).map(k=>`<option value="${k}" ${k===e.color?'selected':''}>${LAMPN[k]} (${k})</option>`).join('')}</select>`;
     if(['motor','heater','bulb'].includes(e.type))h+=`<label>Puissance (W)</label><input id="pP" type="number" min="1" step="10" value="${+e.P||({motor:1000,heater:1500,bulb:100})[e.type]}">`;
     if(e.type==='pot')h+=`<label>Résistance maximale (Ω)</label><input id="pR" type="number" min="10" step="10" value="${+e.R||250}"><div class="tip" style="margin-top:6px">En série avec une charge, il en règle l'intensité. En simulation : clique-le ou utilise sa glissière.</div>`;
+    {const rk=RET_KIND(e.type);if(rk){const cur=e.ret||RET_DEF[rk];
+      const O=rk==='pb'?[['ressort','À ressort : enfoncé tant qu\'on clique'],['maintenu','Maintenu (accrochage) : un clic l\'enfonce, un autre le relâche']]
+        :rk==='ls'?[['maintenu','Maintenu : reste actionné ou relâché'],['ressort','À ressort : actionné tant qu\'on garde le clic']]
+        :[['maintenu','Maintenu : reste dans sa position'],['ressort','À rappel : revient en position 1 quand on lâche']];
+      h+=`<label>Fonctionnement</label><select id="pRet">${O.map(([v,t])=>`<option value="${v}" ${cur===v?'selected':''}>${t}</option>`).join('')}</select>`;}}
     if(e.type==='sel')h+=`<label>Contact fermé en position</label><select id="pPos"><option value="1" ${(e.pos||1)==1?'selected':''}>Position 1</option><option value="2" ${e.pos==2?'selected':''}>Position 2</option></select>`;
   }
   h+=`<button class="del" id="pDel">Supprimer</button>`;
@@ -1294,6 +1314,7 @@ function renderProps(){
   bind('pPos',v=>{e.pos=+v;},'change');
   bind('pP',v=>{e.P=Math.max(1,+v||100);});
   bind('pR',v=>{e.R=Math.max(10,+v||250);});
+  bind('pRet',v=>{const rk=RET_KIND(e.type);for(const g of[D.cells,D.tri&&D.tri.cells])if(g)for(const x of Object.values(g))if(x.tag===e.tag&&RET_TYPES[rk].includes(x.type))x.ret=v;if(rk==='pb')S.latched[e.tag]=false;devSig='';},'change');
   $('pDel').onclick=()=>{pushUndo();delete D.cells[selected];selected=null;changed();renderProps();};
 }
 const ev_noUndo=false;
@@ -2026,8 +2047,9 @@ document.getElementById('tabs').addEventListener('click',ev=>{const b=ev.target.
 window.addEventListener('hashchange',()=>{const p=profFromHash();if(p&&p!==PROF)switchProfile(p,true);});
 
 /* ---------- version et nouveautés ---------- */
-const VERSION='2.10';
+const VERSION='2.11';
 const CHANGELOG=[
+ ['2.11','Ressort ou maintenu, Breadboard plus lisible',['Boutons-poussoirs, fins de course et sélecteurs : nouveau choix « Fonctionnement » dans les propriétés. À ressort : actionné seulement pendant que tu gardes le clic, puis revient tout seul. Maintenu : un clic l\'actionne, il reste dans sa position. Le symbole affiche ↺ (ressort) ou ⏸ (bouton maintenu) quand ce n\'est pas le réglage habituel.','Breadboard : même choix pour l\'interrupteur et le poussoir.','Breadboard : les textes ne se chevauchent plus (placement automatique), le 7805, le transistor et le potentiomètre sont dessinés vus de dessus et ne cachent plus les trous ni les fils voisins, et les voltmètres et ampèremètres sont plus compacts, placés à côté du montage avec leurs fils de sonde.']],
  ['2.10','Alarme : bouton de réarmement',['Mise en situation du système d\'alarme : on accepte que le système tombe en alarme à la mise sous tension (la source c.c. démarre en retard), et un bouton-poussoir NF de réarmement sur la ligne c.a. le remet en service. La solution avec relais d\'armement R3 reste expliquée comme autre solution.']],
  ['2.9','Transfert vers le Breadboard',['Onglet 🔌 Électronique : le bouton 🍞 Transférer vers le Breadboard monte ton schéma sur le Breadboard, avec une disposition aérée (rangées espacées, puces au centre, composants à l\'horizontale, fils vers les rails). Sur le Breadboard, 📐→🍞 Depuis le schéma fait la même chose.','« Platine d\'essai » s\'appelle maintenant Breadboard.','Mise en situation du système d\'alarme : comme sur les vraies planches, la source c.c. démarre une fraction de seconde après le transformateur. La solution idéale utilise maintenant un relais d\'armement (R3) pour ne pas tomber en alarme à la mise sous tension.']],
  ['2.8','Mises en situation',['Nouvel onglet 🎯 Mises en situation : 10 défis de montage, du niveau Facile à Expert, dont les 5 situations de l\'exercice 85 (réfrigérateur, porte de garage, commande automatique ou manuelle, sécheuse, système d\'alarme).','Chaque défi a une scène animée qui réagit à ton circuit : la porte de garage monte, le tambour tourne, le réservoir se remplit…','Le matériel fourni et les circuits (sources) sont déjà prêts. ✔ Vérifier mon montage le teste automatiquement : tous les montages qui fonctionnent sont acceptés, avec une comparaison à la meilleure option.','💡 Solution idéale, points clés, et réponses aux mesures et questions.','Nouveau symbole : potentiomètre (gradateur) en série avec une charge. Les charges en série reçoivent maintenant leur vraie part de la tension (deux lampes en série éclairent moins).']],

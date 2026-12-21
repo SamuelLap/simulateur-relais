@@ -598,7 +598,7 @@ const EXAMPLES={
     addComp('REG',footprint('REG',8,2),{col:8,row:2,V:5});
     addComp('wire',['rT+2','8a']);
     addComp('wire',['9a','rT-6']);
-    addComp('C',['8d','rT-4'],{C:330e-9,polar:false});
+    addComp('C',['8e','9e'],{C:330e-9,polar:false});
     addComp('R',['10b','16b'],{R:330});
     addComp('LED',['16d','20d'],{color:'green'});
     addComp('wire',['20a','rT-15']);
@@ -796,6 +796,34 @@ $('#defs').innerHTML=Object.entries(LEDS).map(([k,v])=>`<radialGradient id="gl-$
 /* ---------- Rendu des composants ---------- */
 const esc=t=>String(t).replace(/[&<>]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[m]));
 function txt(x,y,t,o){o=o||{};return `<text x="${x}" y="${y}" font-size="${o.size||9}" font-weight="${o.w||700}" fill="${o.fill||'#1d1b16'}" text-anchor="${o.anchor||'middle'}" ${o.halo===false?'':'paint-order="stroke" stroke="#f3efe4" stroke-width="2.6" stroke-linejoin="round"'}>${esc(t)}</text>`;}
+/* Étiquettes placées automatiquement (pas de chevauchement) */
+let LB=null,OB=null;const LPREV=new Map();
+function lab(t,ax,ay,o,cands,id,key){o=o||{};cands=cands||[[0,0]];if(!LB){const c0=cands[0];return txt(ax+c0[0],ay+c0[1],t,o);}LB.push({t,ax,ay,o,cands,id,key:id+'|'+(key||'l')});return '';}
+function obs(x0,y0,x1,y1,id){if(OB)OB.push({x0:Math.min(x0,x1),y0:Math.min(y0,y1),x1:Math.max(x0,x1),y1:Math.max(y0,y1),id});}
+function candsFor(g,below){const nx=-g.uy,ny=g.ux;const sg=(ny>0.01||(Math.abs(ny)<=0.01&&nx>0))?-1:1;const L=[];
+  const ds=below?[-17,15,-27,25,-37,35]:[15,-17,25,-27,35,-37];
+  for(const d of ds)for(const t of[0,14,-14,28,-28])L.push([sg*nx*d+g.ux*t,sg*ny*d+g.uy*t+3]);return L;}
+function placeLabels(){
+  const placed=[];let out='',boxes='';
+  const ov=(a,b)=>Math.max(0,Math.min(a.x1,b.x1)-Math.max(a.x0,b.x0))*Math.max(0,Math.min(a.y1,b.y1)-Math.max(a.y0,b.y0));
+  const list=LB.slice().sort((a,b)=>(!!b.box)-(!!a.box));
+  for(const L of list){
+    const size=L.o.size||9,prev=LPREV.get(L.key);let best=null,bs=1e18;
+    for(let i=0;i<L.cands.length;i++){const[dx,dy]=L.cands[i];let r;
+      if(L.box){const w=L.box.w,h=L.box.h;r={x0:L.ax+dx-w/2,y0:L.ay+dy-h/2,x1:L.ax+dx+w/2,y1:L.ay+dy+h/2};}
+      else{const w=String(L.t).length*size*0.6+4,anc=L.o.anchor||'middle',x=L.ax+dx,x0=anc==='start'?x-1:anc==='end'?x-w+1:x-w/2;r={x0,y0:L.ay+dy-size*0.85,x1:x0+w,y1:L.ay+dy+size*0.3};}
+      let sc=i*2-(prev===i?6:0);
+      for(const q of placed)sc+=ov(r,q)*60;
+      for(const b of OB)sc+=ov(r,b)*(b.id===L.id&&!L.box?3:8);
+      if(r.x0<-250||r.x1>638||r.y0<4||r.y1>396)sc+=4000;
+      if(sc<bs){bs=sc;best={r,dx,dy,i};}
+      if(sc<=0)break;}
+    LPREV.set(L.key,best.i);placed.push(best.r);
+    const x=L.ax+best.dx,y=L.ay+best.dy;
+    if(L.box)boxes+=L.render(x,y);else out+=txt(x,y,L.t,L.o);
+  }
+  return boxes+`<g pointer-events="none">${out}</g>`;
+}
 function two(c,bodyLen,fn,leadCol,leadW){
   const A=pos(c.pins[0]),B=pos(c.pins[1]);
   const dx=B.x-A.x,dy=B.y-A.y,L=Math.hypot(dx,dy)||1;
@@ -806,12 +834,12 @@ function two(c,bodyLen,fn,leadCol,leadW){
   s+=`<line x1="${A.x}" y1="${A.y}" x2="${B.x}" y2="${B.y}" stroke="${leadCol||'#c9ced6'}" stroke-width="${leadW||2.4}" stroke-linecap="round"/>`;
   s+=`<g transform="translate(${mx} ${my}) rotate(${ang})">${fn(bl)}</g>`;
   s+=`<line x1="${A.x}" y1="${A.y}" x2="${B.x}" y2="${B.y}" stroke="transparent" stroke-width="18" pointer-events="stroke"/>`;
-  return {s,A,B,mx,my,L,ux:dx/L,uy:dy/L};
+  const ux=dx/L,uy=dy/L,hw=bl/2+2,hh=10;
+  obs(mx-Math.abs(ux)*hw-Math.abs(uy)*hh,my-Math.abs(uy)*hw-Math.abs(ux)*hh,mx+Math.abs(ux)*hw+Math.abs(uy)*hh,my+Math.abs(uy)*hw+Math.abs(ux)*hh,c.id);
+  return {s,A,B,mx,my,L,ux,uy,id:c.id};
 }
-function lbl(g,t){
-  if(Math.abs(g.B.y-g.A.y)>Math.abs(g.B.x-g.A.x))return txt(g.mx+15,g.my+3,t,{anchor:'start'});
-  return txt(g.mx,g.my-13,t);
-}
+function lbl(g,t){return lab(t,g.mx,g.my,{},candsFor(g),g.id,'n');}
+function warnLbl(g,t){return lab('⚠ '+t,g.mx,g.my,{fill:'#b3261e',size:9},candsFor(g,true),g.id,'w');}
 function polMark(g,ch,which){
   const P0=which===0?g.A:g.B,s=which===0?1:-1;
   return txt(P0.x+g.ux*s*11-g.uy*9,P0.y+g.uy*s*11+g.ux*9+3,ch,{size:11,fill:'#b3261e'});
@@ -831,6 +859,7 @@ function renderComp(c,ghost){
       s+=`<path d="${d}" fill="none" stroke="rgba(255,255,255,.28)" stroke-width="1.4" stroke-linecap="round" transform="translate(0 -1)"/>`;
       s+=`<path d="${d}" fill="none" stroke="transparent" stroke-width="18" stroke-linecap="round" pointer-events="stroke"/>`;
       s+=`<circle cx="${A.x}" cy="${A.y}" r="3.4" fill="#c9ced6" stroke="#555" stroke-width=".8"/><circle cx="${B.x}" cy="${B.y}" r="3.4" fill="#c9ced6" stroke="#555" stroke-width=".8"/>`;
+      obs(A.x-7,A.y-7,A.x+7,A.y+7,c.id);obs(B.x-7,B.y-7,B.x+7,B.y+7,c.id);obs(cx-6,cy-6,cx+6,cy+6,c.id);
       break;}
     case 'R':{
       const bd=bands(c.R);
@@ -839,7 +868,7 @@ function renderComp(c,ghost){
         [.2,.34,.48,.8].forEach((f,i)=>{r+=`<rect x="${-bl/2+f*bl-1.7}" y="-5.6" width="3.4" height="11.2" fill="${bd[i].c}"/>`;});
         return r;});
       s+=g.s+lbl(g,fmt(c.R,'Ω'));
-      if(c._warn)s+=txt(g.mx,g.my+22,'⚠ '+c._warn,{fill:'#b3261e',size:9});
+      if(c._warn)s+=warnLbl(g,c._warn);
       break;}
     case 'C':{
       const g=two(c,c.polar?26:16,bl=>c.polar?
@@ -847,7 +876,7 @@ function renderComp(c,ghost){
         `<rect x="${-bl/2}" y="-7" width="${bl}" height="14" rx="4" fill="#e2a23b" stroke="#8a5a0c"/>`);
       s+=g.s+lbl(g,fmt(c.C,'F'));
       if(c.polar)s+=polMark(g,'+',0);
-      if(c._warn)s+=txt(g.mx,g.my+22,'⚠ '+c._warn,{fill:'#b3261e',size:9});
+      if(c._warn)s+=warnLbl(g,c._warn);
       break;}
     case 'D':{
       const g=two(c,28,bl=>`<rect x="${-bl/2}" y="-5" width="${bl}" height="10" rx="2" fill="#1b1b1f" stroke="#000"/><rect x="${bl/2-7}" y="-5" width="4.5" height="10" fill="#d9dce2"/>`);
@@ -855,14 +884,14 @@ function renderComp(c,ghost){
     case 'DZ':{
       const g=two(c,28,bl=>`<rect x="${-bl/2}" y="-5" width="${bl}" height="10" rx="3" fill="#e9893a" fill-opacity=".9" stroke="#9a4a10"/><rect x="${-bl/2+3}" y="-2" width="${bl-12}" height="4" fill="#5a2a08" opacity=".5"/><rect x="${bl/2-7}" y="-5" width="4.5" height="10" fill="#1b1b1f"/>`);
       s+=g.s+lbl(g,'Zener '+String(c.Vz).replace('.',',')+' V');
-      if(c._warn)s+=txt(g.mx,g.my+22,'⚠ '+c._warn,{fill:'#b3261e',size:9});break;}
+      if(c._warn)s+=warnLbl(g,c._warn);break;}
     case 'BZ':{
       const t=performance.now()/1000;
       const g=two(c,26,bl=>{let r=`<circle r="13" fill="#1b1b1f" stroke="#000"/><circle r="3" fill="#000"/><circle r="9" fill="none" stroke="#333"/>`;
         if(c._on){for(let k=0;k<3;k++){const ph=((t*2.2+k/3)%1),rr=15+ph*14;r+=`<circle r="${rr}" fill="none" stroke="#ffd24d" stroke-width="2" opacity="${(1-ph)*.8}"/>`;}}
         return r;});
       s+=g.s+polMark(g,'+',0)+lbl(g,c._on?'♪ BIP':'buzzer');
-      if(c._warn)s+=txt(g.mx,g.my+26,'⚠ '+c._warn,{fill:'#b3261e',size:9});break;}
+      if(c._warn)s+=warnLbl(g,c._warn);break;}
     case 'LED':{
       const col=LEDS[c.color].col;
       const mA=Math.max(0,(c._i||0)*1000);
@@ -875,57 +904,54 @@ function renderComp(c,ghost){
         r+=`<line x1="8.6" y1="-6.5" x2="8.6" y2="6.5" stroke="#000" stroke-opacity=".55" stroke-width="2"/>`;
         return r;});
       s+=g.s+polMark(g,'+',0);
-      if(c.burnt)s+=txt(g.mx,g.my+24,'grillée',{fill:'#b3261e',size:9});
-      else if(c._warn)s+=txt(g.mx,g.my+24,'⚠ '+c._warn,{fill:'#b3261e',size:9});
+      if(c.burnt)s+=lab('grillée',g.mx,g.my,{fill:'#b3261e',size:9},candsFor(g,true),g.id,'w');
+      else if(c._warn)s+=warnLbl(g,c._warn);
       break;}
     case 'SW':{
       const g=two(c,30,bl=>`<rect x="-15" y="-7" width="30" height="14" rx="3" fill="#2b2f36" stroke="#000"/><rect x="${c.closed?2:-13}" y="-5" width="11" height="10" rx="2" fill="${c.closed?'#33d17a':'#d9dce2'}"/>`);
-      s+=g.s+lbl(g,c.closed?'FERMÉ':'OUVERT');break;}
+      s+=g.s+lbl(g,(c.closed?'FERMÉ':'OUVERT')+(c.spring?' ↺':''));break;}
     case 'PB':{
       const g=two(c,22,bl=>`<rect x="-11" y="-11" width="22" height="22" rx="4" fill="#2b2f36" stroke="#000"/><circle r="${c.pressed?5:7}" fill="${c.pressed?'#a02020':'#e53935'}" stroke="#600"/>`);
-      s+=g.s+lbl(g,c.pressed?'APPUYÉ':'poussoir');break;}
+      s+=g.s+lbl(g,(c.pressed?'APPUYÉ':'poussoir')+(c.latch?' (maintenu)':''));break;}
     case 'AM':case 'VM':{
-      const isV=c.type==='VM';
-      const A=pos(c.pins[0]),B=pos(c.pins[1]);
-      const mx=(A.x+B.x)/2,my=(A.y+B.y)/2;
+      const isV=c.type==='VM',A=pos(c.pins[0]),B=pos(c.pins[1]);
+      const mx=(A.x+B.x)/2,my=(A.y+B.y)/2,dx=B.x-A.x,dy=B.y-A.y,L=Math.hypot(dx,dy)||1;
       const val=isV?fmt(c._v||0,'V',true):fmt(c._i||0,'A',true);
-      const colr=isV?'#e53935':'#c9ced6';
-      s+=`<line x1="${A.x}" y1="${A.y}" x2="${mx}" y2="${my}" stroke="${isV?'#e53935':'#9aa0aa'}" stroke-width="2.4" stroke-linecap="round"/>`;
-      s+=`<line x1="${B.x}" y1="${B.y}" x2="${mx}" y2="${my}" stroke="${isV?'#222':'#9aa0aa'}" stroke-width="2.4" stroke-linecap="round"/>`;
-      s+=`<circle cx="${A.x}" cy="${A.y}" r="4.2" fill="${colr}" stroke="#222"/><circle cx="${B.x}" cy="${B.y}" r="4.2" fill="${isV?'#222':'#c9ced6'}" stroke="#222"/>`;
-      s+=`<g transform="translate(${mx} ${my})"><rect x="-34" y="-12" width="68" height="24" rx="6" fill="#0b1118" stroke="${isV?'#33d17a':'#ffb020'}" stroke-width="1.6"/><text x="-27" y="5" font-size="13" font-weight="900" fill="${isV?'#33d17a':'#ffb020'}" text-anchor="middle">${isV?'V':'A'}</text><text x="31" y="4.5" font-size="11.5" font-weight="700" fill="#eaf6ff" text-anchor="end" style="font-variant-numeric:tabular-nums">${esc(val)}</text></g>`;
-      s+=`<rect x="${mx-34}" y="${my-12}" width="68" height="24" fill="transparent"/>`;
+      const cA=isV?'#e53935':'#9aa0aa',cB=isV?'#222':'#9aa0aa',ring=isV?'#33d17a':'#ffb020';
+      s+=`<circle cx="${A.x}" cy="${A.y}" r="4.2" fill="${isV?'#e53935':'#c9ced6'}" stroke="#222"/><circle cx="${B.x}" cy="${B.y}" r="4.2" fill="${isV?'#222':'#c9ced6'}" stroke="#222"/>`;
       s+=`<line x1="${A.x}" y1="${A.y}" x2="${B.x}" y2="${B.y}" stroke="transparent" stroke-width="14" pointer-events="stroke"/>`;
+      const g={mx,my,ux:dx/L,uy:dy/L};const C=[];for(const d of[30,-30,44,-44,58,-58])for(const t of[0,30,-30,60,-60])C.push([-g.uy*d+g.ux*t,g.ux*d+g.uy*t]);
+      C.sort((a,b)=>(a[1]>0)-(b[1]>0));
+      const render=(x,y)=>{const lead=(P,col)=>`<path d="M${P.x} ${P.y}Q${(P.x+x)/2} ${Math.min(P.y,y)-12} ${x} ${y}" fill="none" stroke="${col}" stroke-width="2" stroke-linecap="round" opacity=".9"/>`;
+        return `<g data-id="${c.id}">${lead(A,cA)}${lead(B,cB)}<rect x="${x-31}" y="${y-10}" width="62" height="20" rx="5" fill="#0b1118" stroke="${ring}" stroke-width="1.5"/><text x="${x-24}" y="${y+4.5}" font-size="12" font-weight="900" fill="${ring}" text-anchor="middle">${isV?'V':'A'}</text><text x="${x+27}" y="${y+4}" font-size="10.5" font-weight="700" fill="#eaf6ff" text-anchor="end" style="font-variant-numeric:tabular-nums">${esc(val)}</text></g>`;};
+      if(LB)LB.push({box:{w:66,h:24},ax:mx,ay:my,cands:C,id:c.id,key:c.id+'|box',o:{},render});
+      else s+=render(mx+C[0][0],my+C[0][1]);
       break;}
     case 'Q':{
-      const pl=c.pins.map(pos),cx=pl[1].x,y=pl[0].y,yb=y-8;
-      s+=pl.map(p=>`<line x1="${p.x}" y1="${p.y}" x2="${p.x}" y2="${yb}" stroke="#c9ced6" stroke-width="2.4"/>`).join('');
-      s+=`<path d="M${cx-21} ${yb}A21 28 0 0 1 ${cx+21} ${yb}Z" fill="#1d1d22" stroke="#000"/>`;
-      s+=txt(cx,yb-21,c.pol>0?'NPN':'PNP',{size:8,fill:'#7fb4ff',halo:false});
-      s+=txt(cx,yb-12,c.pol>0?'3904':'3906',{size:7.5,fill:'#cfd3da',halo:false});
-      ['E','B','C'].forEach((l,i)=>{s+=txt(pl[i].x,yb-3,l,{size:7.5,fill:'#ffd479',halo:false});});
-      s+=pl.map(p=>`<circle cx="${p.x}" cy="${p.y}" r="2.8" fill="#c9ced6" stroke="#555" stroke-width=".7"/>`).join('');
-      if(c._warn)s+=txt(cx,yb-34,'⚠ '+c._warn,{fill:'#b3261e',size:9});
+      const pl=c.pins.map(pos),y=pl[0].y,xa=Math.min(pl[0].x,pl[2].x),xb=Math.max(pl[0].x,pl[2].x),cx=(xa+xb)/2;
+      s+=`<path d="M${xa-9} ${y+5}L${xb+9} ${y+5}L${xb+9} ${y-2}Q${cx} ${y-24} ${xa-9} ${y-2}Z" fill="#1d1d22" stroke="#000"/>`;
+      s+=txt(cx,y-5,(c.pol>0?'NPN ':'PNP ')+(c.pol>0?'3904':'3906'),{size:6.4,fill:'#cfd3da',halo:false,w:700});
+      ['E','B','C'].forEach((l,i)=>{s+=txt(pl[i].x,y+3.5,l,{size:6.2,fill:'#ffd479',halo:false});});
+      obs(xa-9,y-13,xb+9,y+5,c.id);
+      if(c._warn)s+=lab('⚠ '+c._warn,cx,y,{fill:'#b3261e',size:9},[[0,-21],[0,23],[0,-33],[0,35]],c.id,'w');
       break;}
     case 'POT':{
-      const pl=c.pins.map(pos),cx=pl[1].x,y=pl[0].y,yb=y-6;
-      s+=pl.map(p=>`<line x1="${p.x}" y1="${p.y}" x2="${p.x}" y2="${yb}" stroke="#c9ced6" stroke-width="2.4"/>`).join('');
+      const pl=c.pins.map(pos),y=pl[0].y,xa=Math.min(pl[0].x,pl[2].x),xb=Math.max(pl[0].x,pl[2].x),cx=(xa+xb)/2;
       const ang=-135+270*c.pos;
-      s+=`<rect x="${cx-29}" y="${yb-34}" width="58" height="34" rx="4" fill="#2f6fd0" stroke="#173b7a"/>`;
-      s+=`<g transform="translate(${cx} ${yb-19}) rotate(${ang})"><circle r="11" fill="#e9ecf1" stroke="#555"/><line x1="0" y1="0" x2="0" y2="-10" stroke="#222" stroke-width="2.4" stroke-linecap="round"/></g>`;
-      ['A','W','B'].forEach((l,i)=>{s+=txt(pl[i].x,yb-2,l,{size:7,fill:'#fff',halo:false});});
-      s+=txt(cx,yb-39,fmt(c.R,'Ω')+' · '+Math.round(c.pos*100)+' %');
-      s+=pl.map(p=>`<circle cx="${p.x}" cy="${p.y}" r="2.8" fill="#c9ced6" stroke="#555" stroke-width=".7"/>`).join('');
+      s+=`<rect x="${xa-10}" y="${y-16}" width="${xb-xa+20}" height="23" rx="3" fill="#2f6fd0" stroke="#173b7a"/>`;
+      s+=`<g transform="translate(${cx} ${y-5}) rotate(${ang})"><circle r="8.5" fill="#e9ecf1" stroke="#555"/><line x1="0" y1="0" x2="0" y2="-7.5" stroke="#222" stroke-width="2.2" stroke-linecap="round"/></g>`;
+      ['A','W','B'].forEach((l,i)=>{s+=txt(pl[i].x+(i===1?0:(i===0?-5:5)),y+4.5,l,{size:6,fill:'#fff',halo:false});});
+      obs(xa-10,y-16,xb+10,y+7,c.id);
+      s+=lab(fmt(c.R,'Ω')+' · '+Math.round(c.pos*100)+' %',cx,y,{},[[0,-21],[0,22],[0,-31],[0,32],[-50,-21],[50,-21]],c.id,'n');
       break;}
     case 'REG':{
-      const pl=c.pins.map(pos),cx=pl[1].x,y=pl[0].y,yb=y-6;
-      s+=pl.map(p=>`<line x1="${p.x}" y1="${p.y}" x2="${p.x}" y2="${yb}" stroke="#c9ced6" stroke-width="2.6"/>`).join('');
-      s+=`<rect x="${cx-27}" y="${yb-52}" width="54" height="22" rx="2" fill="#b9bec7" stroke="#6b7079"/><circle cx="${cx}" cy="${yb-41}" r="5.5" fill="#2a2d33"/>`;
-      s+=`<rect x="${cx-27}" y="${yb-31}" width="54" height="31" rx="2" fill="#1d1e22" stroke="#000"/>`;
-      s+=txt(cx,yb-19,'78'+String(c.V||5).padStart(2,'0'),{size:10,fill:'#e6e9ee',halo:false});
-      const nm=['IN','GND','OUT'];pl.forEach((p,i)=>{s+=txt(p.x,yb-6,nm[i],{size:6.4,fill:'#ffd479',halo:false,w:600});});
-      s+=pl.map(p=>`<circle cx="${p.x}" cy="${p.y}" r="2.8" fill="#c9ced6" stroke="#555" stroke-width=".7"/>`).join('');
-      if(c._warn)s+=txt(cx,yb-58,'⚠ '+c._warn,{fill:'#b3261e',size:9});
+      const pl=c.pins.map(pos),y=pl[0].y,xa=Math.min(pl[0].x,pl[2].x),xb=Math.max(pl[0].x,pl[2].x),cx=(xa+xb)/2;
+      s+=`<rect x="${xa-11}" y="${y+5}" width="${xb-xa+22}" height="5" rx="1" fill="#b9bec7" stroke="#6b7079" stroke-width=".8"/>`;
+      s+=`<rect x="${xa-11}" y="${y-15}" width="${xb-xa+22}" height="21" rx="2.5" fill="#1d1e22" stroke="#000"/>`;
+      s+=txt(cx,y-6,'78'+String(c.V||5).padStart(2,'0'),{size:8.5,fill:'#e6e9ee',halo:false});
+      const nm=['IN','GND','OUT'];pl.forEach((p,i)=>{s+=txt(p.x,y+3,nm[i],{size:5.6,fill:'#ffd479',halo:false,w:600});});
+      obs(xa-11,y-15,xb+11,y+10,c.id);
+      if(c._warn)s+=lab('⚠ '+c._warn,cx,y,{fill:'#b3261e',size:9},[[0,-22],[0,24],[0,-34],[0,36]],c.id,'w');
       break;}
     case 'IC555':{
       const pl=c.pins.map(pos);
@@ -945,7 +971,8 @@ function renderComp(c,ghost){
       if(c._on!==undefined){
         s+=`<circle cx="${x1-8}" cy="${(yt+yb)/2}" r="4" fill="${c._on?(c._q?'#33d17a':'#445'):'#733'}" stroke="#000"/>`;
       }
-      if(c._warn)s+=txt((x0+x1)/2,yt-5,'⚠ '+c._warn,{fill:'#b3261e',size:9});
+      obs(x0,yt,x1,yb,c.id);
+      if(c._warn)s+=lab('⚠ '+c._warn,(x0+x1)/2,yt,{fill:'#b3261e',size:9},[[0,-5],[0,yb-yt+12]],c.id,'w');
       break;}
   }
   return `<g data-id="${c.id}"${ghost?' opacity=".55" pointer-events="none"':''}>${s}</g>`;
@@ -953,7 +980,9 @@ function renderComp(c,ghost){
 const Z={IC555:1,Q:1,POT:1,REG:1,R:2,C:2,D:2,DZ:2,BZ:2,LED:2,SW:2,PB:2,wire:3,AM:4,VM:4};
 function renderComps(){
   const arr=S.comps.slice().sort((a,b)=>Z[a.type]-Z[b.type]);
-  gComps.innerHTML=arr.map(c=>renderComp(c)).join('');
+  LB=[];OB=[];let h='';
+  try{h=arr.map(c=>renderComp(c)).join('')+placeLabels();}finally{LB=null;OB=null;}
+  gComps.innerHTML=h;
 }
 function renderSupply(){
   const on=S.supply.on,tr=S.supply.tripped;
@@ -1112,8 +1141,8 @@ svg.addEventListener('pointerdown',e=>{
   }
   if(tc){
     sel=tc.id;buildInspector();
-    if(tc.type==='SW'){pushHist();tc.closed=!tc.closed;S.dirty=true;buildInspector();return;}
-    if(tc.type==='PB'){tc.pressed=true;S.dirty=true;drag={mode:'pb',c:tc};return;}
+    if(tc.type==='SW'){if(tc.spring){tc.closed=true;S.dirty=true;drag={mode:'pb',c:tc};return;}pushHist();tc.closed=!tc.closed;S.dirty=true;buildInspector();return;}
+    if(tc.type==='PB'){if(tc.latch){tc.pressed=!tc.pressed;S.dirty=true;buildInspector();return;}tc.pressed=true;S.dirty=true;drag={mode:'pb',c:tc};return;}
     const h0=nearestMain(p);
     drag={mode:'move',c:tc,h0,orig:{pins:tc.pins.slice(),col:tc.col,row:tc.row},snap:false};
     return;
@@ -1162,7 +1191,7 @@ svg.addEventListener('pointermove',e=>{
 });
 function endPtr(e){
   ptrs.delete(e.pointerId);
-  if(drag&&drag.mode==='pb'){drag.c.pressed=false;S.dirty=true;}
+  if(drag&&drag.mode==='pb'){if(drag.c.type==='SW')drag.c.closed=false;else drag.c.pressed=false;S.dirty=true;}
   if(drag&&drag.mode==='tw'){const h=hover;if(h&&pending&&h.id!==pending&&TWO.has(tool)){pushHist();addComp(tool,[pending,h.id]);pending=null;}}
   if(drag&&drag.mode==='pinch'){if(ptrs.size<2)drag=null;return;}
   drag=null;
@@ -1194,7 +1223,7 @@ function updateTip(e,h){
 function bboxOf(c){
   const pl=c.pins.map(pos);
   let x0=Math.min(...pl.map(p=>p.x)),x1=Math.max(...pl.map(p=>p.x)),y0=Math.min(...pl.map(p=>p.y)),y1=Math.max(...pl.map(p=>p.y));
-  if(c.type==='Q'||c.type==='POT'||c.type==='REG'){y0-=(c.type==='REG'?60:48);x0-=12;x1+=12;y1+=8;}
+  if(c.type==='Q'||c.type==='POT'||c.type==='REG'){y0-=18;x0-=12;x1+=12;y1+=12;}
   else if(c.type==='IC555'){x0-=12;x1+=12;y0-=12;y1+=12;}
   else{x0-=14;x1+=14;y0-=14;y1+=14;}
   return{x:x0,y:y0,w:x1-x0,h:y1-y0};
@@ -1259,7 +1288,10 @@ function buildInspector(){
     h+=`<div class="mut">Vf ≈ ${LEDS[c.color].vf.toFixed(2)} V à 10 mA</div>`;
     if(c.burnt)h+=`<button class="btn" data-act="repair" style="width:100%;margin-top:6px">Remplacer la LED</button>`;
   }
-  if(c.type==='SW')h+=`<button class="btn big" data-act="toggle" style="width:100%">${c.closed?'Ouvrir':'Fermer'}</button>`;
+  if(c.type==='SW'||c.type==='PB'){const sp=c.type==='SW'?!!c.spring:!c.latch;
+    h+=`<div class="mut" style="margin-top:6px">Fonctionnement</div><div class="seg"><button class="btn${!sp?' on':''}" data-ret="m">Maintenu</button><button class="btn${sp?' on':''}" data-ret="r">À ressort</button></div>`;
+    h+=`<div class="mut" style="font-size:12.5px;margin:4px 0 6px">${sp?'Fermé seulement pendant que tu gardes le clic (ou le doigt) dessus, puis revient tout seul.':'Un clic change sa position, et il y reste.'}</div>`;}
+  if(c.type==='SW'&&!c.spring)h+=`<button class="btn big" data-act="toggle" style="width:100%">${c.closed?'Ouvrir':'Fermer'}</button>`;
   if(c.type==='DZ')h+=`<div class="mut" style="margin-top:6px">Tension zener</div><div class="seg">${[3.3,4.7,5.1,6.2,9.1,12].map(v=>`<button class="btn${c.Vz===v?' on':''}" data-vz="${v}">${String(v).replace('.',',')}</button>`).join('')}</div>`;
   if(c.type==='REG')h+=`<div class="mut" style="margin-top:6px">Modèle</div><div class="seg">${[5,9,12].map(v=>`<button class="btn${(c.V||5)===v?' on':''}" data-vr="${v}">78${String(v).padStart(2,'0')} · ${v} V</button>`).join('')}</div>`;
   if(c.type==='Q'||c.type==='POT'||c.type==='REG')h+=`<button class="btn" data-act="flip" style="width:100%;margin-top:6px">⇄ Retourner (inverser les pattes)</button>`;
@@ -1298,6 +1330,8 @@ function updateLive(){
 $('#inspBody').addEventListener('click',e=>{
   const c=selComp();if(!c)return;
   const act=e.target.closest('[data-act]'),chip=e.target.closest('[data-led]');
+  const rt=e.target.closest('[data-ret]');
+  if(rt){pushHist();const sp=rt.dataset.ret==='r';if(c.type==='SW'){c.spring=sp;if(sp)c.closed=false;}else{c.latch=!sp;c.pressed=false;}S.dirty=true;buildInspector();return;}
   const vz=e.target.closest('[data-vz]'),vr=e.target.closest('[data-vr]'),wc=e.target.closest('[data-wc]');
   if(vz){pushHist();c.Vz=+vz.dataset.vz;S.dirty=true;buildInspector();return;}
   if(vr){pushHist();c.V=+vr.dataset.vr;S.dirty=true;buildInspector();return;}
