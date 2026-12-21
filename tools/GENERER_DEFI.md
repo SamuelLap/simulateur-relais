@@ -34,14 +34,24 @@ termes du métier (contacteur, relais de surcharge, fin de course, sélecteur, m
 
 ## Exigences de contenu
 
-- **Niveau** : `"lvl": 3` (Avancé) ou `4` (Expert). Alterne. Pas de facile.
+- **Niveau selon le jour de la semaine** (le validateur l'exige) :
+
+  | Jour | lun | mar | mer | jeu | ven | sam | dim |
+  |---|---|---|---|---|---|---|---|
+  | `lvl` | 1 Facile | 2 Intermédiaire | 3 Avancé | 2 Intermédiaire | 4 Expert | 1 Facile | 3 Avancé |
+
+  Trouve le jour avec `TZ=America/Toronto date +%u` (1 = lundi … 7 = dimanche).
+- **Ampleur selon le niveau** :
+  - **Facile** : 3 à 5 éléments, 1 ou 2 lignes, logique simple (série/parallèle, NO/NF, un maintien au plus). Pas de minuterie.
+  - **Intermédiaire** : 5 à 8 éléments, au moins 1 relais (maintien, voyants, verrouillage simple, une minuterie possible).
+  - **Avancé / Expert** : voir « Matériel riche » ci-dessous; Expert combine plusieurs relais et minuteries en séquence.
 - **Situation réelle** et plausible (industrie, bâtiment, agricole, garage, transport…). Idées :
   monte-charge à 2 étages, porte de chambre froide avec alarme de porte ouverte, compresseur avec
   pressostat et démarrage retardé, convoyeur avec détecteur de bourrage, pompe double en alternance
   manuelle, chauffage avec thermostat et ventilateur de post-refroidissement, poinçonneuse à deux mains
   et protecteur, cuve à remplissage/chauffage/vidange, tapis de lavage d'auto, scie avec frein,
   ascenseur de garage, système d'éclairage de stationnement avec minuterie de sécurité…
-- **Matériel riche** : 6 à 12 éléments, plusieurs commandes, au moins un relais ou une minuterie;
+- **Matériel riche** (Avancé et Expert) : 6 à 12 éléments, plusieurs commandes, au moins un relais ou une minuterie;
   n'hésite pas à utiliser 2–4 relais, des minuteries TON/TOF, un arrêt d'urgence, un sélecteur,
   un relais de surcharge. Tout doit servir dans la solution idéale.
 - **Sécurité** quand c'est réaliste : arrêt d'urgence et Arrêt en série avant le maintien, la machine ne
@@ -58,7 +68,7 @@ termes du métier (contacteur, relais de surcharge, fin de course, sélecteur, m
 
 ```jsonc
 {
-  "lvl": 4,                       // 3 = Avancé, 4 = Expert
+  "lvl": 4,                       // 1 = Facile, 2 = Intermédiaire, 3 = Avancé, 4 = Expert (selon le jour)
   "icon": "🥣",                    // un émoji
   "title": "Le malaxeur à cycle automatique",
   "sum": "Résumé d'une ligne.",

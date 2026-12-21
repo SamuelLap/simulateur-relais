@@ -24,6 +24,21 @@ TYPES = {'wire', 'no', 'nf', 'tno', 'tnf', 'pbno', 'pbnf', 'estop', 'sel', 'lsno
 PRESETS = {'cc24', 'ca24', 'ca120', 'l1n', 'l1l2'}
 
 
+# Exigences minimales selon le niveau (1 Facile, 2 Intermédiaire, 3 Avancé, 4 Expert)
+MINI = {1: {'story': 120, 'kit': 3, 'rel': 0, 'mut': 5},
+        2: {'story': 160, 'kit': 5, 'rel': 1, 'mut': 10},
+        3: {'story': 200, 'kit': 6, 'rel': 1, 'mut': 10},
+        4: {'story': 200, 'kit': 6, 'rel': 1, 'mut': 10}}
+# Niveau attendu selon le jour de la semaine (lundi = 0)
+ROTATION = {0: 1, 1: 2, 2: 3, 3: 2, 4: 4, 5: 1, 6: 3}
+NOMS = {1: 'Facile', 2: 'Intermédiaire', 3: 'Avancé', 4: 'Expert'}
+
+
+def niveau_du_jour(date_iso):
+    import datetime
+    return ROTATION[datetime.date.fromisoformat(date_iso).weekday()]
+
+
 def verifier_format(o):
     err = []
     for f in ('lvl', 'title', 'story', 'hint', 'secs', 'kit', 'tests', 'ideal', 'keys'):
@@ -31,12 +46,14 @@ def verifier_format(o):
             err.append(f'champ manquant : {f}')
     if err:
         return err
-    if o['lvl'] not in (3, 4):
-        err.append('lvl doit être 3 (Avancé) ou 4 (Expert)')
+    if o['lvl'] not in (1, 2, 3, 4):
+        err.append('lvl doit être 1 (Facile), 2 (Intermédiaire), 3 (Avancé) ou 4 (Expert)')
+        return err
     if not 20 <= len(o['title']) + 20 <= 90:
         err.append('titre trop court ou trop long')
-    if len(re.sub('<[^>]+>', '', o['story'])) < 200:
-        err.append('mise en situation trop courte (au moins 200 caractères)')
+    mini = MINI[o['lvl']]
+    if len(re.sub('<[^>]+>', '', o['story'])) < mini['story']:
+        err.append(f"mise en situation trop courte (au moins {mini['story']} caractères)")
     for s in o['secs']:
         if s.get('pre') not in PRESETS:
             err.append(f"circuit {s.get('id')} : pre inconnu ({s.get('pre')})")
@@ -59,8 +76,9 @@ def verifier_format(o):
             err.append(f"minuterie {k.get('tag')} : mode TON/TOF et délai entre 0,5 et 30 s")
     n_cmd = sum(1 for k in o['kit'] if k.get('k') in ('pb', 'ls', 'es', 'sel', 'ol', 'pot'))
     n_rel = sum(1 for k in o['kit'] if k.get('k') in ('relay', 'timer'))
-    if len(o['kit']) < 6 or n_cmd < 2 or n_rel < 1:
-        err.append('matériel trop pauvre (au moins 6 éléments, 2 commandes et 1 relais ou minuterie)')
+    if len(o['kit']) < mini['kit'] or n_cmd < 2 or n_rel < mini['rel']:
+        err.append(f"matériel trop pauvre pour ce niveau (au moins {mini['kit']} éléments, 2 commandes"
+                   f" et {mini['rel']} relais ou minuterie)")
     rows = sum(int(s['rows']) for s in o['secs'])
     for it in o['ideal'].get('list', []):
         r, c, t = it[0], it[1], it[2]
@@ -147,8 +165,8 @@ def main():
         print(f"Mutations détectées : {m['killed']}/{m['total']} ({r['score']:.0%})")
         if m['survivors']:
             print('  non détectées : ' + ', '.join(m['survivors']))
-        if m['total'] < 10:
-            err.append('solution idéale trop simple (moins de 10 mutations possibles)')
+        if m['total'] < MINI[o['lvl']]['mut']:
+            err.append(f"solution idéale trop simple pour ce niveau (moins de {MINI[o['lvl']]['mut']} mutations possibles)")
         elif r['score'] < 0.9:
             err.append('les tests ne détectent pas assez d\'erreurs (moins de 90 % des mutations) : ajoute des vérifications')
         if o['title'].lower() in res['titres']:
@@ -160,6 +178,12 @@ def main():
         base = os.path.basename(chemin)
         if any(e.get('title', '').lower() == o['title'].lower() and e.get('file') != base for e in prev):
             err.append('ce titre a déjà été publié comme défi du jour')
+    md = re.fullmatch(r'(\d{4}-\d{2}-\d{2})\.json', os.path.basename(chemin))
+    if md and o.get('lvl') in NOMS:
+        attendu = niveau_du_jour(md.group(1))
+        if o['lvl'] != attendu:
+            err.append(f"niveau {o['lvl']} ({NOMS[o['lvl']]}) : ce jour-là, le défi doit être "
+                       f"de niveau {attendu} ({NOMS[attendu]})")
     if err:
         print('\n❌ À CORRIGER :')
         for e in err:

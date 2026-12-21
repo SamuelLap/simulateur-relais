@@ -22,7 +22,7 @@ Dans `index.html`, augmenter `VERSION` et ajouter une entrée en tête de `CHANG
 
 ## Défi du jour
 
-Chaque jour, un nouveau défi (niveau Avancé ou Expert) est ajouté dans `defis/` par une tâche planifiée :
+Chaque jour, un nouveau défi est ajouté (Facile le lundi et le samedi, Intermédiaire le mardi et le jeudi, Avancé le mercredi et le dimanche, Expert le vendredi). Les défis passés restent dans la banque de l'app. Il est ajouté dans `defis/` par une tâche planifiée :
 - `defis/AAAA-MM-JJ.json` : le défi; `defis/index.json` : la liste affichée dans l'app.
 - `tools/GENERER_DEFI.md` : format et règles de création.
 - `tools/valider_defi.py defis/AAAA-MM-JJ.json [--publier]` : charge le défi dans le simulateur (Chrome sans
