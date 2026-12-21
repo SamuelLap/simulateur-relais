@@ -2073,8 +2073,9 @@ document.getElementById('tabs').addEventListener('click',ev=>{const b=ev.target.
 window.addEventListener('hashchange',()=>{const p=profFromHash();if(p&&p!==PROF)switchProfile(p,true);});
 
 /* ---------- version et nouveautés ---------- */
-const VERSION='2.19';
+const VERSION='2.20';
 const CHANGELOG=[
+ ['2.20','Vérification plus claire',['🔎 Si tu changes le repère d\'un bouton à la main (ex. PB2 qui porte la description « Ouvrir » de PB1), la vérification te le signale au lieu de seulement dire que le montage ne fonctionne pas.']],
  ['2.19','Corrections',['🚗 Plafonnier de l\'auto : les portes s\'ouvrent maintenant vers l\'extérieur.']],
  ['2.18','Suivi des mises en situation',['🕓 Chaque mise en situation garde la date et l\'heure de la première réussite, le nombre de vérifications et la date du premier montage optimal.','📊 Nouveau bouton « Mon suivi » dans la liste des mises en situation : tableau de toutes tes réussites, que tu peux copier pour l\'envoyer à ton enseignant.']],
  ['2.17','Icônes NF corrigées',['Dans la palette, les fins de course et les capteurs NF sont maintenant dessinés fermés (au repos), comme sur le schéma.']],
@@ -2490,6 +2491,11 @@ function structCheck(sc){
   const out=[],cells=Object.entries(D.cells).filter(([,e])=>e.type!=='wire');
   const cnt={};for(const[,e]of cells){const k=e.tag+'|'+e.type;cnt[k]=(cnt[k]||0)+1;}
   const has=(tag,types)=>cells.some(([,e])=>e.tag===tag&&types.includes(e.type));
+  {// repère changé à la main : la description affichée appartient à un autre bouton du matériel
+    const kd={};for(const k of sc.kit)if((k.k==='pb'||k.k==='ls')&&k.desc)kd[k.tag]=k.desc;const seen=new Set();
+    for(const[,e]of cells){if(!['pbno','pbnf','lsno','lsnf'].includes(e.type)||!e.desc||!kd[e.tag]||seen.has(e.tag))continue;
+      const other=Object.keys(kd).find(t=>t!==e.tag&&kd[t]===e.desc&&kd[e.tag]!==e.desc);
+      if(other){seen.add(e.tag);out.push(`Attention : ton <b>${esc(e.tag)}</b> porte la description « ${esc(e.desc)} », mais dans le matériel fourni, <b>${esc(e.tag)}</b> = « ${esc(kd[e.tag])} » et « ${esc(e.desc)} » = <b>${esc(other)}</b>. La vérification se fait par repère : change le repère (ou remets le bon contact du matériel fourni).`);}}}
   for(const k of sc.kit){
     if(k.k==='load'&&!has(k.tag,[k.type]))out.push(`Il manque <b>${esc(k.tag)}</b> (${esc(k.desc)}) dans ton schéma.`);
     if(k.k==='es'&&(cnt[k.tag+'|estop']||0)>2)out.push(`L'arrêt d'urgence <b>${esc(k.tag)}</b> n'a que 2 blocs de contact NF.`);
