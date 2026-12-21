@@ -2026,8 +2026,9 @@ document.getElementById('tabs').addEventListener('click',ev=>{const b=ev.target.
 window.addEventListener('hashchange',()=>{const p=profFromHash();if(p&&p!==PROF)switchProfile(p,true);});
 
 /* ---------- version et nouveautés ---------- */
-const VERSION='2.8';
+const VERSION='2.9';
 const CHANGELOG=[
+ ['2.9','Transfert vers le Breadboard',['Onglet 🔌 Électronique : le bouton 🍞 Transférer vers le Breadboard monte ton schéma sur le Breadboard, avec une disposition aérée (rangées espacées, puces au centre, composants à l\'horizontale, fils vers les rails). Sur le Breadboard, 📐→🍞 Depuis le schéma fait la même chose.','« Platine d\'essai » s\'appelle maintenant Breadboard.','Mise en situation du système d\'alarme : comme sur les vraies planches, la source c.c. démarre une fraction de seconde après le transformateur. La solution idéale utilise maintenant un relais d\'armement (R3) pour ne pas tomber en alarme à la mise sous tension.']],
  ['2.8','Mises en situation',['Nouvel onglet 🎯 Mises en situation : 10 défis de montage, du niveau Facile à Expert, dont les 5 situations de l\'exercice 85 (réfrigérateur, porte de garage, commande automatique ou manuelle, sécheuse, système d\'alarme).','Chaque défi a une scène animée qui réagit à ton circuit : la porte de garage monte, le tambour tourne, le réservoir se remplit…','Le matériel fourni et les circuits (sources) sont déjà prêts. ✔ Vérifier mon montage le teste automatiquement : tous les montages qui fonctionnent sont acceptés, avec une comparaison à la meilleure option.','💡 Solution idéale, points clés, et réponses aux mesures et questions.','Nouveau symbole : potentiomètre (gradateur) en série avec une charge. Les charges en série reçoivent maintenant leur vraie part de la tension (deux lampes en série éclairent moins).']],
  ['2.7','Platine d\'essai (breadboard)',['Onglet 🔌 Électronique → 🍞 Platine d\'essai : monte tes circuits sur une vraie platine, avec alimentation c.c., fils, résistances (code de couleurs), DEL, transistors, potentiomètre, 555…','Nouveaux composants : diode zener, régulateur 7805/7809/7812 et buzzer (avec son).','Chaque rangée se colore selon sa tension, et au survol d\'un trou, tous les trous reliés s\'allument en vert.','Fils tracés en glissant, couleur au choix, transistors et régulateurs retournables.','Le montage est gardé automatiquement, et l\'écran s\'adapte au téléphone.','9 exemples, dont zener, 7805, gradateur à transistor, charge RC et buzzer.']],
  ['2.6','Onglet Électronique',['L\'onglet 🔌 Électronique contient maintenant le simulateur de circuits électroniques : diodes, zener, régulateurs 78xx/79xx/LM317, transistor, DEL, 7 segments, opto-coupleur, 555, SCR, triac, ampli-op.','Voltmètre, ampèremètre et oscilloscope 2 canaux, avec ralenti de la simulation.','Il fonctionne aussi sans Internet dans l\'app installée, et garde son propre schéma.']],
@@ -2193,21 +2194,23 @@ const DEFIS=[
  qs:[['Tension aux bornes du fin de course, au repos','24 V c.a. : le contact est ouvert et la bobine relie son autre borne à X2.'],['Tension aux bornes de L1, au repos','≈ 12 V c.a. : L1 et L2 en série se partagent les 24 V.'],['Comment rendre le montage plus sécuritaire ?','Ajouter un arrêt d\'urgence en série au début du circuit : il couperait aussi la commande par le fin de course, que le bouton Arrêt ne peut pas arrêter. Protéger aussi le circuit avec un fusible.']],
  scene:'manuel'},
 {id:'alarme',lvl:3,icon:'🚨',title:'Le système d\'alarme',from:'Exercice 85 · situation 5',
- sum:'Deux relais, deux tensions, alarme verrouillée.',
- story:'Un objet est protégé par un <b>interrupteur de fin de course</b> alimenté en <b>courant continu</b>. Une lampe <b>L1</b> indique que le système est alimenté et n\'a pas été déclenché. Si le fin de course est activé <b>ou</b> si la source c.c. cesse de fonctionner : le relais <b>R2</b> est alimenté, la lampe <b>L2</b> s\'allume et il est <b>impossible de l\'éteindre</b> à moins de couper complètement l\'alimentation. L1 reste éteinte jusqu\'à la réinitialisation. La commande est en partie à 24 V c.c. et à 24 V c.a., avec deux relais.',
- hint:'LS1 est actionné quand on <b>déplace l\'objet</b>. R1 a une bobine 24 V c.c., R2 une bobine 24 V c.a.',
- secs:[{id:'DC',pre:'cc24',rows:1,name:'Source c.c. 24 V (surveillance)'},{id:'AC',pre:'ca24',rows:4,name:'Commande 24 V c.a.'}],
- kit:[ls('LS1','Objet protégé (actionné = déplacé)'),relay('R1','Surveille la source c.c.',24,true),relay('R2','Alarme',24,false),ld('lamp','L1','Système armé',{Vn:24,color:'V'}),ld('lamp','L2','Alarme',{Vn:24,color:'R'})],
- tests:[{t:'Mise sous tension',steps:[ST('',{do:{pw:{AC:false}}}),ST('Sous tension, au repos : L1 allumée, L2 éteinte',{do:{pw:{AC:true}},ex:{L1:true,L2:false}})]},
-  {t:'Déclenchement par le fin de course',steps:[ST('',{do:{pw:{AC:false}}}),ST('',{do:{pw:{AC:true}}}),ST('On déplace l\'objet (LS1 activé) : alarme, L1 s\'éteint',{do:{ls:{LS1:true}},ex:{L2:true,L1:false}}),ST('On remet l\'objet : l\'alarme reste allumée',{do:{ls:{LS1:false}},ex:{L2:true,L1:false}}),ST('',{do:{power:false}}),ST('',{do:{power:true,pw:{AC:false}}}),ST('On coupe toute l\'alimentation puis on la remet : le système est réinitialisé',{do:{pw:{AC:true}},ex:{L1:true,L2:false}})]},
-  {t:'Panne de la source c.c.',steps:[ST('',{do:{pw:{AC:false}}}),ST('',{do:{pw:{AC:true}}}),ST('La source c.c. tombe en panne : alarme',{do:{pw:{DC:false}},ex:{L2:true,L1:false}}),ST('La source c.c. revient : l\'alarme reste allumée',{do:{pw:{DC:true}},ex:{L2:true,L1:false}})]}],
+ sum:'Relais, deux tensions, alarme verrouillée… et démarrage réaliste.',
+ story:'Un objet est protégé par un <b>interrupteur de fin de course</b> alimenté en <b>courant continu</b>. Une lampe <b>L1</b> indique que le système est alimenté et n\'a pas été déclenché. Si le fin de course est activé <b>ou</b> si la source c.c. cesse de fonctionner : le relais <b>R2</b> est alimenté, la lampe <b>L2</b> s\'allume et il est <b>impossible de l\'éteindre</b> à moins de couper complètement l\'alimentation. L1 reste éteinte jusqu\'à la réinitialisation.<br><b>Comme sur les vraies planches :</b> à la mise sous tension, l\'alimentation c.c. démarre <b>une fraction de seconde après</b> le transformateur c.a. Le système ne doit pas tomber en alarme tout seul.',
+ hint:'LS1 est actionné quand on <b>déplace l\'objet</b>. R1 : bobine 24 V c.c. Les autres relais : 24 V c.a. Pense à ce qui se passe pendant la fraction de seconde où R1 n\'est pas encore collé : il faut que le système s\'<b>arme</b> seulement une fois que R1 a collé.',
+ secs:[{id:'DC',pre:'cc24',rows:1,name:'Source c.c. 24 V (surveillance)'},{id:'AC',pre:'ca24',rows:6,name:'Commande 24 V c.a.'}],
+ kit:[ls('LS1','Objet protégé (actionné = déplacé)'),relay('R1','Surveille la source c.c.',24,true),relay('R2','Alarme',24,false),relay('R3','Armement',24,false),ld('lamp','L1','Système armé',{Vn:24,color:'V'}),ld('lamp','L2','Alarme',{Vn:24,color:'R'})],
+ tests:[{t:'Mise sous tension (c.c. en retard)',steps:[ST('Mise sous tension : le transfo c.a. est là, la source c.c. pas encore. Pas d\'alarme',{do:{pw:{DC:false}},ex:{L2:false}}),ST('La source c.c. démarre : L1 allumée, L2 éteinte',{do:{pw:{DC:true}},ex:{L1:true,L2:false}})]},
+  {t:'Déclenchement par le fin de course',steps:[ST('',{do:{pw:{DC:false}}}),ST('',{do:{pw:{DC:true}}}),ST('On déplace l\'objet (LS1 activé) : alarme, L1 s\'éteint',{do:{ls:{LS1:true}},ex:{L2:true,L1:false}}),ST('On remet l\'objet : l\'alarme reste allumée',{do:{ls:{LS1:false}},ex:{L2:true,L1:false}}),ST('',{do:{power:false}}),ST('On remet l\'alimentation (c.c. en retard) : pas d\'alarme pendant le démarrage',{do:{power:true,pw:{DC:false}},ex:{L2:false}}),ST('La source c.c. démarre : le système est réinitialisé et armé',{do:{pw:{DC:true}},ex:{L1:true,L2:false}})]},
+  {t:'Panne de la source c.c.',steps:[ST('',{do:{pw:{DC:false}}}),ST('',{do:{pw:{DC:true}}}),ST('La source c.c. tombe en panne : alarme',{do:{pw:{DC:false}},ex:{L2:true,L1:false}}),ST('La source c.c. revient : l\'alarme reste allumée',{do:{pw:{DC:true}},ex:{L2:true,L1:false}})]}],
  ideal:{list:[[0,0,'lsnf',{tag:'LS1',desc:'Objet en place'}],[0,[1,4],WR],[0,5,'coil',{tag:'R1',desc:'Surveillance',Vn:24}],[0,[6,7],WR],
-  [1,0,'nf',{tag:'R1'}],[1,[1,4],WR],[1,5,'coil',{tag:'R2',desc:'Alarme',Vn:24}],[1,[6,7],WR],
-  [2,0,'no',{tag:'R2',desc:'Verrouillage'}],
-  [3,[1,5],WR],[3,6,'lamp',{tag:'L2',desc:'Alarme',Vn:24,color:'R'}],[3,7,WR],
-  [4,0,'nf',{tag:'R2'}],[4,[1,5],WR],[4,6,'lamp',{tag:'L1',desc:'Armé',Vn:24,color:'V'}],[4,7,WR]],links:['1,1','2,1']},
- keys:['R1 est <b>normalement alimenté</b> (sécurité positive) : un fil coupé, une source c.c. en panne ou le fin de course activé le font tous retomber, ce qui déclenche l\'alarme.','Le contact NF de R1 alimente R2, et un contact NO de R2 en parallèle le <b>verrouille</b> : seule une coupure complète de l\'alimentation le réinitialise.','L2 est branchée <b>en parallèle sur la bobine de R2</b> : elle s\'allume en même temps, sans utiliser de contact. L1 passe par un contact NF de R2.'],
- qs:[['Tension aux bornes de L2, sous tension au repos','0 V : le contact NO de R2 est ouvert.'],['Tension aux bornes du fin de course, au repos','0 V c.c. : le contact NF est fermé.']],
+  [1,0,'no',{tag:'R1',desc:'c.c. présente'}],[1,[1,4],WR],[1,5,'coil',{tag:'R3',desc:'Armement',Vn:24}],[1,[6,7],WR],
+  [2,0,'no',{tag:'R3',desc:'Maintien'}],
+  [3,0,'no',{tag:'R3',desc:'Armé'}],[3,1,'nf',{tag:'R1',desc:'c.c. absente'}],[3,[2,4],WR],[3,5,'coil',{tag:'R2',desc:'Alarme',Vn:24}],[3,[6,7],WR],
+  [4,1,'no',{tag:'R2',desc:'Verrouillage'}],
+  [5,[2,5],WR],[5,6,'lamp',{tag:'L2',desc:'Alarme',Vn:24,color:'R'}],[5,7,WR],
+  [6,0,'no',{tag:'R3'}],[6,1,'nf',{tag:'R2'}],[6,[2,5],WR],[6,6,'lamp',{tag:'L1',desc:'Armé',Vn:24,color:'V'}],[6,7,WR]],links:['1,1','3,1','3,2','4,2']},
+ keys:['<b>Le problème des planches :</b> le transformateur donne le 24 V c.a. tout de suite, mais l\'alimentation c.c. prend une fraction de seconde à démarrer. Pendant ce temps, R1 n\'est pas collé, son contact NF alimente R2… qui se verrouille : alarme dès la mise sous tension.','<b>La solution : un relais d\'armement R3.</b> R3 colle seulement quand R1 a collé (contact NO de R1), puis il se maintient par son propre contact. R2 ne peut être alimenté qu\'à travers un contact NO de R3 : tant que le système n\'est pas armé, aucune alarme n\'est possible.','Une fois armé, R3 reste collé même si R1 retombe : une panne c.c. ou le fin de course déclenche bien l\'alarme. Couper toute l\'alimentation fait retomber R3, R2 et R1 : le système se réarme tout seul quand la source c.c. revient.','R1 est <b>normalement alimenté</b> (sécurité positive) : un fil coupé, une source en panne ou le fin de course activé le font retomber.','L2 est branchée en parallèle sur la bobine R2, et L1 passe par R3 NO (armé) et R2 NF (pas d\'alarme).','<b>Autres solutions possibles :</b> un relais temporisé TON (environ 1 s) à la place de R3, pour attendre que la source c.c. soit stable avant d\'autoriser l\'alarme; ou un bouton de réarmement NF en série avec le verrouillage de R2 (mais la mise en situation demande que seule une coupure complète réinitialise le système).'],
+ qs:[['Tension aux bornes de L2, système armé','0 V : R2 n\'est pas alimenté.'],['Tension aux bornes du fin de course, au repos','0 V c.c. : le contact NF est fermé.'],['Pourquoi ça tombe en alarme à la mise sous tension avec seulement R1 et R2 ?','Parce que la source c.c. démarre un peu après le transfo : pendant ce délai, R1 est au repos, son contact NF alimente R2, et R2 se verrouille avant que R1 colle.']],
  scene:'alarme'},
 {id:'reservoir',lvl:4,icon:'💧',title:'Le réservoir automatique',from:'Situation supplémentaire',
  sum:'Deux flotteurs, deux relais, un cycle automatique.',
@@ -2346,7 +2349,7 @@ function runTests(sc){
   const keep=S,res=[];
   try{
     for(const seq of sc.tests){
-      S=freshState();S.power=true;let R=solve();const r={t:seq.t,ok:true,steps:[]};
+      S=freshState();S.power=true;let R=null;const r={t:seq.t,ok:true,steps:[]};
       for(const st of seq.steps){
         applyDo(st.do);R=solve();tickTimers(0);R=solve();
         if(st.wait){let t=0;while(t<st.wait-1e-9){tickTimers(.05);R=solve();t+=.05;}}
@@ -2558,12 +2561,13 @@ const SCN={
     const p=potPos('POT1'),ang=-2.3+4.6*p;c.fillStyle='#e2e8f0';c.beginPath();c.arc(245,132,18,0,7);c.fill();c.strokeStyle='#334155';c.lineWidth=2;c.stroke();c.lineWidth=3;c.beginPath();c.moveTo(245,132);c.lineTo(245+Math.sin(ang)*14,132-Math.cos(ang)*14);c.stroke();
     sT(c,'POT1 '+Math.round(p*100)+' %',245,162,'700 9.5px system-ui');hitBox(222,110,46,46,()=>{S.pot.POT1=p>=1?0:Math.round((p+.25)*100)/100;});
     sT(c,'Clique le levier LS1 ou le bouton du potentiomètre',150,190,'600 10px system-ui','#55626f');}},
- alarme:{init(){return{};},
+ alarme:{init(){S.pw.DC=false;return{boot:0,fail:false,was:true};},
+  pre(d,dt){if(S.power&&!d.was)d.boot=0;d.was=S.power;if(S.power)d.boot+=dt;S.pw.DC=!d.fail&&d.boot>=.4;},
   draw(c,d,t){c.fillStyle='#1e293b';c.fillRect(0,0,300,200);c.fillStyle='#475569';c.fillRect(40,130,90,40);
     const moved=S.ls.LS1;c.fillStyle='rgba(186,230,253,.18)';c.fillRect(30,30,110,100);c.strokeStyle='#94a3b8';c.strokeRect(30,30,110,100);
     const dx=moved?50:0,dy=moved?-30:0;c.fillStyle='#67e8f9';c.beginPath();c.moveTo(85+dx,96+dy);c.lineTo(70+dx,112+dy);c.lineTo(85+dx,126+dy);c.lineTo(100+dx,112+dy);c.closePath();c.fill();
     sT(c,moved?'Objet déplacé !':'Objet en place',85,180,'700 10px system-ui',moved?'#fca5a5':'#cbd5e1');hitBox(30,30,110,100,()=>{S.ls.LS1=!S.ls.LS1;});
-    const dc=S.pw.DC!==false;c.fillStyle=dc?'#334155':'#7f1d1d';rr(c,160,24,64,34,6);c.fill();sT(c,'🔋 c.c. '+(dc?'OK':'PANNE'),192,41,'700 9.5px system-ui','#fff');hitBox(160,24,64,34,()=>{S.pw.DC=dc?false:true;});
+    const dc=S.pw.DC!==false,boot=S.power&&!d.fail&&d.boot<.4;c.fillStyle=dc?'#334155':(boot?'#92400e':'#7f1d1d');rr(c,160,24,64,34,6);c.fill();sT(c,'🔋 c.c. '+(dc?'OK':boot?'démarre…':'PANNE'),192,41,'700 9.5px system-ui','#fff');hitBox(160,24,64,34,()=>{d.fail=!d.fail;});
     const mp=S.power;c.fillStyle=mp?'#334155':'#7f1d1d';rr(c,160,70,64,34,6);c.fill();sT(c,'⏻ Plaque '+(mp?'ON':'OFF'),192,87,'700 9.5px system-ui','#fff');hitBox(160,70,64,34,()=>{S.power=!S.power;});
     sLamp(c,255,40,'V',dOn('L1'));sT(c,'Armé',255,58,'700 9px system-ui','#cbd5e1');
     const bl=dOn('L2')&&Math.floor(t*3)%2===0;sLamp(c,255,96,'R',bl);sT(c,'ALARME',255,114,'700 9px system-ui','#fca5a5');
@@ -2595,9 +2599,14 @@ const SCN={
     const tm=S.timers.TR1,pr=tm?Math.min(1,tm.acc/3):0;c.fillStyle='#e2e8f0';c.fillRect(150,160,130,10);c.fillStyle='#1c64d1';c.fillRect(150,160,130*(tm&&tm.done?1:pr),10);sT(c,'TR1 : '+(tm&&tm.done?'délai écoulé':(pr*3).toFixed(1).replace('.',',')+' s / 3 s'),215,182,'600 9.5px system-ui');
     hitBox(140,60,40,50,()=>{d.pile=0;});}},
 };
+function defiPre(dt){
+  if(PROF!=='defi'||!DEFI.sc)return;
+  const z=SCN[DEFI.sc.scene];
+  if(DEFI.sref!==S){DEFI.sref=S;DEFI.ds=z&&z.init?z.init():{};}
+  if(z&&z.pre)z.pre(DEFI.ds,dt);
+}
 function defiTick(dt,R){
   if(PROF!=='defi'||!DEFI.sc)return;
-  if(DEFI.sref!==S){DEFI.sref=S;const z=SCN[DEFI.sc.scene];DEFI.ds=z&&z.init?z.init():{};}
   const on={},fr={};
   for(const[k,e]of Object.entries(D.cells)){if(!LOADS.has(e.type)||!e.tag)continue;if(R.loadsOn[k]){on[e.tag]=true;const f=R.frac&&R.frac[k]!==undefined?R.frac[k]:1;fr[e.tag]=Math.max(fr[e.tag]||0,f);}}
   DEFI.on=on;DEFI.fr=fr;
@@ -2624,6 +2633,7 @@ let prev=performance.now();
 function loop(t){
   const dt=Math.min(.1,(t-prev)/1000);prev=t;
   tickTimers(dt);
+  defiPre(dt);
   const R=solve();
   const T=triSolve(dt);LASTT=T;
   const fl=flow(R),tfl=triFlow(T);

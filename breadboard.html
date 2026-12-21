@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Simulateur – Platine d'essai</title>
+<title>Simulateur – Breadboard</title>
 <meta name="theme-color" content="#16202b">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icons/favicon.png">
@@ -82,8 +82,8 @@ input[type=range]{width:100%;height:36px;accent-color:var(--acc)}
 </head>
 <body>
 <header>
-  <h1>🍞 Platine d'essai</h1>
-  <div class="sub"><a href="electronique.html">📐 Schéma</a><a class="on" href="breadboard.html">🍞 Platine</a></div>
+  <h1>🍞 Breadboard</h1>
+  <div class="sub"><a href="electronique.html">📐 Schéma</a><a class="on" href="breadboard.html">🍞 Breadboard</a></div>
   <select class="btn" id="examples" title="Charger un montage d'exemple">
     <option value="">Exemples…</option>
     <option value="led">1. LED + résistance</option>
@@ -96,6 +96,7 @@ input[type=range]{width:100%;height:36px;accent-color:var(--acc)}
     <option value="rc">8. Charge d'un condensateur (RC)</option>
     <option value="bz">9. Avertisseur sonore (buzzer)</option>
   </select>
+  <button class="btn" id="btnFromSch" title="Prend le schéma de l'onglet Schéma et le monte sur le Breadboard">📐→🍞 Depuis le schéma</button>
   <button class="btn" id="btnUndo">↶ Annuler</button>
   <button class="btn bad" id="btnClear">Tout effacer</button>
   <button class="btn" id="btnOpen">Ouvrir…</button>
@@ -656,8 +657,99 @@ function baseWires(){
   addComp('wire',['rT+24','rB+24']);addComp('wire',['rT-24','rB-24']);
 }
 function loadExample(k){clearAll();EXAMPLES[k]();S.t=0;S.dirty=true;}
+/* ---------- Transfert depuis le schéma : disposition automatique aérée ---------- */
+function layoutNetlist(nl){
+  const notes=[...(nl.notes||[])];
+  clearAll();
+  S.supply.v=Math.max(0,Math.min(15,+nl.supply||5));
+  if((+nl.supply||5)>15)notes.push('Tension limitée à 15 V (maximum de l\u2019alimentation du Breadboard).');
+  baseWires();
+  const used=new Set();S.comps.forEach(c=>c.pins.forEach(p=>used.add(p)));
+  const own={},strips={};let placed=0;
+  const rail=n=>n===nl.plus?'+':n===nl.gnd?'-':null;
+  const RW={T:[0,1,2,3,4],B:[9,8,7,6,5]};
+  const hid=(col,r)=>col+ROWS[r];
+  const cfree=(h,c)=>c>=1&&c<=COLN&&own[h+c]===undefined;
+  // espacement : le plus aéré possible selon le nombre de rangées nécessaires
+  const nets=new Set();for(const p of nl.parts||[])for(const n of p.nets||[])nets.add(n);
+  const need=nets.size+(nl.parts||[]).filter(p=>['Q','POT','REG'].includes(p.t)).length+1;
+  let GAP=0,START=2;
+  for(const g of[3,2,1]){if(need*(g+1)<=28){GAP=g;START=2+Math.floor((28-need*(g+1))/2);break;}}
+  if(!GAP)for(const g of[2,1]){if(need*(g+1)<=56){GAP=g;break;}}
+  let lastH='T',lastC=START;
+  function findCols(h,k,near,minD){
+    const ord=[];
+    if(near==null){for(let c=START;c<=COLN;c++)ord.push(c);for(let c=1;c<START;c++)ord.push(c);}
+    else for(let d=minD||0;d<COLN;d++){ord.push(near+d);if(d)ord.push(near-d);}
+    const gaps=[...new Set([GAP,1,0])].filter(g=>g<=GAP);
+    for(const gap of gaps)for(const c of ord){if(c<1||c+k-1>COLN)continue;let ok=true;
+      for(let i=-gap;i<k+gap&&ok;i++){const cc=c+i;if(cc<1||cc>COLN)continue;ok=cfree(h,cc);}
+      if(ok)return c;}
+    return null;}
+  function railHole(net,h,col){const rl='r'+h+rail(net);let best=null,bd=1e9;for(let k=0;k<25;k++){const id=rl+k;if(used.has(id))continue;const d=Math.abs(railX(k)-colX(col));if(d<bd){bd=d;best=id;}}return best;}
+  function freeRow(st,pref){const rs=RW[st.h];const ord=pref!=null&&rs.includes(pref)?[pref,...rs.filter(r=>r!==pref)]:rs;for(const r of ord)if(!used.has(hid(st.col,r)))return r;return null;}
+  function W(a,b){used.add(a);used.add(b);addComp('wire',[a,b]);}
+  function claim(h,col,net){
+    const st={h,col};own[h+col]=net;const prev=strips[net]||[];
+    if(rail(net)!==null){const r=freeRow(st,null),rh=railHole(net,h,col);if(r!=null&&rh)W(hid(col,r),rh);}
+    else if(prev.length){
+      const L=prev.slice().sort((a,b)=>((a.h!==h)-(b.h!==h))*100+Math.abs(a.col-col)-Math.abs(b.col-col));
+      for(const t of L){const r1=freeRow(t,null),r2=freeRow(st,null);if(r1!=null&&r2!=null){W(hid(t.col,r1),hid(col,r2));break;}}}
+    prev.push(st);strips[net]=prev;return st;}
+  function newStrip(net,h,near,minD){const hs=h?[h,h==='T'?'B':'T']:['T','B'];for(const hh of hs){const c=findCols(hh,1,near,hh===h?minD:0);if(c!=null)return claim(hh,c,net);}return null;}
+  function stripNear(net,h,col){const L=(strips[net]||[]).filter(t=>freeRow(t,null)!=null);if(!L.length)return null;
+    return L.sort((a,b)=>((a.h!==h)-(b.h!==h))*100+Math.abs(a.col-col)-Math.abs(b.col-col))[0];}
+  const nm=p=>p.name||TYPE_LABEL[p.t];
+  function place2(p){
+    const[a,b]=p.nets;
+    if(a===b){notes.push(nm(p)+' : ses deux pattes sont reliées ensemble, il n\u2019a pas été placé.');return;}
+    const ra=rail(a),rb=rail(b);let pa=null,pb=null;
+    if(ra!==null&&rb!==null){pa=railHole(a,'T',lastC+1);if(pa)used.add(pa);pb=railHole(b,'T',lastC+1);}
+    else{
+      const FAR=Math.max(6,(GAP+1)*2+1);
+      // ancre : la patte qui n'est pas sur un rail
+      const fa=ra!==null&&rb===null;const A=fa?b:a,Bn=fa?a:b;
+      let sa=stripNear(A,lastH,lastC);
+      let sb=stripNear(Bn,sa?sa.h:lastH,sa?sa.col:lastC);
+      if(sa&&sb&&(sa.h!==sb.h||Math.abs(sa.col-sb.col)>FAR))sb=null;
+      if(!sa)sa=newStrip(A,sb?sb.h:null,sb?sb.col:null);
+      if(!sb)sb=newStrip(Bn,sa?sa.h:null,sa?sa.col:null,3);
+      if(sa&&sb&&(sa.h!==sb.h||Math.abs(sa.col-sb.col)>FAR)){const n=newStrip(Bn,sa.h,sa.col,3);if(n)sb=n;}
+      if(sa&&sb&&sa.h===sb.h&&Math.abs(sa.col-sb.col)<3){const n=newStrip(Bn,sa.h,sa.col,3);if(n&&n.h===sa.h)sb=n;}
+      if(!sa||!sb){notes.push(nm(p)+' : plus de place sur le Breadboard.');return;}
+      if(fa){const t=sa;sa=sb;sb=t;}
+      {let r=null;if(sa.h===sb.h)for(const rr of RW[sa.h])if(!used.has(hid(sa.col,rr))&&!used.has(hid(sb.col,rr))){r=rr;break;}
+        const r1=r!=null?r:freeRow(sa,null),r2=r!=null?r:freeRow(sb,null);pa=r1!=null?hid(sa.col,r1):null;pb=r2!=null?hid(sb.col,r2):null;}
+      const ref=sb||sa;lastH=ref.h;lastC=ref.col;
+    }
+    if(!pa||!pb||pa===pb){notes.push(nm(p)+' : plus de place sur le Breadboard.');return;}
+    used.add(pa);used.add(pb);addComp(p.t,[pa,pb],Object.assign({},p.p,p.name?{name:p.name}:{}));placed++;
+  }
+  function placeFixed(p,target){
+    let h='T',c=null,pins;
+    if(p.t==='IC555'){
+      const ordC=[];for(let d=0;d<COLN;d++){ordC.push(target+d);if(d)ordC.push(target-d);}
+      for(const gap of[...new Set([GAP,1,0])].filter(g=>g<=GAP)){for(const cc of ordC){if(c!=null)break;if(cc<1||cc+3>COLN)continue;let ok=true;for(let i=-gap;i<4+gap&&ok;i++){const x=cc+i;if(x<1||x>COLN)continue;ok=cfree('T',x)&&cfree('B',x);}if(ok)c=cc;}if(c!=null)break;}
+      if(c==null){notes.push(nm(p)+' : pas assez de place pour la puce.');return;}
+      pins=footprint('IC555',c,4);pins.forEach(x=>used.add(x));addComp('IC555',pins,Object.assign({col:c,row:4},p.name?{name:p.name}:{}));
+      pins.forEach((x,i)=>{const H=HOLES.get(x);claim(H.row<5?'T':'B',H.col,p.nets[i]);});
+      lastH='T';lastC=c+3;placed++;return;}
+    c=findCols('T',3,target);if(c==null){h='B';c=findCols('B',3,target);}
+    if(c==null){notes.push(nm(p)+' : plus de place sur le Breadboard.');return;}
+    const row=h==='T'?4:5;pins=footprint('Q',c,row);pins.forEach(x=>used.add(x));
+    addComp(p.t,pins,Object.assign({col:c,row},p.p,p.name?{name:p.name}:{}));
+    pins.forEach((x,i)=>claim(h,c+i,p.nets[i]));lastH=h;lastC=c+2;placed++;
+  }
+  const FIXT=['IC555','Q','POT','REG'];
+  const parts=(nl.parts||[]).slice().sort((a,b)=>(FIXT.includes(b.t)-FIXT.includes(a.t))||(a.x-b.x)||(a.y-b.y));
+  const NF=parts.filter(p=>FIXT.includes(p.t)).length;let fi=0;
+  for(const p of parts){if(!TYPE_LABEL[p.t]){notes.push(nm(p)+' : type inconnu');continue;}
+    if(FIXT.includes(p.t)){const w=p.t==='IC555'?4:3;placeFixed(p,Math.max(1,Math.round(1+(fi+.5)*30/NF-w/2)));fi++;}else place2(p);}
+  S.t=0;S.dirty=true;
+  return{placed,notes,skip:nl.skip||[]};
+}
 /* exports test */
-if(typeof globalThis!=='undefined')globalThis.__BB={S,compile,step,loadExample,resetSim,HOLES,footprint,serialize,loadState,fmt,parseVal,stepE12,bands,addComp};
+if(typeof globalThis!=='undefined')globalThis.__BB={layoutNetlist,S,compile,step,loadExample,resetSim,HOLES,footprint,serialize,loadState,fmt,parseVal,stepE12,bands,addComp};
 </script>
 
 <!-- ======================= INTERFACE ======================= -->
@@ -1389,14 +1481,27 @@ function frame(now){
   requestAnimationFrame(frame);
 }
 syncSupplyUI();buildInspector();setTool('select');fitView();
+function importFromSchema(){
+  let nl=null;try{nl=JSON.parse(localStorage.getItem('simelec.xfer')||'null');}catch(_){}
+  if(!nl||!nl.parts){toast('Aucun schéma à transférer.');return;}
+  pushHist();const r=layoutNetlist(nl);sel=null;pending=null;scope.data.clear();syncSupplyUI();buildInspector();setTool('select');fitView();
+  let m='✅ Schéma transféré : '+r.placed+' composant'+(r.placed>1?'s':'')+' placé'+(r.placed>1?'s':'')+', alimentation à '+S.supply.v.toFixed(1).replace('.',',')+' V.';
+  if(r.skip.length)m+=' Non transférés (pas sur le Breadboard) : '+r.skip.join(', ')+'.';
+  if(r.notes.length)m+=' '+r.notes.join(' ');
+  m+=' (↶ Annuler pour revenir à ton montage précédent)';
+  toast(m,!r.skip.length);clearTimeout(toastT);toastT=setTimeout(()=>$('#toast').style.display='none',r.skip.length||r.notes.length?14000:7000);
+  try{localStorage.removeItem('simelec.xfer');}catch(_){}
+}
+$('#btnFromSch').onclick=()=>{location.href='electronique.html#tobb';};
 (function(){let st=null;try{st=localStorage.getItem(BBKEY);}catch(_){}
   try{if(st){loadState(st);if(!S.comps.length)loadExample('led');}else loadExample('led');}catch(_){loadExample('led');}
   syncSupplyUI();lastSaved=serialize();})();
 window.addEventListener('pagehide',autoSave);
 try{localStorage.setItem('simrelais.prof','bb');}catch(_){}
+if(location.hash==='#import'){history.replaceState(null,'',location.pathname);setTimeout(importFromSchema,60);}
 try{if('serviceWorker' in navigator&&window.isSecureContext&&!/claude\.ai|claudeusercontent/.test(location.host))window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{});});}catch(_){}
 requestAnimationFrame(frame);
-window.__UI={setTool,toast};
+window.__UI={setTool,toast,importFromSchema};
 })();
 </script>
 </body>
