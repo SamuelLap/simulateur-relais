@@ -1967,8 +1967,9 @@ document.getElementById('tabs').addEventListener('click',ev=>{const b=ev.target.
 window.addEventListener('hashchange',()=>{const p=profFromHash();if(p&&p!==PROF)switchProfile(p,true);});
 
 /* ---------- version et nouveautés ---------- */
-const VERSION='2.6';
+const VERSION='2.7';
 const CHANGELOG=[
+ ['2.7','Platine d\'essai (breadboard)',['Onglet 🔌 Électronique → 🍞 Platine d\'essai : monte tes circuits sur une vraie platine, avec alimentation c.c., fils, résistances (code de couleurs), DEL, transistors, potentiomètre, 555…','Nouveaux composants : diode zener, régulateur 7805/7809/7812 et buzzer (avec son).','Chaque rangée se colore selon sa tension, et au survol d\'un trou, tous les trous reliés s\'allument en vert.','Fils tracés en glissant, couleur au choix, transistors et régulateurs retournables.','Le montage est gardé automatiquement, et l\'écran s\'adapte au téléphone.','9 exemples, dont zener, 7805, gradateur à transistor, charge RC et buzzer.']],
  ['2.6','Onglet Électronique',['L\'onglet 🔌 Électronique contient maintenant le simulateur de circuits électroniques : diodes, zener, régulateurs 78xx/79xx/LM317, transistor, DEL, 7 segments, opto-coupleur, 555, SCR, triac, ampli-op.','Voltmètre, ampèremètre et oscilloscope 2 canaux, avec ralenti de la simulation.','Il fonctionne aussi sans Internet dans l\'app installée, et garde son propre schéma.']],
  ['2.5','Relais verrouillés entre eux',['Correction : deux relais qui se verrouillent mutuellement (contacts NF croisés) ne déclenchent plus un faux avertissement. Comme en vrai, le premier dans le schéma colle et bloque l\'autre.','Le message d\'un vrai relais instable est plus clair et nomme le relais en cause.']],
  ['2.4','Plusieurs circuits, chacun son alimentation',['☰ Menu → ➕ Ajouter un circuit : 24 V c.c., 24 V c.a., 120 V c.a., 120 V L1-N ou 240 V L1-L2, autant que tu veux.','Chaque circuit a son interrupteur dans le panneau (et un bouton ⏻ ON/OFF à côté de son titre en simulation) et son propre fusible.','Le sectionneur principal coupe encore tout.','Dans les réglages d\'un circuit (clique son titre en Montage) : alimentation rapide, nombre de lignes, monter, descendre ou supprimer.','Nouveaux exemples : 24 V c.c. + 24 V c.a., et trois circuits.']],
@@ -2037,6 +2038,7 @@ function loop(t){
 }
 let p0=profFromHash();if(!p0){try{p0=localStorage.getItem('simrelais.prof');}catch(_){}}
 if(p0==='elec'&&!profFromHash()){location.replace('electronique.html');}
+if(p0==='bb'&&!profFromHash()){location.replace('breadboard.html');}
 PROF=PROFILES[p0]?p0:'relais';
 switchProfile(PROF,!profFromHash()&&PROF==='relais');
 renderProps();

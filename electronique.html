@@ -19,6 +19,7 @@ header h1 span{color:#ffb347}
 .seg{display:inline-flex;background:#2a3542;border-radius:8px;padding:3px}
 .seg button{background:none;border:0;color:#c9d2dc;padding:6px 14px;border-radius:6px;font:inherit;font-size:13px;cursor:pointer}
 .seg button.on{background:#fff;color:#16202b;font-weight:650}
+.sub a{color:#c9d2dc;padding:6px 12px;border-radius:6px;font-size:13px;text-decoration:none;white-space:nowrap}.sub a.on{background:#ffb347;color:#16202b;font-weight:650}
 header .btn{background:#2a3542;color:#fff;border:1px solid #3a4655;border-radius:6px;padding:6px 10px;font:inherit;font-size:13px;cursor:pointer}
 header .btn:hover{background:#344152}
 .btn.ic{min-width:38px;font-size:16px;padding:4px 9px}
@@ -152,6 +153,7 @@ body.hidePal #palette,body.hideSide #side{display:none}
 <body>
 <header>
   <h1>Simulateur <span>électronique</span></h1>
+  <div class="seg sub"><a class="on" href="electronique.html">📐 Schéma</a><a href="breadboard.html">🍞 Platine d'essai</a></div>
   <div class="seg"><button id="mEdit" class="on">✏️ Montage</button><button id="mSim">▶ Simulation</button></div>
   <button class="btn ic" id="bUndo" title="Annuler (Ctrl+Z)">↶</button>
   <span class="sp"></span>
