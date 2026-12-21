@@ -814,8 +814,11 @@ function makeEl(type){
   if(type==='pot')e.R=250;
   return e;
 }
+const SKIT={psno:['lsno','pres','PS'],psnf:['lsnf','pres','PS'],fsno:['lsno','niv','FS'],fsnf:['lsnf','niv','FS'],tsno:['lsno','temp','TS'],tsnf:['lsnf','temp','TS'],flsno:['lsno','deb','FLS'],flsnf:['lsnf','deb','FLS']};
+function skEl(id){const[t,sn,pre]=SKIT[id];const e=makeEl(t);e.sens=sn;e.tag=nextTag(pre);return e;}
 function place(type,h){
   const kt=KIT[type];
+  if(!kt&&SKIT[type]){D.cells[h.key]=skEl(type);type=SKIT[type][0];}else
   if(kt){D.cells[h.key]=Object.assign(makeEl(kt.type),JSON.parse(JSON.stringify(kt.p)));type=kt.type;}
   else{if(!TYPES[type])return;D.cells[h.key]=makeEl(type);}
   if(LOADS.has(type))for(let cc=h.c+1;cc<D.cols;cc++){const k=h.r+','+cc;if(D.cells[k])break;D.cells[k]={type:'wire'};}
@@ -1342,6 +1345,7 @@ const ev_noUndo=false;
 /* ---------- palette ---------- */
 const PALG={
   outils:['Outils',[['select','Sélectionner','➜'],['move','Déplacer','✥'],['wire','Fil (glisser)'],['branch','Branche parallèle','┃'],['erase','Gomme','⌫']]],
+  capt:['Capteurs',[['psno','Pressostat NO'],['psnf','Pressostat NF'],['fsno','Interrupteur à flotte NO'],['fsnf','Interrupteur à flotte NF'],['tsno','Thermostat NO'],['tsnf','Thermostat NF'],['flsno','Interrupteur de débit NO'],['flsnf','Interrupteur de débit NF']]],
   cmd:['Commandes',[['estop',"Arrêt d'urgence"],['pbno','Bouton-poussoir NO'],['pbnf','Bouton-poussoir NF'],['sel','Sélecteur'],['lsno','Fin de course NO'],['lsnf','Fin de course NF'],['pot','Potentiomètre (gradateur)']]],
   cont:['Contacts',[['no','Contact NO'],['nf','Contact NF'],['tno','Contact temporisé NO'],['tnf','Contact temporisé NF'],['ol','Contact de surcharge OL'],['olh','Élément thermique OL (puissance)']]],
   charges:['Charges',[['coil','Bobine (CR, M…)'],['timer','Relais temporisé'],['lamp','Voyant lumineux'],['motor','Moteur monophasé'],['heater','Résistance de chauffage'],['bulb',"Ampoule d'éclairage"]]],
@@ -1351,7 +1355,7 @@ const PALG={
   plc:['Automate',[['plcin',"Entrée d'automate (I)"],['plcout',"Sortie d'automate (Q)"]]],
   tri:['Puissance triphasée',[['tw','Fil vertical','│'],['tlink','Pont entre conducteurs','⤳'],['tds3','Sectionneur 3 pôles'],['tfu3','Fusibles 3 pôles'],['tkm3','Contacteur 3 pôles'],['tol3','Surcharge OL 3 pôles'],['tm3','Moteur triphasé'],['tkm','Contact principal (1 pôle)']]],
 };
-const PROFPAL={defi:['outils','kit','mesure'],relais:['outils','cmd','cont','charges','mesure'],mono:['outils','pmono','cmd','cont','charges','mesure'],tri:['outils','tri','cmd','cont','ctlch','mesure'],plc:['outils','plc','cmd','cont','charges','mesure']};
+const PROFPAL={defi:['outils','kit','mesure'],relais:['outils','cmd','capt','cont','charges','mesure'],mono:['outils','pmono','cmd','capt','cont','charges','mesure'],tri:['outils','tri','cmd','capt','cont','ctlch','mesure'],plc:['outils','plc','cmd','capt','cont','charges','mesure']};
 const curPal=()=>PROFPAL[PROF].map(g=>PALG[g]);
 const palTools=()=>new Set(curPal().flatMap(g=>g[1].map(i=>i[0])));
 function buildPalette(){
@@ -1361,16 +1365,16 @@ function buildPalette(){
   const dpr=Math.min(4,Math.max(3,(window.devicePixelRatio||1)*1.5));
   pal.querySelectorAll('canvas[data-icon]').forEach(c=>{
     c.width=60*dpr;c.height=36*dpr;const x=c.getContext('2d');x.setTransform(dpr*.7,0,0,dpr*.7,0,0);
-    const kt=KIT[c.dataset.icon],type=kt?kt.type:(TRI_ICON[c.dataset.icon]||c.dataset.icon),e={type,tag:'',mode:'TON',color:kt&&kt.p.color||'V',pos:1};
+    const kt=KIT[c.dataset.icon],sk=SKIT[c.dataset.icon],type=kt?kt.type:sk?sk[0]:(TRI_ICON[c.dataset.icon]||c.dataset.icon),e={type,tag:'',mode:'TON',color:kt&&kt.p.color||'V',pos:1,sens:kt?kt.p.sens:sk?sk[1]:undefined};
     drawEl(x,e,0,26,86,{lc:DEAD,rc:DEAD,sc:INK,closed:false,live:false,on:type==='lamp'||type==='bulb',progress:type==='timer'?.6:0,fl:false,t:0,pressed:false,mode:'TON',icon:true});
   });
-  pal.querySelectorAll('.tool').forEach(b=>{const id=b.dataset.tool;if((TYPES[id]&&id!=='wire')||KIT[id]||(TRI_TOOLS.has(id)&&id!=='tw'&&id!=='tlink'))b.dataset.drag='1';});
+  pal.querySelectorAll('.tool').forEach(b=>{const id=b.dataset.tool;if((TYPES[id]&&id!=='wire')||KIT[id]||SKIT[id]||(TRI_TOOLS.has(id)&&id!=='tw'&&id!=='tlink'))b.dataset.drag='1';});
   if(pal.dataset.bound){setTool('select');return;}pal.dataset.bound='1';
   pal.addEventListener('click',ev=>{if(suppressClick)return;const b=ev.target.closest('.tool');if(b)setTool(b.dataset.tool);});
   pal.addEventListener('pointerdown',ev=>{
     const b=ev.target.closest('.tool[data-drag]');if(!b||ev.button!==0)return;
     const t=b.dataset.tool;ev.preventDefault();
-    drag={kind:'new',type:t,el:KIT[t]?Object.assign({type:KIT[t].type,mode:'TON',pos:1},JSON.parse(JSON.stringify(KIT[t].p))):{type:TRI_ICON[t]||t,tag:TYPES[t]?defTag(t):'',mode:'TON',color:'V',pos:1},x0:ev.clientX,y0:ev.clientY,started:false};
+    drag={kind:'new',type:t,el:SKIT[t]&&!KIT[t]?skEl(t):KIT[t]?Object.assign({type:KIT[t].type,mode:'TON',pos:1},JSON.parse(JSON.stringify(KIT[t].p))):{type:TRI_ICON[t]||t,tag:TYPES[t]?defTag(t):'',mode:'TON',color:'V',pos:1},x0:ev.clientX,y0:ev.clientY,started:false};
   });
   setTool('select');
 }
@@ -2067,8 +2071,9 @@ document.getElementById('tabs').addEventListener('click',ev=>{const b=ev.target.
 window.addEventListener('hashchange',()=>{const p=profFromHash();if(p&&p!==PROF)switchProfile(p,true);});
 
 /* ---------- version et nouveautés ---------- */
-const VERSION='2.15';
+const VERSION='2.16';
 const CHANGELOG=[
+ ['2.16','Section Capteurs dans la palette',['⏲ Nouvelle section « Capteurs » dans la palette (Relais, moteurs, automate) : pressostat, interrupteur à flotte, thermostat et interrupteur de débit, en NO et en NF.','Repères automatiques : PS1, FS1, TS1, FLS1…']],
  ['2.15','Capteurs physiques',['⏲ Nouveaux capteurs à deux fils : pressostat, interrupteur à flotte, thermostat et interrupteur de débit. Place une fin de course, puis choisis le « Type de capteur » dans ses propriétés.','Le symbole de la grandeur physique est dessiné sous le contact (actionnement par le bas).']],
  ['2.14','Défi du jour pour tous les niveaux',['🌟 Le défi du jour change de niveau selon le jour de la semaine : Facile (lundi, samedi), Intermédiaire (mardi, jeudi), Avancé (mercredi, dimanche) et Expert (vendredi).','📚 Les défis des jours précédents restent dans la banque des mises en situation, classés avec les autres par niveau, pour les refaire en tout temps.']],
  ['2.13','Défi du jour et défis difficiles',['🌟 Défi du jour : un nouveau défi chaque jour, en haut de la liste des mises en situation, avec les défis des jours précédents.','🔔 Rappel quotidien : active-le dans la liste des mises en situation (ou ☰ Menu → Rappel du défi du jour) et choisis l\'heure (17 h par défaut). Tu peux le désactiver en tout temps.','6 nouvelles mises en situation difficiles : inverseur de marche, pompe Manuel/Auto, ventilation avec post-ventilation (TOF), perceuse avec arrêt d\'urgence, feux de circulation, barrière de stationnement.','Nouveaux composants dans les défis : arrêt d\'urgence, sélecteur, relais de surcharge, minuterie TOF. Le vérificateur détecte maintenant deux contacteurs qui collent en même temps, même un instant.']],
