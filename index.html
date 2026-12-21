@@ -106,6 +106,34 @@ header .btn.on{background:#ffb347;color:#16202b;border-color:#ffb347;font-weight
 .out.on .mot{border-color:#2f9e44;background:conic-gradient(#2f9e44 0 25%,transparent 0 50%,#2f9e44 0 75%,transparent 0);animation:spin .6s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
 .heat{width:16px;height:16px;flex:none;border-radius:3px;background:#e5e9ee;border:2px solid #9aa4af}.out.on .heat{background:#ff6a00;border-color:#b84a00;box-shadow:0 0 10px #ff6a00}
+#defiBar,#defiBox{display:none}
+body[data-prof=defi] #defiBar{display:flex}body[data-prof=defi] #defiBox{display:block}
+@media (min-width:1251px){body[data-prof=defi] #side{width:340px}}
+#defiBar{gap:8px;align-items:center;flex-wrap:wrap;margin:8px 12px 0;padding:7px 10px;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 2px 8px rgba(0,0,0,.06);font-size:13.5px}
+#defiBar button{border:1px solid #cfd6de;background:#f8fafc;border-radius:7px;padding:6px 10px;font:inherit;font-size:13px;cursor:pointer;white-space:nowrap}
+#defiBar button.pri{background:var(--accent);color:#fff;border-color:var(--accent)}#defiBar button:disabled{opacity:.45;cursor:default}
+.lvl{display:inline-block;font-size:11px;font-weight:700;color:#fff;background:var(--c);border-radius:10px;padding:2px 8px;vertical-align:middle}
+.idl{font-size:12px;color:#b45309;font-weight:650}
+#defiBox{margin:8px 0 4px;border-bottom:1px solid var(--line);padding-bottom:10px}
+#defiBox .dfh{display:flex;align-items:center;gap:8px;margin:4px 0 8px;font-size:14px}
+#dfScene{width:100%;display:block;border-radius:10px;border:1px solid var(--line);background:#f8fafc;touch-action:none}
+#dfStory{font-size:13px;line-height:1.5;color:#33475b}#dfStory p{margin:8px 0}.hint{background:#f0f6ff;border-radius:8px;padding:6px 8px;font-size:12.5px}
+#dfKitD summary{cursor:pointer;font-weight:650;font-size:13px;margin:6px 0}#dfKit ul{margin:4px 0;padding-left:18px;font-size:12.5px;line-height:1.5}
+#dfStatus{font-size:12.5px;font-weight:650;cursor:pointer;margin-top:6px}
+#dfModal{position:fixed;inset:0;background:rgba(15,23,32,.55);display:grid;place-items:center;z-index:14}#dfModal[hidden]{display:none}
+#dfMBox{background:#fff;border-radius:12px;padding:18px;width:min(740px,94vw);max-height:88vh;overflow:auto;font-size:13.5px;line-height:1.5}
+#dfMBox h3{margin:0 0 8px;font-size:17px}.dfnote{color:#55626f;font-size:13px}
+.dfflt{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.dfflt button{border:1px solid #cfd6de;background:#fff;border-radius:16px;padding:5px 12px;font:inherit;font-size:13px;cursor:pointer}.dfflt button.on{background:var(--c,#1f2933);color:#fff;border-color:var(--c,#1f2933)}
+.dfgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px}
+.dfcard{display:flex;gap:10px;text-align:left;border:1px solid var(--line);background:#fff;border-radius:10px;padding:10px;cursor:pointer;font:inherit;color:inherit}
+.dfcard:hover{border-color:#9cc0f5;background:#f5f9ff}.dfcard .ic{font-size:28px}.dfcard .tx{display:flex;flex-direction:column;gap:3px}
+.dfcard small{color:#55626f;font-size:12px}.dfcard .from{color:#8a96a3;font-size:11px}.dfcard .meta{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.dfcard .dn{font-size:11.5px;font-weight:650;color:#2f9e44}.dfcard .cur{font-size:11px;color:#1c64d1;font-weight:650}
+.dfsec{border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin:8px 0}.dfsec.good{border-color:#b2f2bb;background:#f4fdf5}.dfsec.bad{border-color:#ffc9c9;background:#fff5f5}.dfsec.info{border-color:#c5d9f7;background:#f5f9ff}
+.dfsec ul{margin:4px 0;padding-left:18px}.dfsec li.ko{color:#b42318}.dfsec small{color:#55626f}.dfsec p{margin:4px 0}.dfsec details{margin:4px 0}.dfsec summary{cursor:pointer;font-weight:600}
+.dfbtns{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:12px}.dfbtns button{border:1px solid #cfd6de;background:#f8fafc;border-radius:7px;padding:8px 14px;font:inherit;cursor:pointer}.dfbtns .pri{background:var(--accent);color:#fff;border-color:var(--accent)}
+.potc{display:flex;align-items:center;gap:6px;font-size:13px;padding:4px 0;flex-wrap:wrap}.potc input{flex:1;min-width:90px}.potc .tv{font-size:12px;color:#55626f}
+@media (max-width:900px){#defiBar{margin:6px 8px 0;padding:6px 8px;font-size:12.5px}#defiBar button{padding:5px 8px;font-size:12.5px}}
 #news{position:fixed;inset:0;background:rgba(15,23,32,.55);display:grid;place-items:center;z-index:13}#news[hidden]{display:none}
 #news .box{background:#fff;border-radius:12px;padding:18px;width:min(520px,92vw);max-height:85vh;overflow:auto}
 #news h3{margin:0 0 4px;font-size:17px}#news h4{margin:14px 0 4px;font-size:13px;color:#33475b}#news ul{margin:4px 0;padding-left:20px;font-size:13.5px;line-height:1.55}
@@ -243,6 +271,7 @@ button.io{cursor:pointer}.plc .io.forced{border-color:#ffb347}
 </header>
 <nav id="tabs">
   <button data-prof="relais">⚡ Relais</button>
+  <button data-prof="defi">🎯 Mises en situation</button>
   <a href="electronique.html">🔌 Électronique</a>
   <button data-prof="mono">🌀 Moteur monophasé</button>
   <button data-prof="tri">⚙️ Moteur triphasé</button>
@@ -251,9 +280,10 @@ button.io{cursor:pointer}.plc .io.forced{border-color:#ffb347}
 
 <main>
   <aside id="palette"></aside>
-  <section id="stage"><div id="stickytop"><div id="zoombar"><button id="zProps" hidden>✎ Propriétés</button><button id="zDel" hidden>🗑 Supprimer</button><span style="flex:1"></span><button id="zOut" title="Zoom arrière">−</button><button id="zFit" class="on" title="Ajuster à la largeur">Ajuster</button><button id="zIn" title="Zoom avant">+</button></div><div id="banner"></div></div><canvas id="cv"></canvas></section>
+  <section id="stage"><div id="stickytop"><div id="defiBar"><button id="dfPick">📋 Choisir</button><span id="dfBarT"></span><span style="flex:1"></span><button id="dfCheck" class="pri">✔ Vérifier mon montage</button><button id="dfIdeal">💡 Solution idéale</button></div><div id="zoombar"><button id="zProps" hidden>✎ Propriétés</button><button id="zDel" hidden>🗑 Supprimer</button><span style="flex:1"></span><button id="zOut" title="Zoom arrière">−</button><button id="zFit" class="on" title="Ajuster à la largeur">Ajuster</button><button id="zIn" title="Zoom avant">+</button></div><div id="banner"></div></div><canvas id="cv"></canvas></section>
   <aside id="side">
     <button id="sideHandle"><span id="sideHandleT">Propriétés et commandes</span> <span id="sideHandleA">▲</span></button>
+    <div id="defiBox"><div class="dfh"><span id="dfLvl" class="lvl"></span><b id="dfTitle"></b></div><canvas id="dfScene"></canvas><div id="dfStatus"></div><div id="dfStory"></div><details id="dfKitD"><summary>🧰 Matériel fourni</summary><div id="dfKit"></div></details></div>
     <div id="props"></div>
     <h3 class="t">Alimentation</h3>
     <div id="pwrs"></div>
@@ -297,6 +327,7 @@ button.io{cursor:pointer}.plc .io.forced{border-color:#ffb347}
 </main>
 <canvas id="ghost"></canvas>
 <div id="kbHelp" hidden><div class="box"><div style="display:flex;align-items:center"><h3>⌨️ Raccourcis clavier</h3><span class="sp"></span><button class="del" id="kbClose" style="border:1px solid #cfd6de;background:#f8fafc;border-radius:6px;padding:5px 12px;cursor:pointer;font:inherit">Fermer</button></div><div id="kbBody"></div></div></div>
+<div id="dfModal" hidden><div id="dfMBox"></div></div>
 <div id="news" class="fm" hidden><div class="box"><h3 id="newsT"></h3><div id="newsB"></div>
   <div class="mrow"><span class="sp"></span><button type="button" class="pri" id="newsOk">OK</button></div></div></div>
 <div id="fmodal" class="fm" hidden><form class="box" id="fform"><h3 id="ftitle"></h3><div id="ffields"></div>
@@ -324,15 +355,15 @@ const TYPES={wire:'Fil',no:'Contact NO',nf:'Contact NF',tno:'Contact temporisé 
   pbno:'Bouton-poussoir NO',pbnf:'Bouton-poussoir NF',estop:"Arrêt d'urgence",sel:'Sélecteur',lsno:'Fin de course NO',lsnf:'Fin de course NF',
   ol:'Contact de surcharge (OL)',olh:'Élément thermique OL (puissance)',coil:'Bobine (relais / démarreur)',timer:'Relais temporisé',lamp:'Voyant lumineux',
   motor:'Moteur',heater:'Résistance de chauffage',bulb:"Ampoule d'éclairage",
-  vm:'Voltmètre',am:'Ampèremètre',osc:"Sonde d'oscilloscope",ds:'Sectionneur (pôle)',plcin:"Entrée d'automate (I)",plcout:"Sortie d'automate (Q)"};
+  vm:'Voltmètre',am:'Ampèremètre',osc:"Sonde d'oscilloscope",ds:'Sectionneur (pôle)',plcin:"Entrée d'automate (I)",plcout:"Sortie d'automate (Q)",pot:'Potentiomètre (gradateur)'};
 const LOADS=new Set(['coil','timer','lamp','motor','heater','bulb','plcin']);
-const HW={no:7,nf:7,tno:7,tnf:7,ol:7,olh:13,pbno:14,pbnf:14,estop:14,sel:14,lsno:14,lsnf:14,coil:17,timer:17,lamp:15,motor:18,heater:19,bulb:13,vm:15,am:15,osc:15,ds:14,fu:14,plcin:18,plcout:16,m3:17};
+const HW={no:7,nf:7,tno:7,tnf:7,ol:7,olh:13,pbno:14,pbnf:14,estop:14,sel:14,lsno:14,lsnf:14,coil:17,timer:17,lamp:15,motor:18,heater:19,bulb:13,vm:15,am:15,osc:15,ds:14,fu:14,pot:16,plcin:18,plcout:16,m3:17};
 let KEY='simrelais.v1';
 
 function defZones(){return{C:{name:'Circuit de commande',l:'X1',r:'X2',V:120,dc:false},P:{name:'Circuit de puissance',l:'L1',r:'L2',V:240,dc:false}};}
 let D={cols:8,rows:10,cells:{},vlinks:{},power:{enabled:false,rows:3},zones:defZones(),lineNames:{},tri:{enabled:false,cols:3,rows:5,cells:{},links:{},V:600},plc:{copy:false}};
 let S=freshState();
-function freshState(){return {fuseT:true,fuBlown:{},ds:{},plcForce:{},plcOut:{},plcIn:{},singleT:0,triShort:null,power:true,pw:{},blown:{},coils:{},timers:{},pressed:{},latched:{},sel:{},ls:{},ol:{},estop:{},unstable:false,shortPath:null};}
+function freshState(){return {pot:{},fuseT:true,fuBlown:{},ds:{},plcForce:{},plcOut:{},plcIn:{},singleT:0,triShort:null,power:true,pw:{},blown:{},coils:{},timers:{},pressed:{},latched:{},sel:{},ls:{},ol:{},estop:{},unstable:false,shortPath:null};}
 let mode='edit',tool='select',selected=null,hover=null,painting=null,heldPB=null,selT=null,linkStart=null;
 const undo=[];
 
@@ -370,7 +401,7 @@ function conducts(e){
     case 'lsno':return !!S.ls[e.tag];
     case 'lsnf':return !S.ls[e.tag];
     case 'ol':return !S.ol[e.tag];
-    case 'am':return true;
+    case 'am':case 'pot':return true;
     case 'ds':return S.ds[e.tag]!==false;
     case 'plcout':return !!S.plcOut[e.tag];
   }return false;
@@ -397,14 +428,21 @@ const uni=(a,b)=>{const s=new Set(a);b.forEach(x=>s.add(x));return s;};
 function evaluate(){
   const g=buildGraph(),N=g.N,As=[],shorts=[];let A=new Set(),B=new Set();
   for(let i=0;i<NS();i++){const lv=secLive(i),a=lv?bfs(g,N+2*i):new Set(),b=lv?bfs(g,N+2*i+1):new Set();As.push(a);A=uni(A,a);B=uni(B,b);if(lv&&a.has(N+2*i+1))shorts.push(i);}
-  const loadsOn={};
+  const loadsOn={},frac={};let need=false;
   for(const[k,e]of Object.entries(D.cells)){
+    if(e.type==='pot')need=true;
     if(!LOADS.has(e.type))continue;
     const[r,c]=k.split(',').map(Number);if(r>=D.rows||c>=D.cols)continue;
     const l=nid(r,c),rr=nid(r,c+1);
     loadsOn[k]=(A.has(l)&&B.has(rr))||(B.has(l)&&A.has(rr));
+    if(!loadsOn[k]&&(A.has(l)||A.has(rr)||B.has(l)||B.has(rr)))need=true;
   }
-  return{g,A,B,As,shorts,loadsOn};
+  // Charges en série (ou avec un gradateur) : on calcule la vraie tension de chaque charge
+  if(need&&!shorts.length){const Vf=ladderNodal(g);
+    for(const[k,e]of Object.entries(D.cells)){if(!LOADS.has(e.type))continue;const[r,c]=k.split(',').map(Number);if(r>=D.rows||c>=D.cols)continue;
+      const Z=zoneOf(r),Vn=+e.Vn||+Z.V||120,d=csub(Vf(nid(r,c)),Vf(nid(r,c+1))),f=(Z.dc?Math.abs(d[0]):cmag(d))/Vn;frac[k]=f;
+      if(!loadsOn[k]&&f>=({coil:.7,timer:.7,plcin:.6,lamp:.3,bulb:.3}[e.type]||.5))loadsOn[k]=true;}}
+  return{g,A,B,As,shorts,loadsOn,frac};
 }
 function sameMap(a,b){for(const k in a)if(!!a[k]!==!!b[k])return false;for(const k in b)if(!!a[k]!==!!b[k])return false;return true;}
 function solve(){
@@ -535,8 +573,12 @@ function drawEl(c,e,x0,y,w,st){
       for(let i=0;i<6;i++)c.lineTo(xc-16+i*6.4,y+(i%2?8:-8));c.lineTo(xc+19,y);c.stroke();c.restore();
       break;}
     case 'bulb':{
-      c.save();if(st.on){c.shadowColor='#ffd43b';c.shadowBlur=24;}circ(c,xc,y,13,INK,st.on?'#fff3a0':'#fff');c.restore();
+      c.save();if(st.on){const B=st.br??1;c.shadowColor='#ffd43b';c.shadowBlur=24*B;circ(c,xc,y,13,INK,'#fff');c.globalAlpha=.2+.8*B;circ(c,xc,y,13,INK,'#ffe45c');}else circ(c,xc,y,13,INK,'#fff');c.restore();
       c.lineWidth=2.2;circ(c,xc,y,13,INK);const d=9.2;seg(c,xc-d,y-d,xc+d,y+d);seg(c,xc-d,y+d,xc+d,y-d);
+      break;}
+    case 'pot':{
+      c.strokeStyle=INK;c.lineWidth=2.4;c.lineJoin='round';c.fillStyle='#fff';c.fillRect(xc-17,y-7,34,14);c.strokeRect(xc-17,y-7,34,14);
+      c.lineWidth=2;seg(c,xc-14,y+12,xc+12,y-14);c.beginPath();c.moveTo(xc+15,y-17);c.lineTo(xc+12,y-8);c.lineTo(xc+6,y-14);c.closePath();c.fillStyle=INK;c.fill();
       break;}
     case 'vm':case 'am':case 'osc':{
       circ(c,xc,y,15,INK,'#fff');c.lineWidth=2.4;circ(c,xc,y,15,INK);
@@ -565,7 +607,7 @@ function drawEl(c,e,x0,y,w,st){
     case 'lamp':{
       const col=LAMPC[e.color||'R'];c.lineWidth=1.8;c.strokeStyle=INK;
       for(let i=0;i<8;i++){const a=i*Math.PI/4+Math.PI/8;seg(c,xc+Math.cos(a)*17,y+Math.sin(a)*17,xc+Math.cos(a)*22,y+Math.sin(a)*22);}
-      c.save();if(st.on){c.shadowColor=col;c.shadowBlur=22;}circ(c,xc,y,14,INK,st.on?col:'#fff');c.restore();
+      c.save();if(st.on){const B=st.br??1;c.shadowColor=col;c.shadowBlur=22*B;circ(c,xc,y,14,INK,'#fff');c.globalAlpha=.25+.75*B;circ(c,xc,y,14,INK,col);}else circ(c,xc,y,14,INK,'#fff');c.restore();
       c.lineWidth=2.2;circ(c,xc,y,14,INK);
       c.fillStyle=INK;c.textAlign='center';c.textBaseline='middle';c.font='700 11px system-ui';c.fillText(e.color||'R',xc,y+.5);
       break;}
@@ -692,11 +734,11 @@ function draw(R,fl,t,T,tfl){
     const x0=ML+c*CW,y=rowY(r),xc=x0+CW/2;
     const lc=pot(nid(r,c)),rc=pot(nid(r,c+1));
     const isLoad=LOADS.has(e.type),closed=isLoad?false:conducts(e);
-    const on=isLoad&&!!R.loadsOn[k];
+    const on=isLoad&&!!R.loadsOn[k],br=on&&R.frac&&R.frac[k]!==undefined?Math.max(.12,Math.min(1,R.frac[k]**2)):1;
     let progress=0;
     if(e.type==='timer'&&e.tag){const ts=S.timers[e.tag],cfg=timerCfg(e.tag);if(ts){progress=cfg.mode==='TON'?(S.coils[e.tag]?ts.acc/cfg.preset:0):(ts.done&&!S.coils[e.tag]?ts.acc/cfg.preset:0);}}
     if(sp&&sp.has('c'+k)){ctx.fillStyle='rgba(255,140,0,.35)';ctx.fillRect(x0,y-7,CW,14);}
-    const st={lc,rc,sc:(closed&&lc!==DEAD)?lc:INK,closed,live:secLive(secOf(r)),on,progress,fl:isLoad?on:fl.has('c'+k),t,
+    const st={lc,rc,sc:(closed&&lc!==DEAD)?lc:INK,closed,live:secLive(secOf(r)),on,br,progress,fl:isLoad?on:fl.has('c'+k),t,
       pressed:e.type==='estop'?!!S.estop[e.tag]:isPressed(e.tag),mode:(e.type==='tno'||e.type==='tnf')?timerCfg(e.tag).mode:null};
     drawEl(ctx,e,x0,y,CW,st);
     // étiquettes
@@ -704,6 +746,7 @@ function draw(R,fl,t,T,tfl){
     const top=y-27,bot=y+31,mw=CW-6;
     if(e.type==='wire')continue;
     if(METERS.has(e.type)){fitText(ctx,(e.tag||'')+(e.desc?' · '+e.desc:''),xc,top+2,mw,'700 11px system-ui',INK);fitText(ctx,e.type==='osc'?'oscilloscope':readStr(readLadder(k,e)),xc,bot-3,mw,'700 12px system-ui','#1c64d1');continue;}
+    if(e.type==='pot'){fitText(ctx,(e.tag||'')+' · '+Math.round(potPos(e.tag)*100)+' %',xc,top-1,mw,'700 11px system-ui',INK);fitText(ctx,Math.round(potPos(e.tag)*(+e.R||250))+' Ω',xc,bot-3,mw,'700 11.5px system-ui','#55626f');continue;}
     if(e.type==='coil'){fitText(ctx,e.desc,xc,top,mw,'11.5px system-ui','#55626f');}
     else if(e.type==='timer'){const cfg=timerCfg(e.tag);fitText(ctx,`${e.mode||'TON'} ${cfg.preset} s`+(e.desc?' · '+e.desc:''),xc,top-1,mw,'11.5px system-ui','#55626f');}
     else{
@@ -742,7 +785,7 @@ function defTag(type){
   if(type==='ds')return tagsOf(['ds'])[0]||'DS';
   if(type==='plcin'||type==='plcout'){const pre=type==='plcin'?'I0.':'Q0.',u=new Set(tagsOf([type]));let n=0;while(u.has(pre+n))n++;return pre+n;}
   if(METERS.has(type))return nextTag({vm:'V',am:'A',osc:'CH'}[type]);
-  const pre={pbno:'PB',pbnf:'PB',estop:'AU',sel:'SS',lsno:'LS',lsnf:'LS',coil:'CR',timer:'TR',lamp:'PL',motor:'MOT',heater:'CH',bulb:'LUM'}[type];
+  const pre={pot:'POT',pbno:'PB',pbnf:'PB',estop:'AU',sel:'SS',lsno:'LS',lsnf:'LS',coil:'CR',timer:'TR',lamp:'PL',motor:'MOT',heater:'CH',bulb:'LUM'}[type];
   if(!pre)return '';
   const used=new Set(Object.values(D.cells).map(x=>x.tag));let n=1;while(used.has(pre+n))n++;return pre+n;
 }
@@ -752,11 +795,13 @@ function makeEl(type){
   if(type==='timer'){e.mode='TON';e.preset=5;}
   if(type==='lamp')e.color='R';
   if(type==='sel')e.pos=1;
+  if(type==='pot')e.R=250;
   return e;
 }
 function place(type,h){
-  if(!TYPES[type])return;
-  D.cells[h.key]=makeEl(type);
+  const kt=KIT[type];
+  if(kt){D.cells[h.key]=Object.assign(makeEl(kt.type),JSON.parse(JSON.stringify(kt.p)));type=kt.type;}
+  else{if(!TYPES[type])return;D.cells[h.key]=makeEl(type);}
   if(LOADS.has(type))for(let cc=h.c+1;cc<D.cols;cc++){const k=h.r+','+cc;if(D.cells[k])break;D.cells[k]={type:'wire'};}
   if(type==='coil'||type==='timer')lastCoilTag=D.cells[h.key].tag;
   clearSel();selected=h.key;changed();renderProps();
@@ -774,6 +819,7 @@ function actOn(e,ev){
   else if(e.type==='ol'||e.type==='olh')S.ol[t]=!S.ol[t];
   else if(e.type==='estop')S.estop[t]=!S.estop[t];
   else if(e.type==='ds')S.ds[t]=S.ds[t]===false;
+  else if(e.type==='pot'){const v=potPos(t);S.pot[t]=v>=1?0:Math.round((v+.25)*100)/100;}
 }
 let lpTimer=null;
 function pressPB(t,ev){
@@ -783,7 +829,7 @@ function pressPB(t,ev){
   if(ev&&ev.pointerType&&ev.pointerType!=='mouse')lpTimer=setTimeout(()=>{if(heldPB===t){S.latched[t]=true;S.pressed[t]=false;heldPB=null;try{navigator.vibrate&&navigator.vibrate(30);}catch(_){}}},700);
 }
 function releasePB(){clearTimeout(lpTimer);if(heldPB){S.pressed[heldPB]=false;heldPB=null;}}
-const INPUTS=new Set(['pbno','pbnf','estop','sel','lsno','lsnf','ol','olh','ds']);
+const INPUTS=new Set(['pbno','pbnf','estop','sel','lsno','lsnf','ol','olh','ds','pot']);
 const pts=new Map();let gest=null;
 /* ---------- sélection multiple ---------- */
 let selSet=new Set(),selLinks=new Set(),clip=null,rect=null,spaceDown=false;
@@ -1052,7 +1098,7 @@ function showKeys(){
 /* ---------- état / sauvegarde ---------- */
 function pushUndo(){undo.push(JSON.stringify(D));if(undo.length>100)undo.shift();}
 function doUndo(){if(!undo.length)return;D=JSON.parse(undo.pop());selSet=new Set([...selSet].filter(k=>D.cells[k]));selLinks=new Set([...selLinks].filter(k=>D.vlinks[k]));updPowerBtn();if(selected&&!D.cells[selected])selected=null;changed();renderProps();}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(D));}catch(_){}}
+function save(){if(window.__defiIdeal)return;try{localStorage.setItem(KEY,JSON.stringify(D));}catch(_){}}
 let devSig='';
 function changed(){editRev++;layoutTop();save();const sig=JSON.stringify(devices());if(sig!==devSig){devSig=sig;renderDevices();}}
 function loadData(obj){
@@ -1079,8 +1125,8 @@ function normSecs(obj,rows){
 
 /* ---------- panneau des appareils ---------- */
 function devices(){
-  const d={es:{},ds:{},pb:{},sel:{},ls:{},ol:{},coil:{},timer:{},lamp:{},load:{},m3:{}};
-  const cat={ds:'ds',m3:'m3',estop:'es',pbno:'pb',pbnf:'pb',sel:'sel',lsno:'ls',lsnf:'ls',ol:'ol',olh:'ol',coil:'coil',timer:'timer',lamp:'lamp',motor:'load',heater:'load',bulb:'load'};
+  const d={pot:{},es:{},ds:{},pb:{},sel:{},ls:{},ol:{},coil:{},timer:{},lamp:{},load:{},m3:{}};
+  const cat={pot:'pot',ds:'ds',m3:'m3',estop:'es',pbno:'pb',pbnf:'pb',sel:'sel',lsno:'ls',lsnf:'ls',ol:'ol',olh:'ol',coil:'coil',timer:'timer',lamp:'lamp',motor:'load',heater:'load',bulb:'load'};
   for(const e of [...Object.values(D.cells),...(triOn()?Object.values(D.tri.cells):[])]){
     const k=cat[e.type];if(!k||!e.tag)continue;
     const x=d[k][e.tag]||(d[k][e.tag]={tag:e.tag,desc:'',types:[],pos:{}});
@@ -1105,6 +1151,8 @@ function renderDevices(){
     h+=lss.map(x=>`<button class="tog" data-ls="${esc(x.tag)}"><b>${esc(x.tag)}</b><small>${esc(x.desc)}</small><span class="st"></span></button>`).join('');
     h+=ols.map(x=>`<button class="tog" data-ol="${esc(x.tag)}"><b>${esc(x.tag)}</b><small>${esc(x.desc||'Relais de surcharge')}</small><span class="st"></span></button>`).join('');
   }
+  const pts=Object.values(d.pot);
+  if(pts.length)h+='<h3 class="t">Potentiomètres</h3>'+pts.map(x=>`<div class="potc"><b>${esc(x.tag)}</b><small>${esc(x.desc||'Gradateur')}</small><input type="range" min="0" max="100" step="5" data-pot="${esc(x.tag)}"><span class="tv" data-potv="${esc(x.tag)}"></span></div>`).join('');
   h+=plcHTML();
   const cs=Object.values(d.coil),ts=Object.values(d.timer),ls=Object.values(d.lamp),lds=Object.values(d.load),m3s=Object.values(d.m3);
   if(cs.length||ts.length||ls.length||lds.length||m3s.length){
@@ -1140,6 +1188,7 @@ devs.addEventListener('click',ev=>{
   if(b.dataset.pout){const t=b.dataset.pout;S.plcForce[t]=!S.plcForce[t];}
 });
 devs.addEventListener('change',ev=>{if(ev.target.id==='plcCopy'){D.plc.copy=ev.target.checked;save();}});
+devs.addEventListener('input',ev=>{const t=ev.target.dataset&&ev.target.dataset.pot;if(t)S.pot[t]=ev.target.value/100;});
 function pwrList(){const L=[{id:'*',name:'Sectionneur principal',sub:'Coupe tous les circuits'}];
   const n=NS()+(triOn()?1:0);
   if(n>1){D.secs.forEach(x=>L.push({id:x.id,name:x.name||'Circuit',sub:`${x.l}–${x.r} · ${x.V} V ${x.dc?'c.c.':'c.a.'}`}));if(triOn())L.push({id:'T',name:D.tri.name||'Triphasé',sub:`L1-L2-L3 · ${D.tri.V} V`});}
@@ -1171,6 +1220,7 @@ function updatePanel(R,T){
   devs.querySelectorAll('[data-ls]').forEach(b=>{const on=!!S.ls[b.dataset.ls];b.classList.toggle('on',on);b.querySelector('.st').textContent=on?'Actionné':'Repos';});
   devs.querySelectorAll('[data-ol]').forEach(b=>{const tr=!!S.ol[b.dataset.ol];b.classList.toggle('trip',tr);b.querySelector('.st').textContent=tr?'Déclenché ⚠ (réarmer)':'Normal';});
   devs.querySelectorAll('[data-coil]').forEach(b=>b.classList.toggle('on',!!S.coils[b.dataset.coil]));
+  devs.querySelectorAll('[data-pot]').forEach(r=>{const v=Math.round(potPos(r.dataset.pot)*100);if(document.activeElement!==r&&+r.value!==v)r.value=v;const e=Object.values(D.cells).find(x=>x.type==='pot'&&x.tag===r.dataset.pot);const tv=devs.querySelector(`[data-potv="${r.dataset.pot}"]`);const s=v+' % · '+Math.round(potPos(r.dataset.pot)*(+(e&&e.R)||250))+' Ω';if(tv&&tv.textContent!==s)tv.textContent=s;});
   devs.querySelectorAll('[data-timer]').forEach(b=>{
     const t=b.dataset.timer,cfg=timerCfg(t),st=S.timers[t]||{acc:0,done:false};
     b.classList.toggle('on',!!S.coils[t]);
@@ -1229,6 +1279,7 @@ function renderProps(){
     if(e.type==='timer')h+=`<label>Fonction</label><select id="pMode"><option value="TON" ${e.mode!=='TOF'?'selected':''}>TON : temporisé au travail (à l'enclenchement)</option><option value="TOF" ${e.mode==='TOF'?'selected':''}>TOF : temporisé au repos (au déclenchement)</option></select><label>Délai (secondes)</label><input id="pPreset" type="number" min="0.1" step="0.5" value="${+e.preset||5}">`;
     if(e.type==='lamp')h+=`<label>Couleur</label><select id="pColor">${Object.keys(LAMPC).map(k=>`<option value="${k}" ${k===e.color?'selected':''}>${LAMPN[k]} (${k})</option>`).join('')}</select>`;
     if(['motor','heater','bulb'].includes(e.type))h+=`<label>Puissance (W)</label><input id="pP" type="number" min="1" step="10" value="${+e.P||({motor:1000,heater:1500,bulb:100})[e.type]}">`;
+    if(e.type==='pot')h+=`<label>Résistance maximale (Ω)</label><input id="pR" type="number" min="10" step="10" value="${+e.R||250}"><div class="tip" style="margin-top:6px">En série avec une charge, il en règle l'intensité. En simulation : clique-le ou utilise sa glissière.</div>`;
     if(e.type==='sel')h+=`<label>Contact fermé en position</label><select id="pPos"><option value="1" ${(e.pos||1)==1?'selected':''}>Position 1</option><option value="2" ${e.pos==2?'selected':''}>Position 2</option></select>`;
   }
   h+=`<button class="del" id="pDel">Supprimer</button>`;
@@ -1242,6 +1293,7 @@ function renderProps(){
   bind('pColor',v=>{e.color=v;},'change');
   bind('pPos',v=>{e.pos=+v;},'change');
   bind('pP',v=>{e.P=Math.max(1,+v||100);});
+  bind('pR',v=>{e.R=Math.max(10,+v||250);});
   $('pDel').onclick=()=>{pushUndo();delete D.cells[selected];selected=null;changed();renderProps();};
 }
 const ev_noUndo=false;
@@ -1249,7 +1301,7 @@ const ev_noUndo=false;
 /* ---------- palette ---------- */
 const PALG={
   outils:['Outils',[['select','Sélectionner','➜'],['move','Déplacer','✥'],['wire','Fil (glisser)'],['branch','Branche parallèle','┃'],['erase','Gomme','⌫']]],
-  cmd:['Commandes',[['estop',"Arrêt d'urgence"],['pbno','Bouton-poussoir NO'],['pbnf','Bouton-poussoir NF'],['sel','Sélecteur'],['lsno','Fin de course NO'],['lsnf','Fin de course NF']]],
+  cmd:['Commandes',[['estop',"Arrêt d'urgence"],['pbno','Bouton-poussoir NO'],['pbnf','Bouton-poussoir NF'],['sel','Sélecteur'],['lsno','Fin de course NO'],['lsnf','Fin de course NF'],['pot','Potentiomètre (gradateur)']]],
   cont:['Contacts',[['no','Contact NO'],['nf','Contact NF'],['tno','Contact temporisé NO'],['tnf','Contact temporisé NF'],['ol','Contact de surcharge OL'],['olh','Élément thermique OL (puissance)']]],
   charges:['Charges',[['coil','Bobine (CR, M…)'],['timer','Relais temporisé'],['lamp','Voyant lumineux'],['motor','Moteur monophasé'],['heater','Résistance de chauffage'],['bulb',"Ampoule d'éclairage"]]],
   ctlch:['Charges',[['coil','Bobine / contacteur'],['timer','Relais temporisé'],['lamp','Voyant lumineux']]],
@@ -1258,7 +1310,7 @@ const PALG={
   plc:['Automate',[['plcin',"Entrée d'automate (I)"],['plcout',"Sortie d'automate (Q)"]]],
   tri:['Puissance triphasée',[['tw','Fil vertical','│'],['tlink','Pont entre conducteurs','⤳'],['tds3','Sectionneur 3 pôles'],['tfu3','Fusibles 3 pôles'],['tkm3','Contacteur 3 pôles'],['tol3','Surcharge OL 3 pôles'],['tm3','Moteur triphasé'],['tkm','Contact principal (1 pôle)']]],
 };
-const PROFPAL={relais:['outils','cmd','cont','charges','mesure'],mono:['outils','pmono','cmd','cont','charges','mesure'],tri:['outils','tri','cmd','cont','ctlch','mesure'],plc:['outils','plc','cmd','cont','charges','mesure']};
+const PROFPAL={defi:['outils','kit','mesure'],relais:['outils','cmd','cont','charges','mesure'],mono:['outils','pmono','cmd','cont','charges','mesure'],tri:['outils','tri','cmd','cont','ctlch','mesure'],plc:['outils','plc','cmd','cont','charges','mesure']};
 const curPal=()=>PROFPAL[PROF].map(g=>PALG[g]);
 const palTools=()=>new Set(curPal().flatMap(g=>g[1].map(i=>i[0])));
 function buildPalette(){
@@ -1268,16 +1320,16 @@ function buildPalette(){
   const dpr=Math.min(4,Math.max(3,(window.devicePixelRatio||1)*1.5));
   pal.querySelectorAll('canvas[data-icon]').forEach(c=>{
     c.width=60*dpr;c.height=36*dpr;const x=c.getContext('2d');x.setTransform(dpr*.7,0,0,dpr*.7,0,0);
-    const type=TRI_ICON[c.dataset.icon]||c.dataset.icon,e={type,tag:'',mode:'TON',color:'V',pos:1};
+    const kt=KIT[c.dataset.icon],type=kt?kt.type:(TRI_ICON[c.dataset.icon]||c.dataset.icon),e={type,tag:'',mode:'TON',color:kt&&kt.p.color||'V',pos:1};
     drawEl(x,e,0,26,86,{lc:DEAD,rc:DEAD,sc:INK,closed:false,live:false,on:type==='lamp'||type==='bulb',progress:type==='timer'?.6:0,fl:false,t:0,pressed:false,mode:'TON',icon:true});
   });
-  pal.querySelectorAll('.tool').forEach(b=>{const id=b.dataset.tool;if((TYPES[id]&&id!=='wire')||(TRI_TOOLS.has(id)&&id!=='tw'&&id!=='tlink'))b.dataset.drag='1';});
+  pal.querySelectorAll('.tool').forEach(b=>{const id=b.dataset.tool;if((TYPES[id]&&id!=='wire')||KIT[id]||(TRI_TOOLS.has(id)&&id!=='tw'&&id!=='tlink'))b.dataset.drag='1';});
   if(pal.dataset.bound){setTool('select');return;}pal.dataset.bound='1';
   pal.addEventListener('click',ev=>{if(suppressClick)return;const b=ev.target.closest('.tool');if(b)setTool(b.dataset.tool);});
   pal.addEventListener('pointerdown',ev=>{
     const b=ev.target.closest('.tool[data-drag]');if(!b||ev.button!==0)return;
     const t=b.dataset.tool;ev.preventDefault();
-    drag={kind:'new',type:t,el:{type:TRI_ICON[t]||t,tag:TYPES[t]?defTag(t):'',mode:'TON',color:'V',pos:1},x0:ev.clientX,y0:ev.clientY,started:false};
+    drag={kind:'new',type:t,el:KIT[t]?Object.assign({type:KIT[t].type,mode:'TON',pos:1},JSON.parse(JSON.stringify(KIT[t].p))):{type:TRI_ICON[t]||t,tag:TYPES[t]?defTag(t):'',mode:'TON',color:'V',pos:1},x0:ev.clientX,y0:ev.clientY,started:false};
   });
   setTool('select');
 }
@@ -1286,7 +1338,7 @@ function setMode(m){
   mode=m;document.body.classList.toggle('sim',m==='sim');clearSel();rect=null;
   $('mEdit').classList.toggle('on',m==='edit');$('mSim').classList.toggle('on',m==='sim');
   selected=null;renderProps();
-  const sh=document.getElementById('sideHandleT');if(sh)sh.textContent=m==='sim'?'Panneau de commande':'Propriétés et commandes';
+  const sh=document.getElementById('sideHandleT');if(sh)sh.textContent=PROF==='defi'?'Mise en situation et commandes':m==='sim'?'Panneau de commande':'Propriétés et commandes';
 }
 $('zDel').onclick=()=>deleteSel();
 $('zProps').onclick=()=>{if(isMobile())openSheet(true);else{ui.side=true;applyUI();}};
@@ -1615,7 +1667,7 @@ $('mload').onclick=()=>{try{const o=JSON.parse($('mta').value);if(!o||!o.cells)t
 /* ======================================================================
    v2.0 : profils (onglets), mesures (phaseurs), triphasé, automate
    ====================================================================== */
-const PROFILES={relais:{name:'Relais',key:'simrelais.v1',hash:'relais'},mono:{name:'Moteur monophasé',key:'simrelais.mono',hash:'mono'},
+const PROFILES={defi:{name:'Mises en situation',key:'simrelais.defi',hash:'defis'},relais:{name:'Relais',key:'simrelais.v1',hash:'relais'},mono:{name:'Moteur monophasé',key:'simrelais.mono',hash:'mono'},
   tri:{name:'Moteur triphasé',key:'simrelais.tri',hash:'triphase'},plc:{name:'Automate',key:'simrelais.plc',hash:'automate'}};
 let PROF='relais';
 function profFromHash(){const h=(location.hash||'').slice(1);for(const[k,p]of Object.entries(PROFILES))if(p.hash===h)return k;return null;}
@@ -1659,22 +1711,27 @@ function nodal(nN,fixed,branches){
   return i=>fixed.has(i)?fixed.get(i):(idx[i]>=0?[xr[idx[i]],xi[idx[i]]]:[0,0]);
 }
 function zoneSrc(Z){const V=+Z.V||0;if(Z.dc||!/^L/i.test(Z.r||''))return[[V,0],[0,0]];return[[V/2,0],[-V/2,0]];}
-function loadY(e,V){const P={coil:10,timer:5,lamp:2,motor:+e.P||1000,heater:+e.P||1500,bulb:+e.P||100,plcin:.2}[e.type]||0;return V>0?P/(V*V):0;}
-let MEAS={sig:'',V:()=>[0,0]},MEAST={sig:'',V:()=>[0,0]},LV=()=>[0,0],TV=()=>[0,0],LASTT=null;
-function measureLadder(R){
-  const g=R.g,N=g.N,lives=D.secs.map((_,i)=>secLive(i));
-  const sig=editRev+'|'+lives.join()+'|'+g.edges.map(e=>e.id).join(',');
-  if(sig===MEAS.sig)return MEAS.V;
+function loadY(e,V){const P={coil:10,timer:5,lamp:2,motor:+e.P||1000,heater:+e.P||1500,bulb:+e.P||100,plcin:.2}[e.type]||0;V=+e.Vn||V;return V>0?P/(V*V):0;}
+const potPos=t=>{const v=S.pot&&S.pot[t];return v===undefined?0:+v;};
+function edgeG(id){if(id[0]==='c'){const e=D.cells[id.slice(1)];if(e&&e.type==='pot')return 1/Math.max(1,(+e.R||250)*potPos(e.tag));}return GW;}
+const NODC=new Map();
+function ladderNodal(g){
+  const N=g.N,lives=D.secs.map((_,i)=>secLive(i));
+  const sig=editRev+'|'+lives.join()+'|'+JSON.stringify(S.pot||{})+'|'+g.edges.map(e=>e.id).join(',');
+  const hit=NODC.get(sig);if(hit)return hit;
   const fixed=new Map();
   D.secs.forEach((x,i)=>{if(lives[i]){const[a,b]=zoneSrc(x);fixed.set(N+2*i,a);fixed.set(N+2*i+1,b);}});
-  const br=g.edges.map(e=>[e.a,e.b,GW]);
+  const br=g.edges.map(e=>[e.a,e.b,edgeG(e.id)]);
   for(const[k,e]of Object.entries(D.cells)){if(!LOADS.has(e.type))continue;const[r,c]=k.split(',').map(Number);if(r>=D.rows||c>=D.cols)continue;
     br.push([nid(r,c),nid(r,c+1),loadY(e,+zoneOf(r).V||120)]);}
-  MEAS={sig,V:nodal(N+2*NS(),fixed,br)};return MEAS.V;
+  const V=nodal(N+2*NS(),fixed,br);if(NODC.size>80)NODC.clear();NODC.set(sig,V);return V;
 }
+let MEAS={sig:'',V:()=>[0,0]},MEAST={sig:'',V:()=>[0,0]},LV=()=>[0,0],TV=()=>[0,0],LASTT=null;
+function measureLadder(R){MEAS.V=ladderNodal(R.g);return MEAS.V;}
 const METERS=new Set(['vm','am','osc']);
 function readLadder(k,e){const[r,c]=k.split(',').map(Number);const d=csub(LV(nid(r,c)),LV(nid(r,c+1)));const dc=!!zoneOf(r).dc;
   return e.type==='am'?{I:[d[0]*GW,d[1]*GW],dc}:{V:d,dc};}
+function readPot(k,e){const[r,c]=k.split(',').map(Number);const d=csub(LV(nid(r,c)),LV(nid(r,c+1)));return !!zoneOf(r).dc?Math.abs(d[0]):cmag(d);}
 function readTri(k,e){const[r,c]=k.split(',').map(Number);const d=csub(TV(tn(r,c)),TV(tn(r+1,c)));return e.type==='am'?{I:[d[0]*GW,d[1]*GW],dc:false}:{V:d,dc:false};}
 function readStr(rd){if(!rd)return '';if(rd.I)return fmtA(rd.dc?rd.I[0]:cmag(rd.I));return fmtV(rd.dc?rd.V[0]:cmag(rd.V));}
 
@@ -1947,6 +2004,7 @@ function plcHTML(){
 /* ---------- onglets ---------- */
 function switchProfile(p,fromHash){
   if(!PROFILES[p])p='relais';
+  if(PROF==='defi'&&window.__defiIdeal&&p!=='defi')defiBackToMine(true);
   if(p!==PROF)save();
   PROF=p;KEY=PROFILES[p].key;
   try{localStorage.setItem('simrelais.prof',p);}catch(_){}
@@ -1956,7 +2014,8 @@ function switchProfile(p,fromHash){
   document.body.dataset.prof=p;
   undo.length=0;
   let st=null;try{st=JSON.parse(localStorage.getItem(KEY)||'null');}catch(_){}
-  try{if(st&&(Object.keys(st.cells||{}).length||(st.tri&&Object.keys(st.tri.cells||{}).length)))loadData(st);else loadData(exList()[0][1]());}catch(_){loadData(exList()[0][1]());}
+  if(p==='defi')defiPrep();
+  else try{if(st&&(Object.keys(st.cells||{}).length||(st.tri&&Object.keys(st.tri.cells||{}).length)))loadData(st);else loadData(exList()[0][1]());}catch(_){loadData(exList()[0][1]());}
   if(p==='mono'&&NS()<2){insertRows(0,2);const x={id:'P',rows:2};applyPre(x,'l1l2');x.name='Alimentation du moteur';D.secs.unshift(x);}
   if(p==='tri')D.tri.enabled=true;
   $('palette').innerHTML='';buildPalette();fillExamples();updPowerBtn();
@@ -1967,8 +2026,9 @@ document.getElementById('tabs').addEventListener('click',ev=>{const b=ev.target.
 window.addEventListener('hashchange',()=>{const p=profFromHash();if(p&&p!==PROF)switchProfile(p,true);});
 
 /* ---------- version et nouveautés ---------- */
-const VERSION='2.7';
+const VERSION='2.8';
 const CHANGELOG=[
+ ['2.8','Mises en situation',['Nouvel onglet 🎯 Mises en situation : 10 défis de montage, du niveau Facile à Expert, dont les 5 situations de l\'exercice 85 (réfrigérateur, porte de garage, commande automatique ou manuelle, sécheuse, système d\'alarme).','Chaque défi a une scène animée qui réagit à ton circuit : la porte de garage monte, le tambour tourne, le réservoir se remplit…','Le matériel fourni et les circuits (sources) sont déjà prêts. ✔ Vérifier mon montage le teste automatiquement : tous les montages qui fonctionnent sont acceptés, avec une comparaison à la meilleure option.','💡 Solution idéale, points clés, et réponses aux mesures et questions.','Nouveau symbole : potentiomètre (gradateur) en série avec une charge. Les charges en série reçoivent maintenant leur vraie part de la tension (deux lampes en série éclairent moins).']],
  ['2.7','Platine d\'essai (breadboard)',['Onglet 🔌 Électronique → 🍞 Platine d\'essai : monte tes circuits sur une vraie platine, avec alimentation c.c., fils, résistances (code de couleurs), DEL, transistors, potentiomètre, 555…','Nouveaux composants : diode zener, régulateur 7805/7809/7812 et buzzer (avec son).','Chaque rangée se colore selon sa tension, et au survol d\'un trou, tous les trous reliés s\'allument en vert.','Fils tracés en glissant, couleur au choix, transistors et régulateurs retournables.','Le montage est gardé automatiquement, et l\'écran s\'adapte au téléphone.','9 exemples, dont zener, 7805, gradateur à transistor, charge RC et buzzer.']],
  ['2.6','Onglet Électronique',['L\'onglet 🔌 Électronique contient maintenant le simulateur de circuits électroniques : diodes, zener, régulateurs 78xx/79xx/LM317, transistor, DEL, 7 segments, opto-coupleur, 555, SCR, triac, ampli-op.','Voltmètre, ampèremètre et oscilloscope 2 canaux, avec ralenti de la simulation.','Il fonctionne aussi sans Internet dans l\'app installée, et garde son propre schéma.']],
  ['2.5','Relais verrouillés entre eux',['Correction : deux relais qui se verrouillent mutuellement (contacts NF croisés) ne déclenchent plus un faux avertissement. Comme en vrai, le premier dans le schéma colle et bloque l\'autre.','Le message d\'un vrai relais instable est plus clair et nomme le relais en cause.']],
@@ -2022,6 +2082,543 @@ try{if('serviceWorker' in navigator&&window.isSecureContext&&!/claude\.ai|claude
   window.addEventListener('load',()=>{try{navigator.serviceWorker.register('sw.js').catch(()=>{});}catch(_){}});
 }}catch(_){}
 
+/* ======================================================================
+   v2.8 : Mises en situation (défis de montage)
+   ====================================================================== */
+const LVL=[null,['Facile','#2f9e44'],['Intermédiaire','#1c64d1'],['Avancé','#e8590c'],['Expert','#c92a2a']];
+const relay=(tag,desc,V,dc)=>({k:'relay',tag,desc,V,dc});
+const pb=(tag,desc)=>({k:'pb',tag,desc});
+const ls=(tag,desc)=>({k:'ls',tag,desc});
+const ld=(type,tag,desc,p)=>({k:'load',type,tag,desc,p:p||{}});
+const ST=(m,o)=>Object.assign({m},o);
+const WR='wire';
+const DEFIS=[
+{id:'frigo',lvl:1,icon:'🧊',title:'La lumière du réfrigérateur',from:'Exercice 85 · situation 1',
+ sum:'Une lumière qui s\'allume quand la porte s\'ouvre.',
+ story:'La lumière d\'un réfrigérateur s\'allume <b>seulement quand la porte est ouverte</b>. Si tu fermes la porte lentement, tu remarques que la lumière s\'éteint <b>avant</b> que la porte soit complètement fermée.',
+ hint:'L\'interrupteur de fin de course LS1 est <b>actionné quand la porte est fermée</b> (la porte l\'enfonce).',
+ secs:[{id:'C',pre:'ca120',rows:2,name:'Circuit 120 V c.a.'}],
+ kit:[ls('LS1','Porte (actionné = porte fermée)'),ld('bulb','L1','Lumière 60 W',{P:60,Vn:120})],
+ tests:[{t:'Porte fermée, puis ouverte',steps:[ST('Porte fermée : la lumière est éteinte',{do:{ls:{LS1:true}},ex:{L1:false}}),ST('Porte ouverte : la lumière est allumée',{do:{ls:{LS1:false}},ex:{L1:true}}),ST('On referme : la lumière s\'éteint',{do:{ls:{LS1:true}},ex:{L1:false}})]}],
+ ideal:{list:[[0,0,'lsnf',{tag:'LS1',desc:'Porte'}],[0,[1,5],WR],[0,6,'bulb',{tag:'L1',desc:'Lumière',P:60,Vn:120}],[0,7,WR]]},
+ keys:['Le fin de course est utilisé en <b>NF</b> : la porte fermée l\'actionne et ouvre le contact, donc la lumière est éteinte.','Le contact se referme dès que la porte s\'éloigne un peu de l\'interrupteur : c\'est pour ça que la lumière s\'éteint avant que la porte soit complètement fermée.'],
+ qs:[['Courant de la lampe','0,5 A (I = P ÷ V = 60 W ÷ 120 V). Ampèremètre en série, mode alternatif.'],['Tension aux bornes de la lampe allumée','120 V. Voltmètre en parallèle, mode alternatif.']],
+ scene:'frigo'},
+{id:'auto',lvl:1,icon:'🚗',title:'Le plafonnier de l\'auto',from:'Situation supplémentaire',
+ sum:'Deux portes, une seule lumière : logique OU.',
+ story:'Dans une auto, le plafonnier s\'allume quand la porte du conducteur <b>ou</b> celle du passager est ouverte. Il s\'éteint seulement quand les deux portes sont fermées.',
+ hint:'Chaque porte a son interrupteur, <b>actionné quand la porte est fermée</b>. La batterie fournit 12 V c.c.',
+ secs:[{id:'C',pre:'cc24',rows:2,name:'Batterie 12 V c.c.',V:12,l:'+12V',r:'0V'}],
+ kit:[ls('LS1','Porte du conducteur (actionné = fermée)'),ls('LS2','Porte du passager (actionné = fermée)'),ld('bulb','L1','Plafonnier 12 V 10 W',{P:10,Vn:12})],
+ tests:[{t:'Ouverture des portes',steps:[ST('Deux portes fermées : plafonnier éteint',{do:{ls:{LS1:true,LS2:true}},ex:{L1:false}}),ST('Porte du conducteur ouverte : plafonnier allumé',{do:{ls:{LS1:false}},ex:{L1:true}}),ST('On la referme : plafonnier éteint',{do:{ls:{LS1:true}},ex:{L1:false}}),ST('Porte du passager ouverte : plafonnier allumé',{do:{ls:{LS2:false}},ex:{L1:true}}),ST('Les deux portes ouvertes : plafonnier allumé',{do:{ls:{LS1:false}},ex:{L1:true}})]}],
+ ideal:{list:[[0,0,'lsnf',{tag:'LS1',desc:'Conducteur'}],[0,[1,5],WR],[0,6,'bulb',{tag:'L1',desc:'Plafonnier',P:10,Vn:12}],[0,7,WR],[1,0,'lsnf',{tag:'LS2',desc:'Passager'}]],links:['0,1']},
+ keys:['Deux contacts <b>en parallèle</b> donnent une logique <b>OU</b> : un seul suffit pour allumer.','Les contacts sont <b>NF</b> parce que les portes fermées actionnent les interrupteurs.'],
+ qs:[['Courant du plafonnier','≈ 0,83 A (10 W ÷ 12 V), en continu.']],
+ scene:'auto'},
+{id:'presse',lvl:1,icon:'🖐️',title:'La presse à deux mains',from:'Situation supplémentaire',
+ sum:'Les deux mains sur les boutons : logique ET.',
+ story:'Pour protéger l\'opérateur, une presse descend <b>seulement si les deux boutons sont enfoncés en même temps</b>, un sous chaque main. Si une main quitte son bouton, la presse s\'arrête.',
+ hint:'Dans la scène, clique un bouton pour y poser la main (il reste enfoncé), clique encore pour l\'enlever.',
+ secs:[{id:'C',pre:'ca120',rows:1,name:'Circuit 120 V c.a.'}],
+ kit:[pb('PB1','Main gauche'),pb('PB2','Main droite'),ld('motor','M1','Presse 120 V',{P:750,Vn:120})],
+ tests:[{t:'Commande à deux mains',steps:[ST('Aucun bouton : presse arrêtée',{ex:{M1:false}}),ST('Main gauche seulement : presse arrêtée',{do:{press:'PB1'},ex:{M1:false}}),ST('Main droite seulement : presse arrêtée',{do:{release:'PB1',press:'PB2'},ex:{M1:false}}),ST('Les deux mains : la presse descend',{do:{press:'PB1'},ex:{M1:true}}),ST('Une main quitte son bouton : la presse s\'arrête',{do:{release:'PB2'},ex:{M1:false}})]}],
+ ideal:{list:[[0,0,'pbno',{tag:'PB1',desc:'Main gauche'}],[0,1,'pbno',{tag:'PB2',desc:'Main droite'}],[0,[2,5],WR],[0,6,'motor',{tag:'M1',desc:'Presse',P:750,Vn:120}],[0,7,WR]]},
+ keys:['Deux contacts <b>en série</b> donnent une logique <b>ET</b> : il faut les deux pour que le courant passe.','En industrie, on ajoute un module de sécurité qui exige que les deux boutons soient enfoncés presque en même temps (moins de 0,5 s), pour empêcher de bloquer un bouton avec du ruban.'],
+ qs:[['Courant de la presse en marche','6,25 A (750 W ÷ 120 V), en alternatif.']],
+ scene:'presse'},
+{id:'garage',lvl:2,icon:'🏠',title:'La porte de garage',from:'Exercice 85 · situation 2',
+ sum:'Relais avec maintien, deux tensions différentes.',
+ story:'En appuyant sur un bouton-poussoir, un <b>moteur 24 V c.c.</b> s\'active et une <b>lampe 120 V c.a.</b> s\'allume. Le moteur et la lumière restent en marche jusqu\'à ce que le <b>bouton Arrêt</b> soit actionné, ou qu\'un <b>interrupteur de fin de course</b> s\'active pour indiquer que la porte est arrivée en haut.',
+ hint:'LS1 est actionné quand la porte est <b>complètement ouverte</b>. Le relais CR1 a une bobine 24 V c.c.',
+ secs:[{id:'C',pre:'cc24',rows:3,name:'Commande 24 V c.c.'},{id:'E',pre:'ca120',rows:1,name:'Éclairage 120 V c.a.'}],
+ kit:[pb('PB1','Ouvrir'),pb('PB2','Arrêt'),ls('LS1','Fin de course : porte ouverte'),relay('CR1','Relais de la porte',24,true),ld('motor','M1','Moteur de porte 24 V c.c.',{P:60,Vn:24,dc:true}),ld('bulb','L1','Lumière 120 V 60 W',{P:60,Vn:120})],
+ tests:[{t:'Marche et arrêt',steps:[ST('Au repos : moteur et lumière arrêtés',{ex:{M1:false,L1:false}}),ST('On appuie sur Ouvrir : moteur et lumière démarrent',{do:{press:'PB1'},ex:{M1:true,L1:true}}),ST('On relâche Ouvrir : ils restent en marche',{do:{release:'PB1'},ex:{M1:true,L1:true}}),ST('On appuie sur Arrêt : tout s\'arrête',{do:{press:'PB2'},ex:{M1:false,L1:false}}),ST('On relâche Arrêt : tout reste arrêté',{do:{release:'PB2'},ex:{M1:false,L1:false}})]},
+  {t:'Arrivée en haut',steps:[ST('',{do:{press:'PB1'}}),ST('',{do:{release:'PB1'}}),ST('La porte arrive en haut (LS1 actionné) : tout s\'arrête',{do:{ls:{LS1:true}},ex:{M1:false,L1:false}}),ST('Porte en haut : appuyer sur Ouvrir ne repart pas le moteur',{do:{press:'PB1'},ex:{M1:false}})]}],
+ ideal:{list:[[0,0,'pbnf',{tag:'PB2',desc:'Arrêt'}],[0,1,'lsnf',{tag:'LS1',desc:'Porte ouverte'}],[0,2,'pbno',{tag:'PB1',desc:'Ouvrir'}],[0,[3,4],WR],[0,5,'coil',{tag:'CR1',desc:'Relais',Vn:24}],[0,[6,7],WR],
+  [1,2,'no',{tag:'CR1',desc:'Maintien'}],
+  [2,0,'no',{tag:'CR1'}],[2,[1,5],WR],[2,6,'motor',{tag:'M1',desc:'Moteur',P:60,Vn:24}],[2,7,WR],
+  [3,0,'no',{tag:'CR1'}],[3,[1,5],WR],[3,6,'bulb',{tag:'L1',desc:'Lumière',P:60,Vn:120}],[3,7,WR]],links:['0,2','0,3']},
+ keys:['Le contact NO de CR1 placé <b>en parallèle sur le bouton Ouvrir</b> est le contact de <b>maintien</b> : il garde la bobine alimentée quand on relâche le bouton.','Arrêt (NF) et fin de course (NF) sont <b>en série</b> avant le maintien : chacun peut couper la bobine.','Le relais sert d\'interface : sa bobine est à 24 V c.c., mais ses contacts peuvent commuter le 120 V c.a. de la lumière.'],
+ qs:[['Tension aux bornes du fin de course, au repos','0 V : le contact NF est fermé (comme un fil).'],['Courant de la lumière','0,5 A (60 W ÷ 120 V), en alternatif.']],
+ scene:'garage'},
+{id:'seche',lvl:2,icon:'👕',title:'La sécheuse',from:'Exercice 85 · situation 4',
+ sum:'Maintien, porte de sécurité et voyant.',
+ story:'Le circuit de commande est à <b>24 V c.a.</b> : un bouton Départ et un bouton Arrêt. Si la machine est à l\'arrêt et qu\'on ouvre la porte, une <b>lampe 24 V</b> s\'allume. En appuyant <b>momentanément</b> sur Départ, un <b>moteur 120 V c.a.</b> et une <b>plinthe chauffante (120 V, 300 W)</b> démarrent. Ils restent en marche jusqu\'à ce qu\'on appuie sur Arrêt ou que quelqu\'un ouvre la porte.',
+ hint:'LS1 est actionné quand la porte est <b>fermée</b>. Pense aussi à ce qui doit arriver si on appuie sur Départ porte ouverte.',
+ secs:[{id:'C',pre:'ca24',rows:3,name:'Commande 24 V c.a.'},{id:'P',pre:'ca120',rows:2,name:'Puissance 120 V c.a.'}],
+ kit:[pb('PB1','Départ'),pb('PB2','Arrêt'),ls('LS1','Porte (actionné = fermée)'),relay('CR1','Relais de marche',24,false),ld('lamp','L1','Voyant porte ouverte',{Vn:24,color:'J'}),ld('motor','M1','Moteur du tambour',{P:250,Vn:120}),ld('heater','HT1','Plinthe chauffante 300 W',{P:300,Vn:120})],
+ tests:[{t:'Cycle normal',steps:[ST('Porte fermée, au repos : tout est arrêté',{do:{ls:{LS1:true}},ex:{M1:false,HT1:false,L1:false}}),ST('On appuie sur Départ : moteur et chauffage démarrent',{do:{press:'PB1'},ex:{M1:true,HT1:true}}),ST('On relâche Départ : ils restent en marche',{do:{release:'PB1'},ex:{M1:true,HT1:true,L1:false}}),ST('On appuie sur Arrêt : tout s\'arrête',{do:{press:'PB2'},ex:{M1:false,HT1:false}}),ST('',{do:{release:'PB2'}})]},
+  {t:'Ouverture de la porte',steps:[ST('',{do:{ls:{LS1:true},press:'PB1'}}),ST('',{do:{release:'PB1'}}),ST('On ouvre la porte en marche : tout s\'arrête et la lampe s\'allume',{do:{ls:{LS1:false}},ex:{M1:false,HT1:false,L1:true}}),ST('On referme la porte : la machine ne repart pas toute seule',{do:{ls:{LS1:true}},ex:{M1:false,HT1:false,L1:false}})]},
+  {t:'Départ porte ouverte',steps:[ST('Porte ouverte : Départ ne démarre rien',{do:{ls:{LS1:false},press:'PB1'},ex:{M1:false,HT1:false,L1:true}})]}],
+ ideal:{list:[[0,0,'pbnf',{tag:'PB2',desc:'Arrêt'}],[0,1,'lsno',{tag:'LS1',desc:'Porte fermée'}],[0,2,'pbno',{tag:'PB1',desc:'Départ'}],[0,[3,4],WR],[0,5,'coil',{tag:'CR1',desc:'Marche',Vn:24}],[0,[6,7],WR],
+  [1,2,'no',{tag:'CR1',desc:'Maintien'}],
+  [2,0,'lsnf',{tag:'LS1',desc:'Porte ouverte'}],[2,[1,5],WR],[2,6,'lamp',{tag:'L1',desc:'Porte ouverte',Vn:24,color:'J'}],[2,7,WR],
+  [3,0,'no',{tag:'CR1'}],[3,[1,5],WR],[3,6,'motor',{tag:'M1',desc:'Tambour',P:250,Vn:120}],[3,7,WR],
+  [4,[1,5],WR],[4,6,'heater',{tag:'HT1',desc:'Chauffage',P:300,Vn:120}],[4,7,WR]],links:['0,2','0,3','3,1']},
+ keys:['Le fin de course de la porte (NO, fermé quand la porte est fermée) est <b>en série avant le maintien</b> : ouvrir la porte coupe tout, et la machine ne repart pas toute seule quand on la referme.','La lampe utilise l\'<b>autre contact</b> du même fin de course (NF) : elle s\'allume dès que la porte est ouverte. Comme la machine ne peut pas tourner porte ouverte, pas besoin d\'un contact du relais pour la lampe.','Un seul contact de CR1 suffit pour le moteur <b>et</b> le chauffage branchés en parallèle.'],
+ qs:[['Résistance de la plinthe','48 Ω (R = V² ÷ P = 120² ÷ 300). Ohmmètre, circuit hors tension.'],['Courant de la plinthe','2,5 A (300 W ÷ 120 V), en alternatif.']],
+ scene:'seche'},
+{id:'vent',lvl:2,icon:'🌀',title:'Le ventilateur avec voyants',from:'Situation supplémentaire',
+ sum:'Marche-arrêt classique avec voyants vert et rouge.',
+ story:'Un ventilateur industriel (120 V) démarre avec un bouton <b>Marche</b> et s\'arrête avec un bouton <b>Arrêt</b>. Sur le panneau, un voyant <b>vert</b> indique qu\'il tourne et un voyant <b>rouge</b> indique qu\'il est arrêté. La commande est à 24 V c.a.',
+ hint:'Un relais a des contacts NO <b>et</b> NF : tu peux t\'en servir pour les deux voyants.',
+ secs:[{id:'C',pre:'ca24',rows:4,name:'Commande 24 V c.a.'},{id:'P',pre:'ca120',rows:1,name:'Puissance 120 V c.a.'}],
+ kit:[pb('PB1','Marche'),pb('PB2','Arrêt'),relay('CR1','Relais du ventilateur',24,false),ld('lamp','L1','Voyant vert : en marche',{Vn:24,color:'V'}),ld('lamp','L2','Voyant rouge : arrêté',{Vn:24,color:'R'}),ld('motor','M1','Ventilateur 120 V',{P:200,Vn:120})],
+ tests:[{t:'Marche et arrêt',steps:[ST('Au repos : ventilateur arrêté, voyant rouge allumé',{ex:{M1:false,L1:false,L2:true}}),ST('Marche : le ventilateur tourne, voyant vert allumé, rouge éteint',{do:{press:'PB1'},ex:{M1:true,L1:true,L2:false}}),ST('On relâche Marche : il continue',{do:{release:'PB1'},ex:{M1:true,L1:true,L2:false}}),ST('Arrêt : il s\'arrête, voyant rouge allumé',{do:{press:'PB2'},ex:{M1:false,L1:false,L2:true}}),ST('On relâche Arrêt : il reste arrêté',{do:{release:'PB2'},ex:{M1:false,L2:true}})]}],
+ ideal:{list:[[0,0,'pbnf',{tag:'PB2',desc:'Arrêt'}],[0,1,'pbno',{tag:'PB1',desc:'Marche'}],[0,[2,4],WR],[0,5,'coil',{tag:'CR1',desc:'Ventilateur',Vn:24}],[0,[6,7],WR],
+  [1,1,'no',{tag:'CR1',desc:'Maintien'}],
+  [2,0,'no',{tag:'CR1'}],[2,[1,5],WR],[2,6,'lamp',{tag:'L1',desc:'En marche',Vn:24,color:'V'}],[2,7,WR],
+  [3,0,'nf',{tag:'CR1'}],[3,[1,5],WR],[3,6,'lamp',{tag:'L2',desc:'Arrêté',Vn:24,color:'R'}],[3,7,WR],
+  [4,0,'no',{tag:'CR1'}],[4,[1,5],WR],[4,6,'motor',{tag:'M1',desc:'Ventilateur',P:200,Vn:120}],[4,7,WR]],links:['0,1','0,2']},
+ keys:['C\'est la commande <b>3 fils</b> de base : Arrêt NF, Marche NO, et un contact NO du relais en parallèle sur Marche pour le maintien.','Le voyant rouge passe par un contact <b>NF</b> du relais : il s\'allume quand le relais est au repos.'],
+ qs:[['Courant du ventilateur','≈ 1,67 A (200 W ÷ 120 V), en alternatif.']],
+ scene:'vent'},
+{id:'manuel',lvl:3,icon:'🎛️',title:'La commande automatique ou manuelle',from:'Exercice 85 · situation 3',
+ sum:'Lampes en série et en parallèle, deux façons de commander.',
+ story:'Au départ, deux lampes <b>L1 et L2 reliées en série</b> sont allumées. Deux systèmes peuvent commander le montage :<br>• <b>Boutons</b> : appuyer sur un bouton NO active le relais, qui reste activé; un bouton Arrêt le désactive.<br>• <b>Fin de course</b> : s\'il est activé, la bobine est alimentée et <b>le bouton Arrêt ne peut pas arrêter le système</b>.<br>Dès que la bobine est alimentée, L1 et L2 s\'éteignent et deux lampes <b>L3 et L4 reliées en parallèle</b> s\'allument. L4 est réglée par un <b>potentiomètre</b>.',
+ hint:'Source 24 V c.a., relais 24 V c.a., quatre lampes 24 V. Deux lampes 24 V en série reçoivent chacune environ 12 V.',
+ secs:[{id:'C',pre:'ca24',rows:6,name:'Circuit 24 V c.a.'}],
+ kit:[pb('PB1','Marche'),pb('PB2','Arrêt'),ls('LS1','Fin de course (commande automatique)'),relay('CR1','Relais',24,false),ld('bulb','L1','Lampe 24 V 5 W',{P:5,Vn:24}),ld('bulb','L2','Lampe 24 V 5 W',{P:5,Vn:24}),ld('bulb','L3','Lampe 24 V 5 W',{P:5,Vn:24}),ld('bulb','L4','Lampe 24 V 5 W',{P:5,Vn:24}),{k:'pot',tag:'POT1',desc:'Gradateur de L4',R:250}],
+ tests:[{t:'Au repos',steps:[ST('Au repos : L1 et L2 allumées en série (environ 12 V chacune), L3 et L4 éteintes',{ex:{L1:{min:.35,max:.65},L2:{min:.35,max:.65},L3:false,L4:false}})]},
+  {t:'Commande par boutons',steps:[ST('Marche : L1 et L2 s\'éteignent, L3 et L4 s\'allument',{do:{press:'PB1'},ex:{L1:false,L2:false,L3:{min:.85},L4:true}}),ST('On relâche Marche : le relais reste activé',{do:{release:'PB1'},ex:{L3:{min:.85},L1:false}}),ST('Arrêt : retour au départ',{do:{press:'PB2'},ex:{L1:{min:.35,max:.65},L2:{min:.35,max:.65},L3:false,L4:false}}),ST('',{do:{release:'PB2'}})]},
+  {t:'Commande par le fin de course',steps:[ST('Fin de course activé : L3 et L4 s\'allument',{do:{ls:{LS1:true}},ex:{L3:{min:.85},L4:true,L1:false}}),ST('Le bouton Arrêt ne peut pas arrêter le système',{do:{press:'PB2'},ex:{L3:{min:.85},L4:true,L1:false}})]},
+  {t:'Potentiomètre de L4',steps:[ST('',{do:{press:'PB1'}}),ST('',{do:{release:'PB1'}}),ST('Potentiomètre au maximum : L4 baisse, L3 reste à pleine intensité',{do:{pot:{POT1:1}},ex:{L3:{min:.85},L4:{min:.05,max:.7}}}),ST('Potentiomètre au minimum : L4 à pleine intensité',{do:{pot:{POT1:0}},ex:{L4:{min:.85}}})]}],
+ ideal:{list:[[0,0,'pbnf',{tag:'PB2',desc:'Arrêt'}],[0,1,'pbno',{tag:'PB1',desc:'Marche'}],[0,[2,4],WR],[0,5,'coil',{tag:'CR1',desc:'Relais',Vn:24}],[0,[6,7],WR],
+  [1,1,'no',{tag:'CR1',desc:'Maintien'}],
+  [2,0,'lsno',{tag:'LS1',desc:'Automatique'}],[2,1,WR],
+  [3,0,'nf',{tag:'CR1'}],[3,[1,2],WR],[3,3,'bulb',{tag:'L1',P:5,Vn:24}],[3,4,WR],[3,5,'bulb',{tag:'L2',P:5,Vn:24}],[3,[6,7],WR],
+  [4,0,'no',{tag:'CR1'}],[4,[1,4],WR],[4,5,'bulb',{tag:'L3',P:5,Vn:24}],[4,[6,7],WR],
+  [5,[1,2],WR],[5,3,'pot',{tag:'POT1',desc:'Gradateur',R:250}],[5,4,WR],[5,5,'bulb',{tag:'L4',P:5,Vn:24}],[5,[6,7],WR]],links:['0,1','0,2','1,2','4,1']},
+ keys:['Le fin de course est branché <b>en parallèle sur Arrêt et Marche ensemble</b> (de la ligne X1 jusqu\'à la bobine) : il contourne le bouton Arrêt, qui ne peut donc plus l\'arrêter.','L1 et L2 sont <b>en série</b> sur un contact NF : elles se partagent les 24 V (environ 12 V chacune) et éclairent faiblement.','L3 et L4 sont <b>en parallèle</b> sur un contact NO : chacune reçoit 24 V. Le potentiomètre en série avec L4 règle seulement L4.'],
+ qs:[['Tension aux bornes du fin de course, au repos','24 V c.a. : le contact est ouvert et la bobine relie son autre borne à X2.'],['Tension aux bornes de L1, au repos','≈ 12 V c.a. : L1 et L2 en série se partagent les 24 V.'],['Comment rendre le montage plus sécuritaire ?','Ajouter un arrêt d\'urgence en série au début du circuit : il couperait aussi la commande par le fin de course, que le bouton Arrêt ne peut pas arrêter. Protéger aussi le circuit avec un fusible.']],
+ scene:'manuel'},
+{id:'alarme',lvl:3,icon:'🚨',title:'Le système d\'alarme',from:'Exercice 85 · situation 5',
+ sum:'Deux relais, deux tensions, alarme verrouillée.',
+ story:'Un objet est protégé par un <b>interrupteur de fin de course</b> alimenté en <b>courant continu</b>. Une lampe <b>L1</b> indique que le système est alimenté et n\'a pas été déclenché. Si le fin de course est activé <b>ou</b> si la source c.c. cesse de fonctionner : le relais <b>R2</b> est alimenté, la lampe <b>L2</b> s\'allume et il est <b>impossible de l\'éteindre</b> à moins de couper complètement l\'alimentation. L1 reste éteinte jusqu\'à la réinitialisation. La commande est en partie à 24 V c.c. et à 24 V c.a., avec deux relais.',
+ hint:'LS1 est actionné quand on <b>déplace l\'objet</b>. R1 a une bobine 24 V c.c., R2 une bobine 24 V c.a.',
+ secs:[{id:'DC',pre:'cc24',rows:1,name:'Source c.c. 24 V (surveillance)'},{id:'AC',pre:'ca24',rows:4,name:'Commande 24 V c.a.'}],
+ kit:[ls('LS1','Objet protégé (actionné = déplacé)'),relay('R1','Surveille la source c.c.',24,true),relay('R2','Alarme',24,false),ld('lamp','L1','Système armé',{Vn:24,color:'V'}),ld('lamp','L2','Alarme',{Vn:24,color:'R'})],
+ tests:[{t:'Mise sous tension',steps:[ST('',{do:{pw:{AC:false}}}),ST('Sous tension, au repos : L1 allumée, L2 éteinte',{do:{pw:{AC:true}},ex:{L1:true,L2:false}})]},
+  {t:'Déclenchement par le fin de course',steps:[ST('',{do:{pw:{AC:false}}}),ST('',{do:{pw:{AC:true}}}),ST('On déplace l\'objet (LS1 activé) : alarme, L1 s\'éteint',{do:{ls:{LS1:true}},ex:{L2:true,L1:false}}),ST('On remet l\'objet : l\'alarme reste allumée',{do:{ls:{LS1:false}},ex:{L2:true,L1:false}}),ST('',{do:{power:false}}),ST('',{do:{power:true,pw:{AC:false}}}),ST('On coupe toute l\'alimentation puis on la remet : le système est réinitialisé',{do:{pw:{AC:true}},ex:{L1:true,L2:false}})]},
+  {t:'Panne de la source c.c.',steps:[ST('',{do:{pw:{AC:false}}}),ST('',{do:{pw:{AC:true}}}),ST('La source c.c. tombe en panne : alarme',{do:{pw:{DC:false}},ex:{L2:true,L1:false}}),ST('La source c.c. revient : l\'alarme reste allumée',{do:{pw:{DC:true}},ex:{L2:true,L1:false}})]}],
+ ideal:{list:[[0,0,'lsnf',{tag:'LS1',desc:'Objet en place'}],[0,[1,4],WR],[0,5,'coil',{tag:'R1',desc:'Surveillance',Vn:24}],[0,[6,7],WR],
+  [1,0,'nf',{tag:'R1'}],[1,[1,4],WR],[1,5,'coil',{tag:'R2',desc:'Alarme',Vn:24}],[1,[6,7],WR],
+  [2,0,'no',{tag:'R2',desc:'Verrouillage'}],
+  [3,[1,5],WR],[3,6,'lamp',{tag:'L2',desc:'Alarme',Vn:24,color:'R'}],[3,7,WR],
+  [4,0,'nf',{tag:'R2'}],[4,[1,5],WR],[4,6,'lamp',{tag:'L1',desc:'Armé',Vn:24,color:'V'}],[4,7,WR]],links:['1,1','2,1']},
+ keys:['R1 est <b>normalement alimenté</b> (sécurité positive) : un fil coupé, une source c.c. en panne ou le fin de course activé le font tous retomber, ce qui déclenche l\'alarme.','Le contact NF de R1 alimente R2, et un contact NO de R2 en parallèle le <b>verrouille</b> : seule une coupure complète de l\'alimentation le réinitialise.','L2 est branchée <b>en parallèle sur la bobine de R2</b> : elle s\'allume en même temps, sans utiliser de contact. L1 passe par un contact NF de R2.'],
+ qs:[['Tension aux bornes de L2, sous tension au repos','0 V : le contact NO de R2 est ouvert.'],['Tension aux bornes du fin de course, au repos','0 V c.c. : le contact NF est fermé.']],
+ scene:'alarme'},
+{id:'reservoir',lvl:4,icon:'💧',title:'Le réservoir automatique',from:'Situation supplémentaire',
+ sum:'Deux flotteurs, deux relais, un cycle automatique.',
+ story:'Une pompe (120 V) remplit un réservoir. Le système se met en <b>marche</b> et s\'<b>arrête</b> avec deux boutons, et un voyant vert indique qu\'il est en marche. Quand le système est en marche, la pompe <b>démarre quand l\'eau descend sous le flotteur bas</b> et <b>s\'arrête quand elle atteint le flotteur haut</b>. Entre les deux, elle garde son état : elle ne repart pas avant que le niveau soit de nouveau bas.',
+ hint:'LS1 (flotteur bas) est actionné quand le niveau est <b>bas</b>. LS2 (flotteur haut) est actionné quand le réservoir est <b>plein</b>. Un deuxième relais peut « se souvenir » que la pompe remplit.',
+ secs:[{id:'C',pre:'ca24',rows:5,name:'Commande 24 V c.a.'},{id:'P',pre:'ca120',rows:1,name:'Puissance 120 V c.a.'}],
+ kit:[pb('PB1','Marche'),pb('PB2','Arrêt'),ls('LS1','Flotteur bas (actionné = niveau bas)'),ls('LS2','Flotteur haut (actionné = plein)'),relay('CR1','Système en marche',24,false),relay('CR2','Pompe',24,false),ld('lamp','L1','Voyant : système en marche',{Vn:24,color:'V'}),ld('motor','M1','Pompe 120 V',{P:750,Vn:120})],
+ tests:[{t:'Système arrêté',steps:[ST('Système arrêté : la pompe ne démarre pas, même si le niveau est bas',{do:{ls:{LS1:true}},ex:{M1:false,L1:false}})]},
+  {t:'Cycle de remplissage',steps:[ST('Marche : le voyant s\'allume, niveau normal, pompe arrêtée',{do:{press:'PB1'},ex:{L1:true,M1:false}}),ST('',{do:{release:'PB1'}}),ST('Le niveau descend sous le flotteur bas : la pompe démarre',{do:{ls:{LS1:true}},ex:{M1:true}}),ST('Le niveau remonte au-dessus du flotteur bas : la pompe continue',{do:{ls:{LS1:false}},ex:{M1:true}}),ST('Le réservoir est plein : la pompe s\'arrête',{do:{ls:{LS2:true}},ex:{M1:false}}),ST('Le niveau baisse un peu : la pompe attend le niveau bas',{do:{ls:{LS2:false}},ex:{M1:false}}),ST('Niveau bas de nouveau : la pompe repart',{do:{ls:{LS1:true}},ex:{M1:true}}),ST('Arrêt : tout s\'arrête',{do:{press:'PB2'},ex:{M1:false,L1:false}}),ST('',{do:{release:'PB2'}})]}],
+ ideal:{list:[[0,0,'pbnf',{tag:'PB2',desc:'Arrêt'}],[0,1,'pbno',{tag:'PB1',desc:'Marche'}],[0,[2,4],WR],[0,5,'coil',{tag:'CR1',desc:'Système',Vn:24}],[0,[6,7],WR],
+  [1,1,'no',{tag:'CR1',desc:'Maintien'}],
+  [2,0,'no',{tag:'CR1'}],[2,1,'lsno',{tag:'LS1',desc:'Niveau bas'}],[2,2,'lsnf',{tag:'LS2',desc:'Plein'}],[2,[3,4],WR],[2,5,'coil',{tag:'CR2',desc:'Pompe',Vn:24}],[2,[6,7],WR],
+  [3,1,'no',{tag:'CR2',desc:'Maintien'}],
+  [4,0,'no',{tag:'CR1'}],[4,[1,5],WR],[4,6,'lamp',{tag:'L1',desc:'En marche',Vn:24,color:'V'}],[4,7,WR],
+  [5,0,'no',{tag:'CR2'}],[5,[1,5],WR],[5,6,'motor',{tag:'M1',desc:'Pompe',P:750,Vn:120}],[5,7,WR]],links:['0,1','0,2','2,1','2,2']},
+ keys:['Le maintien de CR2 est <b>en parallèle sur le flotteur bas seulement</b> : la pompe continue quand l\'eau dépasse le flotteur bas.','Le flotteur haut (NF) est <b>en série après</b> ce maintien : il coupe CR2 quand le réservoir est plein. C\'est un fonctionnement à <b>hystérésis</b> (deux seuils).','Toute la ligne de la pompe passe par un contact de CR1 : si le système est arrêté, la pompe ne peut pas démarrer.'],
+ qs:[['Courant de la pompe','6,25 A (750 W ÷ 120 V), en alternatif.']],
+ scene:'reservoir'},
+{id:'convoyeurs',lvl:4,icon:'📦',title:'Les convoyeurs en cascade',from:'Situation supplémentaire',
+ sum:'Démarrage décalé avec un relais temporisé.',
+ story:'Le convoyeur 1 dépose des boîtes sur le convoyeur 2. Pour éviter un bourrage, au bouton <b>Marche</b>, le <b>convoyeur 2 (en aval) démarre tout de suite</b> et le <b>convoyeur 1 démarre 3 secondes plus tard</b>. Le bouton <b>Arrêt</b> arrête les deux en même temps. Les moteurs sont à 120 V, la commande à 24 V c.a.',
+ hint:'Le relais temporisé TR1 est réglé en TON (temporisé au travail) à 3 s : son contact se ferme 3 s après que sa bobine est alimentée.',
+ secs:[{id:'C',pre:'ca24',rows:3,name:'Commande 24 V c.a.'},{id:'P',pre:'ca120',rows:2,name:'Puissance 120 V c.a.'}],
+ kit:[pb('PB1','Marche'),pb('PB2','Arrêt'),relay('CR1','Convoyeur 2',24,false),{k:'timer',tag:'TR1',desc:'Démarrage du convoyeur 1',preset:3},ld('motor','M2','Convoyeur 2 (aval)',{P:370,Vn:120}),ld('motor','M1','Convoyeur 1 (amont)',{P:370,Vn:120})],
+ tests:[{t:'Démarrage décalé',steps:[ST('',{do:{press:'PB1'}}),ST('Marche : le convoyeur 2 démarre tout de suite, pas le 1',{do:{release:'PB1'},ex:{M2:true,M1:false}}),ST('1,5 s plus tard : le convoyeur 1 attend encore',{wait:1.5,ex:{M1:false,M2:true}}),ST('Après 3 s : le convoyeur 1 démarre',{wait:2,ex:{M1:true,M2:true}}),ST('Arrêt : les deux s\'arrêtent',{do:{press:'PB2'},ex:{M1:false,M2:false}}),ST('',{do:{release:'PB2'}})]},
+  {t:'Arrêt avant la fin du délai',steps:[ST('',{do:{press:'PB1'}}),ST('',{do:{release:'PB1'}}),ST('',{wait:1}),ST('',{do:{press:'PB2'}}),ST('Arrêt avant 3 s : le convoyeur 1 ne démarre jamais',{do:{release:'PB2'},wait:4,ex:{M1:false,M2:false}})]}],
+ ideal:{list:[[0,0,'pbnf',{tag:'PB2',desc:'Arrêt'}],[0,1,'pbno',{tag:'PB1',desc:'Marche'}],[0,[2,4],WR],[0,5,'coil',{tag:'CR1',desc:'Convoyeur 2',Vn:24}],[0,[6,7],WR],
+  [1,1,'no',{tag:'CR1',desc:'Maintien'}],
+  [2,0,'no',{tag:'CR1'}],[2,[1,4],WR],[2,5,'timer',{tag:'TR1',desc:'Délai',mode:'TON',preset:3,Vn:24}],[2,[6,7],WR],
+  [3,0,'no',{tag:'CR1'}],[3,[1,5],WR],[3,6,'motor',{tag:'M2',desc:'Convoyeur 2',P:370,Vn:120}],[3,7,WR],
+  [4,0,'tno',{tag:'TR1'}],[4,[1,5],WR],[4,6,'motor',{tag:'M1',desc:'Convoyeur 1',P:370,Vn:120}],[4,7,WR]],links:['0,1','0,2']},
+ keys:['La bobine du relais temporisé est alimentée par un contact de CR1 : le délai commence au moment où le convoyeur 2 démarre.','Le contact <b>temporisé NO</b> de TR1 (fermeture retardée) commande directement le convoyeur 1 : pas besoin d\'un relais de plus.','Arrêt coupe CR1, donc TR1 se réinitialise et son contact s\'ouvre tout de suite.'],
+ qs:[['Pourquoi démarrer le convoyeur en aval en premier ?','Pour qu\'il soit prêt à évacuer les boîtes : sinon elles s\'accumulent au bout du convoyeur 1 (bourrage).']],
+ scene:'convoyeurs'},
+];
+
+/* ---------- matériel fourni et palette ---------- */
+const KIT={};
+const DEFI={sc:null,ds:{},ideal:false,attempt:null,on:{},fr:{},hits:[],cap:null,lastRes:null};
+function kitItems(sc){
+  const it=[];
+  for(const k of sc.kit){
+    if(k.k==='pb'){it.push([k.tag+' · '+k.desc+' (NO)','pbno',{tag:k.tag,desc:k.desc}],[k.tag+' · '+k.desc+' (NF)','pbnf',{tag:k.tag,desc:k.desc}]);}
+    else if(k.k==='ls'){it.push([k.tag+' (NO) · '+k.desc,'lsno',{tag:k.tag,desc:k.desc}],[k.tag+' (NF) · '+k.desc,'lsnf',{tag:k.tag,desc:k.desc}]);}
+    else if(k.k==='relay'){it.push([k.tag+' · bobine '+k.V+' V '+(k.dc?'c.c.':'c.a.'),'coil',{tag:k.tag,desc:k.desc,Vn:k.V}],[k.tag+' · contact NO','no',{tag:k.tag,desc:''}],[k.tag+' · contact NF','nf',{tag:k.tag,desc:''}]);}
+    else if(k.k==='timer'){it.push([k.tag+' · bobine TON '+k.preset+' s','timer',{tag:k.tag,desc:k.desc,mode:'TON',preset:k.preset,Vn:24}],[k.tag+' · contact temporisé NO','tno',{tag:k.tag,desc:''}],[k.tag+' · contact temporisé NF','tnf',{tag:k.tag,desc:''}]);}
+    else if(k.k==='pot'){it.push([k.tag+' · '+k.desc,'pot',{tag:k.tag,desc:k.desc,R:k.R}]);}
+    else if(k.k==='load'){it.push([k.tag+' · '+k.desc,k.type,Object.assign({tag:k.tag,desc:k.desc},k.p)]);}
+  }
+  return it;
+}
+function buildKit(sc){
+  for(const k in KIT)delete KIT[k];
+  const items=kitItems(sc).map(([n,type,p],i)=>{KIT['k'+i]={type,p};return['k'+i,n];});
+  PALG.kit=['Matériel fourni',items];
+}
+function secsOf(sc){return sc.secs.map(s=>{const x={id:s.id,rows:s.rows};applyPre(x,s.pre);for(const f of['name','V','l','r','dc'])if(s[f]!==undefined)x[f]=s[f];return x;});}
+function blankOf(sc){const rows=sc.secs.reduce((a,s)=>a+s.rows,0);return{cols:8,rows,cells:{},vlinks:{},lineNames:{},secs:secsOf(sc)};}
+function idealOf(sc){const rows=sc.secs.reduce((a,s)=>a+s.rows,0);const o=mk(rows,sc.ideal.list,sc.ideal.links||[]);return{cols:8,rows,cells:o.cells,vlinks:o.vlinks,lineNames:{},secs:secsOf(sc)};}
+const defiKey=id=>'simrelais.defi.'+id;
+function doneMap(){try{return JSON.parse(localStorage.getItem('simrelais.defi.done')||'{}');}catch(_){return{};}}
+function setDone(id,v){const m=doneMap();if((m[id]||0)<v){m[id]=v;try{localStorage.setItem('simrelais.defi.done',JSON.stringify(m));}catch(_){}}}
+function defiPrep(){
+  let id=null;try{id=localStorage.getItem('simrelais.defi.cur');}catch(_){}
+  const sc=DEFIS.find(x=>x.id===id)||DEFIS[0];
+  defiSet(sc,true);
+  if(!id)setTimeout(openPicker,350);
+}
+function defiSet(sc,first){
+  DEFI.sc=sc;DEFI.ideal=false;DEFI.attempt=null;DEFI.lastRes=null;
+  KEY=defiKey(sc.id);try{localStorage.setItem('simrelais.defi.cur',sc.id);}catch(_){}
+  buildKit(sc);
+  let st=null;try{st=JSON.parse(localStorage.getItem(KEY)||'null');}catch(_){}
+  try{loadData(st&&st.cells?st:blankOf(sc));}catch(_){loadData(blankOf(sc));}
+  DEFI.ds=(SCN[sc.scene]&&SCN[sc.scene].init)?SCN[sc.scene].init():{};
+  renderDefi();
+}
+function defiLoad(id){
+  const sc=DEFIS.find(x=>x.id===id);if(!sc)return;
+  if(DEFI.ideal)defiBackToMine(true);
+  save();undo.length=0;
+  defiSet(sc);
+  S=freshState();if(SCN[sc.scene]&&SCN[sc.scene].init)DEFI.ds=SCN[sc.scene].init();
+  $('palette').innerHTML='';buildPalette();fillExamples();updPowerBtn();
+  MEAS.sig='';devSig='';changed();setMode('edit');lastW=0;
+}
+EXS.defi=[['🗒️ Recommencer ce montage (vide)',()=>blankOf(DEFI.sc||DEFIS[0])]];
+
+/* ---------- vérification ---------- */
+function kitOf(tag){return DEFI.sc.kit.find(k=>k.tag===tag);}
+function structCheck(sc){
+  const out=[],cells=Object.entries(D.cells).filter(([,e])=>e.type!=='wire');
+  const cnt={};for(const[,e]of cells){const k=e.tag+'|'+e.type;cnt[k]=(cnt[k]||0)+1;}
+  const has=(tag,types)=>cells.some(([,e])=>e.tag===tag&&types.includes(e.type));
+  for(const k of sc.kit){
+    if(k.k==='load'&&!has(k.tag,[k.type]))out.push(`Il manque <b>${esc(k.tag)}</b> (${esc(k.desc)}) dans ton schéma.`);
+    if(k.k==='pb'||k.k==='ls'){const a=k.k==='pb'?['pbno','pbnf']:['lsno','lsnf'];for(const t of a)if((cnt[k.tag+'|'+t]||0)>1)out.push(`<b>${esc(k.tag)}</b> n'a qu'un seul contact ${t.endsWith('no')?'NO':'NF'} : tu l'as utilisé ${cnt[k.tag+'|'+t]} fois.`);}
+    if(k.k==='relay'||k.k==='timer'){const ct=k.k==='relay'?['no','nf']:['tno','tnf'],coil=k.k==='relay'?'coil':'timer';
+      if((cnt[k.tag+'|'+coil]||0)>1)out.push(`Il n'y a qu'une bobine <b>${esc(k.tag)}</b> : ne la place qu'une fois.`);
+      const n=ct.reduce((a,t)=>a+(cnt[k.tag+'|'+t]||0),0);if(n>4)out.push(`<b>${esc(k.tag)}</b> n'a que 4 contacts : tu en utilises ${n}.`);
+      if(n&&!has(k.tag,[coil]))out.push(`Tu utilises des contacts de <b>${esc(k.tag)}</b>, mais sa bobine n'est pas dans le schéma.`);}
+  }
+  for(const[key,e]of cells){
+    if(METERS.has(e.type))continue;
+    const kt=kitOf(e.tag);
+    if(!kt){out.push(`<b>${esc(e.tag||TYPES[e.type])}</b> ne fait pas partie du matériel fourni.`);continue;}
+    const r=+key.split(',')[0],Z=zoneOf(r);
+    let Vn=null,dc=null;
+    if(kt.k==='relay'&&e.type==='coil'){Vn=kt.V;dc=kt.dc;}
+    else if(kt.k==='timer'&&e.type==='timer'){Vn=24;dc=Z.dc;}
+    else if(kt.k==='load'){Vn=kt.p.Vn;dc=kt.p.dc===undefined?null:kt.p.dc;}
+    if(Vn!==null){
+      const zt=`${Z.V} V ${Z.dc?'c.c.':'c.a.'}`;
+      if(+Z.V>Vn*1.1)out.push(`<b>${esc(e.tag)}</b> (${Vn} V) est branché sur le circuit ${zt} : il grillerait.`);
+      else if(+Z.V<Vn*0.8)out.push(`<b>${esc(e.tag)}</b> (${Vn} V) est branché sur le circuit ${zt} : la tension est trop basse pour qu'il fonctionne.`);
+      else if(dc!==null&&!!dc!==!!Z.dc)out.push(`<b>${esc(e.tag)}</b> fonctionne en ${dc?'courant continu (c.c.)':'courant alternatif (c.a.)'}, mais il est branché sur le circuit ${zt}.`);
+    }
+  }
+  return out;
+}
+function tagType(tag){const k=kitOf(tag);return k?(k.type||k.k):'';}
+function stWord(tag,on){const t=tagType(tag);return t==='lamp'||t==='bulb'?(on?'allumée':'éteinte'):t==='heater'?(on?'alimenté':'éteint'):(on?'en marche':'arrêté');}
+function stPron(tag){const t=tagType(tag);return t==='lamp'||t==='bulb'?'elle':'il';}
+function tagState(R,tag){let on=false,f=null;for(const[k,e]of Object.entries(D.cells)){if(e.tag!==tag||!LOADS.has(e.type))continue;if(R.loadsOn[k]){on=true;const x=R.frac&&R.frac[k]!==undefined?R.frac[k]:1;f=f===null?x:Math.max(f,x);}}return{on,f:on?(f===null?1:f):0};}
+function applyDo(o){
+  if(!o)return;
+  if(o.power!==undefined)S.power=o.power;
+  if(o.pw)for(const k in o.pw)S.pw[k]=o.pw[k];
+  if(o.ls)for(const k in o.ls)S.ls[k]=o.ls[k];
+  if(o.press)S.pressed[o.press]=true;
+  if(o.release)S.pressed[o.release]=false;
+  if(o.pot)for(const k in o.pot)S.pot[k]=o.pot[k];
+}
+const fmtF=f=>Math.round(f*100)+' %';
+function runTests(sc){
+  const keep=S,res=[];
+  try{
+    for(const seq of sc.tests){
+      S=freshState();S.power=true;let R=solve();const r={t:seq.t,ok:true,steps:[]};
+      for(const st of seq.steps){
+        applyDo(st.do);R=solve();tickTimers(0);R=solve();
+        if(st.wait){let t=0;while(t<st.wait-1e-9){tickTimers(.05);R=solve();t+=.05;}}
+        let ok=true,why='';
+        if(Object.keys(S.blown).length||R.shorts.length){ok=false;why='Court-circuit : un fusible saute.';}
+        else if(S.unstable){ok=false;why='Un relais oscille : il colle et décolle sans arrêt.';}
+        else if(st.ex)for(const[tag,exp]of Object.entries(st.ex)){
+          const s=tagState(R,tag);
+          if(typeof exp==='boolean'){if(s.on!==exp){ok=false;why+=`${tag} devrait être ${stWord(tag,exp)}, mais ${stPron(tag)} est ${stWord(tag,s.on)}. `;}}
+          else{const lo=exp.min??0,hi=exp.max??9;if(!s.on||s.f<lo||s.f>hi){ok=false;
+            why+=!s.on?`${tag} devrait être allumée, mais elle est éteinte. `:s.f>hi?`${tag} reçoit ${fmtF(s.f)} de sa tension : elle devrait en recevoir environ ${fmtF((lo+hi)/2)} (en série). `:`${tag} reçoit seulement ${fmtF(s.f)} de sa tension. `;}}
+        }
+        if(st.m||!ok)r.steps.push({m:st.m||'(étape intermédiaire)',ok,why});
+        if(!ok){r.ok=false;break;}
+      }
+      res.push(r);
+    }
+  }finally{S=keep;}
+  return res;
+}
+function compCount(d){const m={};for(const e of Object.values(d.cells)){if(e.type==='wire'||METERS.has(e.type))continue;const k=e.tag+' '+(TYPES[e.type]||e.type);m[k]=(m[k]||0)+1;}return m;}
+function verifyDefi(){
+  const sc=DEFI.sc;if(!sc)return;
+  if(DEFI.ideal){toast('Tu regardes la solution idéale : reviens à ton montage pour le vérifier.');return;}
+  const st=structCheck(sc),tests=st.length?[]:runTests(sc);
+  const ok=!st.length&&tests.every(t=>t.ok);
+  let cmp=null;
+  if(ok){
+    const mine=compCount(D),best=compCount(idealOf(sc));
+    const nm=Object.values(mine).reduce((a,b)=>a+b,0),nb=Object.values(best).reduce((a,b)=>a+b,0);
+    const extra=[];for(const k in mine){const d=mine[k]-(best[k]||0);if(d>0)extra.push((d>1?d+' × ':'')+k);}
+    const rows=Object.keys(D.cells).reduce((a,k)=>Math.max(a,+k.split(',')[0]+1),0);
+    cmp={nm,nb,extra,optimal:nm<=nb};
+    setDone(sc.id,cmp.optimal?2:1);
+  }
+  DEFI.lastRes={st,tests,ok,cmp};
+  showResult();renderDefi();
+}
+function showResult(){
+  const sc=DEFI.sc,R=DEFI.lastRes;if(!R)return;
+  let h=`<h3>${R.ok?(R.cmp.optimal?'⭐ Excellent : ton montage fonctionne et il est optimal':'✅ Ton montage fonctionne !'):'🔧 Pas encore : regarde ce qui ne marche pas'}</h3>`;
+  if(R.st.length)h+=`<div class="dfsec bad"><b>À corriger avant de tester :</b><ul>${R.st.map(x=>`<li>${x}</li>`).join('')}</ul></div>`;
+  for(const t of R.tests){h+=`<div class="dfsec ${t.ok?'good':'bad'}"><b>${t.ok?'✔':'✘'} ${esc(t.t)}</b><ul>${t.steps.map(s=>`<li class="${s.ok?'ok':'ko'}">${s.ok?'✔':'✘'} ${esc(s.m)}${s.why?`<br><small>${esc(s.why)}</small>`:''}</li>`).join('')}</ul></div>`;}
+  if(R.ok){const c=R.cmp;
+    h+=`<div class="dfsec info"><b>Comparaison avec la meilleure option</b><p>Ton montage utilise <b>${c.nm}</b> composant${c.nm>1?'s':''}, la solution idéale en utilise <b>${c.nb}</b>.</p>`+
+      (c.optimal?`<p>Bravo : c'est aussi simple que la solution idéale.${c.nm<c.nb?' Et même plus simple !':''}</p>`:`<p>Il fonctionne, mais on peut faire plus simple. En trop par rapport à la solution idéale : ${c.extra.map(esc).join(', ')}.</p>`)+`</div>`;
+    h+=`<div class="dfsec"><b>Points clés</b><ul>${sc.keys.map(k=>`<li>${k}</li>`).join('')}</ul></div>`;}
+  else h+=`<p class="dfnote">Corrige ton schéma, essaie-le en ▶ Simulation, puis vérifie de nouveau. Tous les montages qui fonctionnent sont acceptés.</p>`;
+  if(sc.qs&&sc.qs.length&&R.ok)h+=`<div class="dfsec"><b>Mesures et questions</b>${sc.qs.map(([q,a])=>`<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('')}</div>`;
+  h+=`<div class="dfbtns">${R.ok?'':'<button id="dfRTry">Corriger mon montage</button>'}<button id="dfRIdeal">💡 Voir la solution idéale</button><button class="pri" id="dfRClose">${R.ok?'Fermer':'OK'}</button></div>`;
+  openDfModal(h);
+  $('dfRClose').onclick=closeDfModal;if($('dfRTry'))$('dfRTry').onclick=closeDfModal;
+  $('dfRIdeal').onclick=()=>{closeDfModal();showIdeal(R.ok);};
+}
+function showIdeal(noAsk){
+  const sc=DEFI.sc;if(!sc)return;
+  if(DEFI.ideal){defiBackToMine();return;}
+  const go=()=>{save();DEFI.attempt=JSON.parse(JSON.stringify(snapshot()));DEFI.ideal=true;window.__defiIdeal=true;const keep=KEY;KEY='simrelais.defi.ideal';loadData(idealOf(sc));KEY=keep;
+    S=freshState();if(SCN[sc.scene]&&SCN[sc.scene].init)DEFI.ds=SCN[sc.scene].init();renderDefi();setMode('sim');toast('💡 Solution idéale : essaie-la en simulation.');};
+  if(noAsk||!Object.keys(D.cells).length)return go();
+  openDfModal(`<h3>💡 Voir la solution idéale ?</h3><p>Ton montage est gardé : tu pourras y revenir avec le bouton <b>↩ Mon montage</b>.</p><p class="dfnote">Conseil : essaie d'abord de le réussir par toi-même, puis compare.</p><div class="dfbtns"><button id="dfIno">Annuler</button><button class="pri" id="dfIyes">Voir la solution</button></div>`);
+  $('dfIno').onclick=closeDfModal;$('dfIyes').onclick=()=>{closeDfModal();go();};
+}
+function defiBackToMine(silent){
+  if(!DEFI.ideal)return;DEFI.ideal=false;window.__defiIdeal=false;
+  const a=DEFI.attempt;DEFI.attempt=null;
+  const keep=KEY;try{if(a)loadData(a);}catch(_){}
+  KEY=keep;save();S=freshState();if(DEFI.sc&&SCN[DEFI.sc.scene]&&SCN[DEFI.sc.scene].init)DEFI.ds=SCN[DEFI.sc.scene].init();
+  if(!silent){renderDefi();setMode('edit');}
+}
+
+/* ---------- interface ---------- */
+function openDfModal(h){$('dfMBox').innerHTML=h;$('dfModal').hidden=false;$('dfMBox').scrollTop=0;}
+function closeDfModal(){$('dfModal').hidden=true;}
+$('dfModal').addEventListener('click',ev=>{if(ev.target.id==='dfModal')closeDfModal();});
+let pickLvl=0;
+function openPicker(){
+  const done=doneMap();
+  const card=sc=>`<button class="dfcard" data-defi="${sc.id}"><span class="ic">${sc.icon}</span><span class="tx"><b>${esc(sc.title)}</b><small>${esc(sc.sum)}</small><span class="meta"><span class="lvl" style="--c:${LVL[sc.lvl][1]}">${LVL[sc.lvl][0]}</span>${done[sc.id]===2?'<span class="dn">⭐ optimal</span>':done[sc.id]?'<span class="dn">✅ réussi</span>':''}${DEFI.sc&&DEFI.sc.id===sc.id?'<span class="cur">en cours</span>':''}</span><small class="from">${esc(sc.from)}</small></span></button>`;
+  const render=()=>{
+    const list=DEFIS.filter(s=>!pickLvl||s.lvl===pickLvl);
+    $('dfMBox').innerHTML=`<h3>🎯 Mises en situation</h3><p class="dfnote">Lis la mise en situation, monte le circuit avec le matériel fourni, essaie-le, puis vérifie-le. Tous les montages qui fonctionnent sont acceptés, et on te montre la meilleure option.</p>
+    <div class="dfflt">${['Tous',...LVL.slice(1).map(l=>l[0])].map((n,i)=>`<button data-lv="${i}" class="${pickLvl===i?'on':''}" ${i?`style="--c:${LVL[i][1]}"`:''}>${n}</button>`).join('')}</div>
+    <div class="dfgrid">${list.map(card).join('')}</div><div class="dfbtns"><button class="pri" id="dfPClose">Fermer</button></div>`;
+    $('dfPClose').onclick=closeDfModal;
+    $('dfMBox').querySelectorAll('[data-lv]').forEach(b=>b.onclick=()=>{pickLvl=+b.dataset.lv;render();});
+    $('dfMBox').querySelectorAll('[data-defi]').forEach(b=>b.onclick=()=>{closeDfModal();if(!DEFI.sc||b.dataset.defi!==DEFI.sc.id)defiLoad(b.dataset.defi);});
+  };
+  $('dfModal').hidden=false;render();
+}
+function renderDefi(){
+  const sc=DEFI.sc;if(!sc)return;
+  const L=LVL[sc.lvl];
+  $('dfBarT').innerHTML=`<span class="lvl" style="--c:${L[1]}">${L[0]}</span> <b>${sc.icon} ${esc(sc.title)}</b>${DEFI.ideal?' <span class="idl">💡 solution idéale</span>':''}`;
+  $('dfIdeal').textContent=DEFI.ideal?'↩ Mon montage':'💡 Solution idéale';
+  $('dfCheck').disabled=DEFI.ideal;
+  $('dfTitle').innerHTML=`${sc.icon} ${esc(sc.title)}`;
+  $('dfLvl').textContent=L[0];$('dfLvl').style.setProperty('--c',L[1]);
+  $('dfStory').innerHTML=`<p>${sc.story}</p><p class="hint">💡 ${sc.hint}</p>`;
+  $('dfKit').innerHTML='<ul>'+sc.kit.map(k=>`<li><b>${esc(k.tag)}</b> · ${esc(k.k==='relay'?`Relais, bobine ${k.V} V ${k.dc?'c.c.':'c.a.'}, 4 contacts`:k.k==='timer'?`Relais temporisé TON ${k.preset} s`:k.k==='pb'?`Bouton-poussoir « ${k.desc} » (1 NO + 1 NF)`:k.k==='ls'?`Fin de course (1 NO + 1 NF) : ${k.desc}`:k.k==='pot'?`Potentiomètre ${k.R} Ω : ${k.desc}`:k.desc)}</li>`).join('')+'</ul>'+
+    '<p class="hint">Les circuits (sources) sont déjà prêts : '+sc.secs.map(s=>{const x=secsOf({secs:[s]})[0];return `${esc(x.name)}`;}).join(', ')+'.</p>';
+  const R=DEFI.lastRes;
+  $('dfStatus').innerHTML=R?(R.ok?(R.cmp.optimal?'⭐ Montage réussi et optimal':'✅ Montage réussi'):'🔧 Dernière vérification : pas encore'):'';
+}
+$('dfPick').onclick=openPicker;$('dfCheck').onclick=verifyDefi;$('dfIdeal').onclick=()=>showIdeal(false);
+$('dfStatus').onclick=()=>{if(DEFI.lastRes)showResult();};
+
+/* ---------- scènes animées ---------- */
+function rr(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath();}
+function sT(c,t,x,y,f,col,al){c.font=f||'600 10.5px system-ui';c.fillStyle=col||'#33475b';c.textAlign=al||'center';c.textBaseline='middle';c.fillText(t,x,y);}
+const dOn=t=>!!DEFI.on[t],dFr=t=>DEFI.fr[t]||0;
+function sBtn(c,x,y,col,lab,tag,hold){
+  const p=hold?!!S.latched[tag]:isPressed(tag);
+  c.fillStyle='#3a434d';c.beginPath();c.arc(x,y+3,14,0,7);c.fill();
+  const g=c.createRadialGradient(x-4,y-4+(p?3:0),2,x,y+(p?3:0),13);g.addColorStop(0,col==='g'?'#7be495':'#ff8a8a');g.addColorStop(1,col==='g'?'#1e8f3e':'#c01818');
+  c.fillStyle=g;c.beginPath();c.arc(x,y+(p?3:0),12,0,7);c.fill();
+  if(hold&&p){sT(c,'✋',x,y+2,'15px system-ui');}
+  sT(c,lab,x,y+25,'700 9.5px system-ui','#1f2933');
+  DEFI.hits.push({x:x-16,y:y-16,w:32,h:48,down(){if(hold)S.latched[tag]=!S.latched[tag];else S.pressed[tag]=true;},up(){if(!hold)S.pressed[tag]=false;}});
+}
+function sLamp(c,x,y,col,on,lab){
+  const cc=LAMPC[col]||col;c.save();if(on){c.shadowColor=cc;c.shadowBlur=18;}c.fillStyle=on?cc:'#d5dbe1';c.beginPath();c.arc(x,y,8,0,7);c.fill();c.restore();
+  c.strokeStyle='#55626f';c.lineWidth=1.5;c.beginPath();c.arc(x,y,9,0,7);c.stroke();if(lab)sT(c,lab,x,y+17,'600 9px system-ui','#33475b');
+}
+function sBulb(c,x,y,r,b){
+  if(b>0.02){const g=c.createRadialGradient(x,y,1,x,y,r*4.5);g.addColorStop(0,`rgba(255,226,92,${.75*b})`);g.addColorStop(1,'rgba(255,226,92,0)');c.fillStyle=g;c.beginPath();c.arc(x,y,r*4.5,0,7);c.fill();}
+  c.fillStyle=b>0.02?`rgb(255,${Math.round(235+20*b)},${Math.round(150-60*b)})`:'#eef1f4';c.strokeStyle='#8995a3';c.lineWidth=1.2;c.beginPath();c.arc(x,y,r,0,7);c.fill();c.stroke();
+}
+function hitBox(x,y,w,h,down,up){DEFI.hits.push({x,y,w,h,down,up});}
+const SCN={
+ frigo:{init(){S.ls.LS1=true;return{ang:0,tgt:0,last:true};},
+  tick(d,dt){if(S.ls.LS1!==d.last){d.tgt=S.ls.LS1?0:1;if(S.ls.LS1)d.ang=0;}
+    d.ang+=Math.sign(d.tgt-d.ang)*Math.min(Math.abs(d.tgt-d.ang),dt*.8);S.ls.LS1=d.ang<.12;d.last=S.ls.LS1;},
+  draw(c,d){const on=dOn('L1');c.fillStyle='#e9edf1';c.fillRect(0,166,300,34);
+    c.fillStyle='#c9d1d9';rr(c,100,10,112,156,8);c.fill();
+    c.fillStyle=on?'#fff7d6':'#7d8996';rr(c,106,16,100,144,5);c.fill();
+    c.fillStyle=on?'#e3d9b8':'#5f6b77';for(const yy of[62,104])c.fillRect(106,yy,100,3);
+    [['#e8590c',118,46,16,16],['#2f9e44',140,40,14,22],['#1c64d1',170,88,22,16],['#f59f00',120,132,26,22],['#ae3ec9',160,140,18,14]].forEach(([col,x,y,w,h])=>{c.fillStyle=on?col:'#4b5560';c.fillRect(x,y,w,h);});
+    sBulb(c,156,24,5,on?1:0);
+    const a=d.ang*Math.PI*.62,ex=100+112*Math.cos(a),sk=12*Math.sin(a);
+    c.fillStyle='#eef2f6';c.strokeStyle='#9aa5b1';c.lineWidth=1.5;c.beginPath();c.moveTo(100,10);c.lineTo(ex,10-sk);c.lineTo(ex,166+sk);c.lineTo(100,166);c.closePath();c.fill();c.stroke();
+    if(Math.cos(a)>.15){c.fillStyle='#9aa5b1';c.fillRect(ex-12*Math.cos(a)-3,70,4,40);}
+    c.fillStyle=S.ls.LS1?'#e8590c':'#2f9e44';c.fillRect(96,84,6,10);
+    sT(c,S.ls.LS1?'LS1 actionné':'LS1 relâché',255,88,'700 10px system-ui',S.ls.LS1?'#c2410c':'#2f9e44');
+    sT(c,d.ang<.02?'Porte fermée':d.ang>.98?'Porte ouverte':'La porte bouge…',255,104,'600 10px system-ui');
+    sT(c,'Clique le frigo pour ouvrir ou fermer',150,184,'600 10.5px system-ui','#55626f');
+    hitBox(20,5,200,165,()=>{d.tgt=d.tgt>.5?0:1;});}},
+ auto:{init(){S.ls.LS1=true;S.ls.LS2=true;return{};},
+  draw(c){const on=dOn('L1'),b=dFr('L1');c.fillStyle='#dfe5eb';c.fillRect(0,0,300,200);
+    c.fillStyle='#3d6fb6';rr(c,100,14,100,168,26);c.fill();c.fillStyle='#bcd3ee';rr(c,110,34,80,30,8);c.fill();rr(c,112,140,76,24,8);c.fill();
+    c.fillStyle=on?`rgba(255,240,170,${.35+.5*Math.min(1,b)})`:'#2b4f86';rr(c,110,66,80,72,6);c.fill();sBulb(c,150,102,6,on?Math.min(1,b*b):0);
+    const door=(x,open,lab,flip)=>{c.save();c.translate(x,72);c.rotate(open?(flip?.9:-.9):0);c.fillStyle='#2f5e9e';c.fillRect(flip?0:-8,0,8,58);c.restore();sT(c,lab,flip?255:45,102,'700 10px system-ui');sT(c,open?'ouverte':'fermée',flip?255:45,116,'600 10px system-ui',open?'#c2410c':'#2f9e44');};
+    door(100,!S.ls.LS1,'Conducteur',false);door(200,!S.ls.LS2,'Passager',true);
+    hitBox(10,40,110,110,()=>{S.ls.LS1=!S.ls.LS1;});hitBox(180,40,110,110,()=>{S.ls.LS2=!S.ls.LS2;});
+    sT(c,'Clique une porte pour l\'ouvrir ou la fermer',150,192,'600 10.5px system-ui','#55626f');}},
+ presse:{init(){return{y:0,squash:0};},
+  tick(d,dt){const on=dOn('M1');d.y=Math.max(0,Math.min(1,d.y+(on?dt*.9:-dt*1.2)));if(d.y>.97)d.squash=1;},
+  draw(c,d){c.fillStyle='#eef1f4';c.fillRect(0,0,300,200);c.fillStyle='#55626f';c.fillRect(95,10,110,14);c.fillRect(100,24,10,120);c.fillRect(190,24,10,120);c.fillRect(90,144,120,12);
+    const ry=30+d.y*70;c.fillStyle='#8a96a3';c.fillRect(145,24,10,ry-24);c.fillStyle='#e8590c';c.fillRect(120,ry,60,16);
+    c.fillStyle='#ffd43b';const h=d.squash?8:26;c.fillRect(132,144-h,36,h);
+    sT(c,dOn('M1')?'⬇ La presse descend':'Presse arrêtée',150,172,'700 10.5px system-ui',dOn('M1')?'#c2410c':'#55626f');
+    sBtn(c,40,120,'g','Main gauche','PB1',true);sBtn(c,260,120,'g','Main droite','PB2',true);
+    hitBox(120,130,60,30,()=>{d.squash=0;d.y=0;});
+    sT(c,'Clique un bouton pour y poser ou enlever la main',150,192,'600 10px system-ui','#55626f');}},
+ garage:{init(){return{p:0,close:false};},
+  tick(d,dt){if(dOn('M1')){d.close=false;d.p=Math.min(1,d.p+dt/5);}else if(d.close){d.p=Math.max(0,d.p-dt/3);if(d.p<=0)d.close=false;}S.ls.LS1=d.p>=.999;},
+  draw(c,d){c.fillStyle='#dbeafe';c.fillRect(0,0,300,200);c.fillStyle='#9ca3af';c.fillRect(0,170,300,30);
+    c.fillStyle='#e7c9a0';c.fillRect(30,60,210,110);c.fillStyle='#8b5e3c';c.beginPath();c.moveTo(20,62);c.lineTo(135,14);c.lineTo(250,62);c.closePath();c.fill();
+    const l=dOn('L1');c.fillStyle=l?'#fff3bf':'#374151';c.fillRect(60,80,150,90);
+    c.fillStyle=l?'#c92a2a':'#5b2121';rr(c,90,132,90,28,8);c.fill();c.fillStyle='#1f2937';c.beginPath();c.arc(108,160,8,0,7);c.arc(162,160,8,0,7);c.fill();
+    sBulb(c,135,90,5,l?1:0);
+    const dh=(1-d.p)*90;c.fillStyle='#f8fafc';c.fillRect(60,80,150,dh);c.strokeStyle='#cbd5e1';c.lineWidth=1;for(let y=80+18;y<80+dh;y+=18){c.beginPath();c.moveTo(60,y);c.lineTo(210,y);c.stroke();}
+    c.fillStyle=dOn('M1')?'#e8590c':'#6b7280';c.fillRect(122,66,26,12);sT(c,'M1',135,72,'700 8px system-ui','#fff');
+    c.fillStyle=S.ls.LS1?'#e8590c':'#2f9e44';c.fillRect(212,80,6,8);sT(c,'LS1',225,74,'700 8.5px system-ui');
+    sBtn(c,272,82,'g','OUVRIR','PB1');sBtn(c,272,136,'r','ARRÊT','PB2');
+    c.fillStyle='#fff';rr(c,6,176,86,20,6);c.fill();sT(c,'↓ Refermer la porte',49,186,'600 9.5px system-ui');
+    hitBox(6,176,86,20,()=>{if(!dOn('M1'))d.close=true;});
+    sT(c,d.p>=.999?'Porte ouverte (LS1 actionné)':d.p<=0?'Porte fermée':(dOn('M1')?'La porte monte…':'Porte à '+Math.round(d.p*100)+' %'),195,186,'700 10px system-ui');}},
+ seche:{init(){S.ls.LS1=true;return{rot:0};},
+  tick(d,dt){if(dOn('M1'))d.rot+=dt*5;},
+  draw(c,d){c.fillStyle='#eef1f4';c.fillRect(0,0,300,200);c.fillStyle='#f8fafc';c.strokeStyle='#cbd5e1';c.lineWidth=2;rr(c,40,12,180,170,10);c.fill();c.stroke();
+    c.fillStyle='#e2e8f0';c.fillRect(42,14,176,30);sLamp(c,70,29,'J',dOn('L1'));sT(c,'Porte ouverte',125,29,'600 9.5px system-ui');
+    const cx=130,cy=112,open=!S.ls.LS1,ht=dOn('HT1');
+    c.fillStyle=ht?'#ffd8a8':'#334155';c.beginPath();c.arc(cx,cy,48,0,7);c.fill();
+    if(ht){const g=c.createRadialGradient(cx,cy,5,cx,cy,48);g.addColorStop(0,'rgba(255,120,0,.55)');g.addColorStop(1,'rgba(255,120,0,0)');c.fillStyle=g;c.beginPath();c.arc(cx,cy,48,0,7);c.fill();}
+    for(let i=0;i<5;i++){const a=d.rot+i*1.26,r=26;c.fillStyle=['#e64980','#4dabf7','#fab005','#69db7c','#9775fa'][i];c.beginPath();c.arc(cx+Math.cos(a)*r,cy+Math.sin(a)*r,9,0,7);c.fill();}
+    if(!open){c.fillStyle='rgba(180,210,240,.35)';c.beginPath();c.arc(cx,cy,48,0,7);c.fill();c.strokeStyle='#94a3b8';c.lineWidth=7;c.beginPath();c.arc(cx,cy,50,0,7);c.stroke();}
+    else{c.save();c.translate(cx-52,cy);c.scale(.35,1);c.fillStyle='rgba(180,210,240,.5)';c.strokeStyle='#94a3b8';c.lineWidth=7;c.beginPath();c.arc(-50,0,50,0,7);c.fill();c.stroke();c.restore();}
+    sT(c,open?'Porte ouverte':'Porte fermée (LS1 actionné)',130,172,'700 9.5px system-ui',open?'#c2410c':'#2f9e44');
+    hitBox(70,55,120,115,()=>{S.ls.LS1=!S.ls.LS1;});
+    sBtn(c,262,62,'g','DÉPART','PB1');sBtn(c,262,124,'r','ARRÊT','PB2');
+    sT(c,dOn('M1')?(ht?'Tourne et chauffe':'Tourne'):'Arrêtée',262,170,'700 10px system-ui',dOn('M1')?'#2f9e44':'#55626f');
+    sT(c,'Clique la porte pour l\'ouvrir ou la fermer',130,192,'600 10px system-ui','#55626f');}},
+ vent:{init(){return{a:0,w:0};},
+  tick(d,dt){d.w+=((dOn('M1')?14:0)-d.w)*Math.min(1,dt*1.2);d.a+=d.w*dt;},
+  draw(c,d){c.fillStyle='#eef1f4';c.fillRect(0,0,300,200);const cx=95,cy=95;c.strokeStyle='#64748b';c.lineWidth=3;c.beginPath();c.arc(cx,cy,72,0,7);c.stroke();
+    for(let i=0;i<4;i++){c.save();c.translate(cx,cy);c.rotate(d.a+i*Math.PI/2);c.fillStyle='#94a3b8';c.beginPath();c.ellipse(0,-36,14,32,.3,0,7);c.fill();c.restore();}
+    c.fillStyle='#334155';c.beginPath();c.arc(cx,cy,10,0,7);c.fill();for(let i=-60;i<=60;i+=20){c.strokeStyle='rgba(100,116,139,.35)';c.lineWidth=1;c.beginPath();c.moveTo(cx-70,cy+i);c.lineTo(cx+70,cy+i);c.stroke();}
+    c.fillStyle='#fff';rr(c,190,10,100,180,10);c.fill();c.strokeStyle='#cbd5e1';c.stroke();
+    sLamp(c,220,36,'V',dOn('L1'),'EN MARCHE');sLamp(c,262,36,'R',dOn('L2'),'ARRÊTÉ');
+    sBtn(c,220,108,'g','MARCHE','PB1');sBtn(c,262,108,'r','ARRÊT','PB2');sT(c,d.w>1?'Le ventilateur tourne':'Arrêté',240,170,'700 10px system-ui');}},
+ manuel:{init(){return{};},
+  draw(c){c.fillStyle='#f1f5f9';c.fillRect(0,0,300,200);
+    [['L1',40],['L2',95],['L3',180],['L4',240]].forEach(([t,x])=>{sBulb(c,x,40,13,dOn(t)?Math.min(1,dFr(t)**2):0);sT(c,t,x,66,'700 10px system-ui');sT(c,dOn(t)?Math.round(dFr(t)*100)+' %':'éteinte',x,79,'600 9px system-ui','#64748b');});
+    c.strokeStyle='#94a3b8';c.setLineDash([3,3]);c.strokeRect(18,14,100,72);c.strokeRect(155,14,110,72);c.setLineDash([]);sT(c,'série',68,92,'600 9px system-ui','#64748b');sT(c,'parallèle',210,92,'600 9px system-ui','#64748b');
+    sBtn(c,40,130,'g','MARCHE','PB1');sBtn(c,95,130,'r','ARRÊT','PB2');
+    const a=S.ls.LS1;c.fillStyle='#64748b';c.fillRect(138,140,40,14);c.strokeStyle='#334155';c.lineWidth=4;c.beginPath();c.moveTo(158,140);c.lineTo(a?172:146,118);c.stroke();c.fillStyle='#e8590c';c.beginPath();c.arc(a?172:146,118,6,0,7);c.fill();
+    sT(c,'LS1 '+(a?'activé':'repos'),158,166,'700 9.5px system-ui',a?'#c2410c':'#334155');hitBox(130,105,56,55,()=>{S.ls.LS1=!S.ls.LS1;});
+    const p=potPos('POT1'),ang=-2.3+4.6*p;c.fillStyle='#e2e8f0';c.beginPath();c.arc(245,132,18,0,7);c.fill();c.strokeStyle='#334155';c.lineWidth=2;c.stroke();c.lineWidth=3;c.beginPath();c.moveTo(245,132);c.lineTo(245+Math.sin(ang)*14,132-Math.cos(ang)*14);c.stroke();
+    sT(c,'POT1 '+Math.round(p*100)+' %',245,162,'700 9.5px system-ui');hitBox(222,110,46,46,()=>{S.pot.POT1=p>=1?0:Math.round((p+.25)*100)/100;});
+    sT(c,'Clique le levier LS1 ou le bouton du potentiomètre',150,190,'600 10px system-ui','#55626f');}},
+ alarme:{init(){return{};},
+  draw(c,d,t){c.fillStyle='#1e293b';c.fillRect(0,0,300,200);c.fillStyle='#475569';c.fillRect(40,130,90,40);
+    const moved=S.ls.LS1;c.fillStyle='rgba(186,230,253,.18)';c.fillRect(30,30,110,100);c.strokeStyle='#94a3b8';c.strokeRect(30,30,110,100);
+    const dx=moved?50:0,dy=moved?-30:0;c.fillStyle='#67e8f9';c.beginPath();c.moveTo(85+dx,96+dy);c.lineTo(70+dx,112+dy);c.lineTo(85+dx,126+dy);c.lineTo(100+dx,112+dy);c.closePath();c.fill();
+    sT(c,moved?'Objet déplacé !':'Objet en place',85,180,'700 10px system-ui',moved?'#fca5a5':'#cbd5e1');hitBox(30,30,110,100,()=>{S.ls.LS1=!S.ls.LS1;});
+    const dc=S.pw.DC!==false;c.fillStyle=dc?'#334155':'#7f1d1d';rr(c,160,24,64,34,6);c.fill();sT(c,'🔋 c.c. '+(dc?'OK':'PANNE'),192,41,'700 9.5px system-ui','#fff');hitBox(160,24,64,34,()=>{S.pw.DC=dc?false:true;});
+    const mp=S.power;c.fillStyle=mp?'#334155':'#7f1d1d';rr(c,160,70,64,34,6);c.fill();sT(c,'⏻ Plaque '+(mp?'ON':'OFF'),192,87,'700 9.5px system-ui','#fff');hitBox(160,70,64,34,()=>{S.power=!S.power;});
+    sLamp(c,255,40,'V',dOn('L1'));sT(c,'Armé',255,58,'700 9px system-ui','#cbd5e1');
+    const bl=dOn('L2')&&Math.floor(t*3)%2===0;sLamp(c,255,96,'R',bl);sT(c,'ALARME',255,114,'700 9px system-ui','#fca5a5');
+    sT(c,'Clique l\'objet, la batterie ou l\'alimentation',192,150,'600 9.5px system-ui','#cbd5e1');}},
+ reservoir:{init(){return{lv:.5,valve:true};},
+  tick(d,dt){d.lv+=((dOn('M1')?.09:0)-(d.valve?.035:0))*dt;d.lv=Math.max(0,Math.min(1,d.lv));S.ls.LS1=d.lv<.2;S.ls.LS2=d.lv>=.9;},
+  draw(c,d){c.fillStyle='#f1f5f9';c.fillRect(0,0,300,200);const x0=130,y0=22,w=100,h=140;
+    c.fillStyle='#e2e8f0';c.fillRect(x0,y0,w,h);c.fillStyle='#4dabf7';c.fillRect(x0,y0+h*(1-d.lv),w,h*d.lv);c.strokeStyle='#475569';c.lineWidth=2;c.strokeRect(x0,y0,w,h);
+    for(const[lv,t,a]of[[.9,'LS2 haut',S.ls.LS2],[.2,'LS1 bas',S.ls.LS1]]){const y=y0+h*(1-lv);c.strokeStyle='#94a3b8';c.setLineDash([4,3]);c.beginPath();c.moveTo(x0,y);c.lineTo(x0+w,y);c.stroke();c.setLineDash([]);c.fillStyle=a?'#e8590c':'#2f9e44';c.fillRect(x0+w+3,y-4,8,8);sT(c,t,x0+w+36,y,'700 9px system-ui',a?'#c2410c':'#334155');}
+    sT(c,Math.round(d.lv*100)+' %',x0+w/2,y0+h-10,'700 11px system-ui','#0b4f8a');
+    const pm=dOn('M1');c.fillStyle=pm?'#e8590c':'#64748b';c.beginPath();c.arc(96,150,14,0,7);c.fill();sT(c,'M1',96,150,'700 9px system-ui','#fff');
+    c.strokeStyle=pm?'#4dabf7':'#94a3b8';c.lineWidth=5;c.beginPath();c.moveTo(96,136);c.lineTo(96,14);c.lineTo(150,14);c.lineTo(150,24);c.stroke();
+    c.fillStyle=d.valve?'#2f9e44':'#c92a2a';c.fillRect(234,154,26,14);sT(c,d.valve?'Sortie ouverte':'Sortie fermée',247,178,'600 9px system-ui');hitBox(226,148,44,26,()=>{d.valve=!d.valve;});
+    sBtn(c,30,42,'g','MARCHE','PB1');sBtn(c,30,102,'r','ARRÊT','PB2');sLamp(c,72,42,'V',dOn('L1'),'Marche');
+    if(d.lv>=.999)sT(c,'⚠ Débordement !',180,192,'700 10.5px system-ui','#c92a2a');else sT(c,pm?'La pompe remplit':'Pompe arrêtée',180,192,'600 10px system-ui');}},
+ convoyeurs:{init(){return{b1:[],b2:[],pile:0,sp:0};},
+  tick(d,dt){const m1=dOn('M1'),m2=dOn('M2');
+    if(m1){d.sp+=dt;if(d.sp>1.6){d.sp=0;d.b1.push(0);}d.b1=d.b1.map(x=>x+dt*.22);}
+    const fall=d.b1.filter(x=>x>=1).length;d.b1=d.b1.filter(x=>x<1);
+    for(let i=0;i<fall;i++){if(m2)d.b2.push(0);else d.pile++;}
+    if(m2){if(d.pile>0){d.pile--;d.b2.push(0);}d.b2=d.b2.map(x=>x+dt*.3).filter(x=>x<1);}},
+  draw(c,d){c.fillStyle='#f1f5f9';c.fillRect(0,0,300,200);
+    const belt=(x1,x2,y,on,t)=>{c.fillStyle='#475569';rr(c,x1,y,x2-x1,12,6);c.fill();c.fillStyle=on?'#e8590c':'#94a3b8';c.beginPath();c.arc(x1+6,y+6,5,0,7);c.arc(x2-6,y+6,5,0,7);c.fill();sT(c,t,(x1+x2)/2,y+24,'700 9.5px system-ui',on?'#c2410c':'#334155');};
+    belt(14,170,50,dOn('M1'),'Convoyeur 1 (amont)');belt(150,290,110,dOn('M2'),'Convoyeur 2 (aval)');
+    c.fillStyle='#b45309';for(const x of d.b1)c.fillRect(14+x*150,36,16,14);for(const x of d.b2)c.fillRect(150+x*130,96,16,14);
+    for(let i=0;i<Math.min(d.pile,6);i++)c.fillRect(152+(i%3)*4,96-i*12,16,12);
+    if(d.pile>2)sT(c,'⚠ Bourrage !',230,72,'700 11px system-ui','#c92a2a');
+    sBtn(c,30,150,'g','MARCHE','PB1');sBtn(c,80,150,'r','ARRÊT','PB2');
+    const tm=S.timers.TR1,pr=tm?Math.min(1,tm.acc/3):0;c.fillStyle='#e2e8f0';c.fillRect(150,160,130,10);c.fillStyle='#1c64d1';c.fillRect(150,160,130*(tm&&tm.done?1:pr),10);sT(c,'TR1 : '+(tm&&tm.done?'délai écoulé':(pr*3).toFixed(1).replace('.',',')+' s / 3 s'),215,182,'600 9.5px system-ui');
+    hitBox(140,60,40,50,()=>{d.pile=0;});}},
+};
+function defiTick(dt,R){
+  if(PROF!=='defi'||!DEFI.sc)return;
+  if(DEFI.sref!==S){DEFI.sref=S;const z=SCN[DEFI.sc.scene];DEFI.ds=z&&z.init?z.init():{};}
+  const on={},fr={};
+  for(const[k,e]of Object.entries(D.cells)){if(!LOADS.has(e.type)||!e.tag)continue;if(R.loadsOn[k]){on[e.tag]=true;const f=R.frac&&R.frac[k]!==undefined?R.frac[k]:1;fr[e.tag]=Math.max(fr[e.tag]||0,f);}}
+  DEFI.on=on;DEFI.fr=fr;
+  const sc=SCN[DEFI.sc.scene];if(sc&&sc.tick)sc.tick(DEFI.ds,dt);
+  drawScene();
+}
+function drawScene(){
+  const cv2=$('dfScene');if(!cv2||!cv2.offsetWidth)return;
+  const W=cv2.offsetWidth,dpr=Math.min(3,(window.devicePixelRatio||1)*1.25),H=W*200/300;
+  if(cv2.width!==Math.round(W*dpr)){cv2.width=Math.round(W*dpr);cv2.height=Math.round(H*dpr);cv2.style.height=H+'px';}
+  const c=cv2.getContext('2d');c.setTransform(cv2.width/300,0,0,cv2.height/200,0,0);c.clearRect(0,0,300,200);
+  DEFI.hits=[];const sc=SCN[DEFI.sc.scene];if(sc)sc.draw(c,DEFI.ds,performance.now()/1000);
+}
+(function(){const cv2=$('dfScene');
+  const pt=ev=>{const b=cv2.getBoundingClientRect();return{x:(ev.clientX-b.left)/b.width*300,y:(ev.clientY-b.top)/b.height*200};};
+  cv2.addEventListener('pointerdown',ev=>{const p=pt(ev);const h=[...DEFI.hits].reverse().find(h=>p.x>=h.x&&p.x<=h.x+h.w&&p.y>=h.y&&p.y<=h.y+h.h);if(!h)return;ev.preventDefault();try{cv2.setPointerCapture(ev.pointerId);}catch(_){}DEFI.cap=h;h.down&&h.down();});
+  const up=()=>{if(DEFI.cap&&DEFI.cap.up)DEFI.cap.up();DEFI.cap=null;};
+  cv2.addEventListener('pointerup',up);cv2.addEventListener('pointercancel',up);
+  cv2.addEventListener('pointermove',ev=>{const p=pt(ev);cv2.style.cursor=DEFI.hits.some(h=>p.x>=h.x&&p.x<=h.x+h.w&&p.y>=h.y&&p.y<=h.y+h.h)?'pointer':'default';});
+})();
+
 /* ---------- boucle ---------- */
 let prev=performance.now();
 function loop(t){
@@ -2031,6 +2628,7 @@ function loop(t){
   const T=triSolve(dt);LASTT=T;
   const fl=flow(R),tfl=triFlow(T);
   LV=measureLadder(R);if(T)TV=measureTri(T);
+  defiTick(dt,R);
   draw(R,fl,t,T,tfl);
   updatePanel(R,T);
   drawScope(t);
