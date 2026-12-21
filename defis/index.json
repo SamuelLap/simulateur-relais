@@ -1,0 +1,12 @@
+{
+ "defis": [
+  {
+   "date": "2026-12-21",
+   "file": "2026-12-21.json",
+   "title": "Le malaxeur à cycle automatique",
+   "lvl": 4,
+   "icon": "🥣",
+   "sum": "Cycle temporisé : malaxage 6 s, vidange 3 s, arrêt d'urgence."
+  }
+ ]
+}

@@ -1,0 +1,93 @@
+{
+  "lvl": 4,
+  "icon": "🥣",
+  "title": "Le malaxeur à cycle automatique",
+  "sum": "Cycle temporisé : malaxage 6 s, vidange 3 s, arrêt d'urgence.",
+  "story": "Un malaxeur industriel fonctionne par <b>cycle automatique</b>. On appuie sur <b>Départ</b> : le moteur du malaxeur tourne pendant <b>6 s</b>, puis il s'arrête et l'<b>électrovanne de vidange</b> s'ouvre pendant <b>3 s</b>. À la fin de la vidange, le cycle se termine tout seul et tout s'arrête. Un voyant jaune indique qu'un cycle est en cours. Le bouton <b>Arrêt</b> et l'<b>arrêt d'urgence</b> arrêtent le cycle à tout moment; rien ne doit repartir tout seul ensuite.",
+  "hint": "Un relais CR1 « se souvient » que le cycle est en cours. Une minuterie compte le malaxage, une autre la vidange; la fin de la vidange doit couper CR1.",
+  "secs": [
+    {"id": "C", "pre": "ca24", "rows": 6, "name": "Commande 24 V c.a."},
+    {"id": "P", "pre": "ca120", "rows": 1, "name": "Puissance 120 V c.a."}
+  ],
+  "kit": [
+    {"k": "es", "tag": "AU1", "desc": "Arrêt d'urgence"},
+    {"k": "pb", "tag": "PB1", "desc": "Départ du cycle"},
+    {"k": "pb", "tag": "PB2", "desc": "Arrêt"},
+    {"k": "relay", "tag": "CR1", "desc": "Cycle en cours", "V": 24, "dc": false},
+    {"k": "timer", "tag": "TR1", "desc": "Durée du malaxage", "preset": 6, "mode": "TON"},
+    {"k": "timer", "tag": "TR2", "desc": "Durée de la vidange", "preset": 3, "mode": "TON"},
+    {"k": "load", "type": "coil", "tag": "Y1", "desc": "Électrovanne de vidange 24 V", "p": {"Vn": 24}},
+    {"k": "load", "type": "lamp", "tag": "L1", "desc": "Voyant : cycle en cours", "p": {"Vn": 24, "color": "J"}},
+    {"k": "load", "type": "motor", "tag": "M1", "desc": "Moteur du malaxeur", "p": {"P": 1500, "Vn": 120}}
+  ],
+  "tests": [
+    {"t": "Cycle complet", "steps": [
+      {"m": "Départ : le malaxeur tourne, voyant allumé, vanne fermée", "do": {"press": "PB1"}, "ex": {"M1": true, "L1": true, "Y1": false}},
+      {"m": "On relâche Départ : le cycle continue", "do": {"release": "PB1"}, "ex": {"M1": true, "L1": true}},
+      {"m": "5,5 s : toujours en malaxage", "wait": 5.5, "ex": {"M1": true, "Y1": false}},
+      {"m": "Après 6 s : le malaxeur s'arrête et la vanne de vidange s'ouvre", "wait": 0.8, "ex": {"M1": false, "Y1": true, "L1": true}},
+      {"m": "2,5 s de vidange : la vanne est encore ouverte", "wait": 2.5, "ex": {"Y1": true, "M1": false}},
+      {"m": "Après 3 s de vidange : fin du cycle, tout s'arrête", "wait": 0.8, "ex": {"Y1": false, "M1": false, "L1": false}},
+      {"m": "Rien ne repart tout seul", "wait": 8, "ex": {"Y1": false, "M1": false, "L1": false}}
+    ]},
+    {"t": "Arrêt pendant le malaxage", "steps": [
+      {"m": "", "do": {"press": "PB1"}},
+      {"m": "", "do": {"release": "PB1"}, "wait": 2},
+      {"m": "Arrêt pendant le malaxage : tout s'arrête", "do": {"press": "PB2"}, "ex": {"M1": false, "Y1": false, "L1": false}},
+      {"m": "Le cycle ne reprend pas (pas de vidange)", "do": {"release": "PB2"}, "wait": 6, "ex": {"M1": false, "Y1": false, "L1": false}}
+    ]},
+    {"t": "Arrêt d'urgence pendant la vidange", "steps": [
+      {"m": "", "do": {"press": "PB1"}},
+      {"m": "", "do": {"release": "PB1"}, "wait": 7, "ex": {"Y1": true}},
+      {"m": "Arrêt d'urgence pendant la vidange : tout s'arrête", "do": {"es": {"AU1": true}}, "ex": {"Y1": false, "M1": false, "L1": false}},
+      {"m": "AU enfoncé : Départ ne démarre rien", "do": {"press": "PB1"}, "ex": {"M1": false}},
+      {"m": "", "do": {"release": "PB1"}},
+      {"m": "On déverrouille l'AU : rien ne repart tout seul", "do": {"es": {"AU1": false}}, "wait": 2, "ex": {"M1": false, "Y1": false}},
+      {"m": "Un nouveau cycle peut démarrer", "do": {"press": "PB1"}, "ex": {"M1": true}},
+      {"m": "", "do": {"release": "PB1"}}
+    ]}
+  ],
+  "ideal": {
+    "list": [
+      [0, 0, "estop", {"tag": "AU1", "desc": ""}],
+      [0, 1, "pbnf", {"tag": "PB2", "desc": "Arrêt"}],
+      [0, 2, "tnf", {"tag": "TR2", "desc": "Fin du cycle"}],
+      [0, 3, "pbno", {"tag": "PB1", "desc": "Départ"}],
+      [0, 4, "wire"],
+      [0, 5, "coil", {"tag": "CR1", "desc": "Cycle", "Vn": 24}],
+      [0, [6, 7], "wire"],
+      [1, 3, "no", {"tag": "CR1", "desc": "Maintien"}],
+      [2, 0, "no", {"tag": "CR1"}],
+      [2, [1, 4], "wire"],
+      [2, 5, "timer", {"tag": "TR1", "desc": "Malaxage", "mode": "TON", "preset": 6, "Vn": 24}],
+      [2, [6, 7], "wire"],
+      [3, 0, "tno", {"tag": "TR1"}],
+      [3, [1, 4], "wire"],
+      [3, 5, "timer", {"tag": "TR2", "desc": "Vidange", "mode": "TON", "preset": 3, "Vn": 24}],
+      [3, [6, 7], "wire"],
+      [4, 0, "tno", {"tag": "TR1"}],
+      [4, [1, 4], "wire"],
+      [4, 5, "coil", {"tag": "Y1", "desc": "Vanne de vidange", "Vn": 24}],
+      [4, [6, 7], "wire"],
+      [5, 0, "no", {"tag": "CR1"}],
+      [5, [1, 5], "wire"],
+      [5, 6, "lamp", {"tag": "L1", "desc": "Cycle en cours", "Vn": 24, "color": "J"}],
+      [5, 7, "wire"],
+      [6, 0, "no", {"tag": "CR1"}],
+      [6, 1, "tnf", {"tag": "TR1", "desc": "Malaxage"}],
+      [6, [2, 5], "wire"],
+      [6, 6, "motor", {"tag": "M1", "desc": "Malaxeur", "P": 1500, "Vn": 120}],
+      [6, 7, "wire"]
+    ],
+    "links": ["0,3", "0,4"]
+  },
+  "keys": [
+    "CR1 est le relais de <b>cycle</b> : Départ le fait coller, son contact NO le maintient. AU, Arrêt et le contact <b>NF temporisé de TR2</b> sont en série avant le maintien.",
+    "TR1 (6 s) commence dès que le cycle démarre. Son contact <b>NF temporisé</b> alimente le malaxeur pendant le malaxage; son contact <b>NO temporisé</b> ouvre la vanne et lance TR2 (3 s).",
+    "À la fin de la vidange, le NF temporisé de TR2 coupe CR1 : TR1 et TR2 retombent, et tout s'arrête. Le cycle se termine tout seul."
+  ],
+  "qs": [
+    ["Durée totale d'un cycle", "9 s (6 s de malaxage + 3 s de vidange)."],
+    ["Courant du malaxeur", "12,5 A (1500 W ÷ 120 V), en alternatif."]
+  ]
+}

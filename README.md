@@ -19,3 +19,16 @@ Remplacer `index.html` dans le dépôt. Les appareils reçoivent la nouvelle ver
 ## Publier une nouvelle version
 
 Dans `index.html`, augmenter `VERSION` et ajouter une entrée en tête de `CHANGELOG`. Les utilisateurs voient un avis des nouveautés une seule fois, à la première ouverture après la mise à jour. Augmenter aussi le nom du cache dans `sw.js` (`simrelais-vN`).
+
+## Défi du jour
+
+Chaque jour, un nouveau défi (niveau Avancé ou Expert) est ajouté dans `defis/` par une tâche planifiée :
+- `defis/AAAA-MM-JJ.json` : le défi; `defis/index.json` : la liste affichée dans l'app.
+- `tools/GENERER_DEFI.md` : format et règles de création.
+- `tools/valider_defi.py defis/AAAA-MM-JJ.json [--publier]` : charge le défi dans le simulateur (Chrome sans
+  interface), vérifie que la solution idéale réussit tous les tests, qu'un schéma vide échoue et qu'au moins
+  90 % des erreurs injectées sont détectées; `--publier` l'ajoute à l'index s'il est valide.
+
+Les rappels sont gérés dans l'app (☰ Menu → Rappel du défi du jour), sans serveur : synchronisation
+périodique du service worker sur Android et ordinateur (Chrome, Edge) avec l'app installée, et bandeau
+dans l'app sur tous les appareils.
