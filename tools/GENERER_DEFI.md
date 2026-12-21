@@ -58,6 +58,13 @@ termes du métier (contacteur, relais de surcharge, fin de course, sélecteur, m
   situation s'y prête. Dis toujours dans `desc` et dans `story` ce que veut dire « actionné »
   (ex. « PS1 actionné = pression ≥ 120 psi », « FS1 actionné = réservoir plein »). Dans les tests, on les
   actionne avec `"ls"` comme une fin de course.
+- **Surcharge** : le contact `ol` se place **après la bobine**, du côté du neutre (X2 / 0 V) :
+  `[r,5,"coil",…]`, `[r,6,"ol",…]`, `[r,7,"wire"]`. Jamais avant la bobine (la vérification le refuse).
+- **Boutons-poussoirs** : le numéro est au choix de l'élève et ils n'ont pas de description sur le schéma.
+  Dans `story`, `hint` et les messages des tests, désigne-les par **leur fonction et leur couleur**
+  (« le bouton vert Marche », « le bouton rouge Arrêt »), jamais par PB1/PB2. `desc` dans `kit` est court
+  (« Marche », « Arrêt ») : c'est l'étiquette sous le bouton de l'image. Bouton rouge = contact NF
+  seulement dans la solution idéale; bouton vert = contact NO.
 - **Sécurité** quand c'est réaliste : arrêt d'urgence et Arrêt en série avant le maintien, la machine ne
   redémarre jamais toute seule, verrouillages électriques entre sens opposés.
 - **Tensions** : commande en 24 V c.a. (`ca24`) ou 24 V c.c. (`cc24`); puissance en 120 V c.a. (`ca120`,

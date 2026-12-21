@@ -775,7 +775,7 @@ function draw(R,fl,t,T,tfl){
       else if(e.type==='sel')tg+=' · pos. '+(e.pos||1);
       {const rk=RET_KIND(e.type);if(rk&&(e.ret||RET_DEF[rk])!==RET_DEF[rk])tg+=rk==='pb'?' ⏸':' ↺';}
       fitText(ctx,tg,xc,(e.type==='sel'||e.type==='pbno'||e.type==='estop')?top-7:(e.type==='motor'?top-3:top),mw,'700 11.5px system-ui',INK);
-      fitText(ctx,e.desc,xc,(e.type==='tno'||e.type==='tnf'||e.type==='ol')?bot+4:(e.sens&&e.sens!=='fc'&&(e.type==='lsno'||e.type==='lsnf'))?bot+8:bot,mw,'11px system-ui','#6b7785');
+      if(!(PROF==='defi'&&isPB(e.type)))fitText(ctx,e.desc,xc,(e.type==='tno'||e.type==='tnf'||e.type==='ol')?bot+4:(e.sens&&e.sens!=='fc'&&(e.type==='lsno'||e.type==='lsnf'))?bot+8:bot,mw,'11px system-ui','#6b7785');
       if(e.type==='estop'&&S.estop[e.tag]){ctx.font='700 11px system-ui';ctx.fillStyle=HOT;ctx.fillText('ENFONCÉ',xc,y-49);}
       if((e.type==='ol'||e.type==='olh')&&S.ol[e.tag]){ctx.font='700 11px system-ui';ctx.fillStyle=HOT;ctx.fillText('DÉCLENCHÉ',xc,y-38);}
     }
@@ -1169,7 +1169,7 @@ function devices(){
   for(const e of [...Object.values(D.cells),...(triOn()?Object.values(D.tri.cells):[])]){
     const k=cat[e.type];if(!k||!e.tag)continue;
     const x=d[k][e.tag]||(d[k][e.tag]={tag:e.tag,desc:'',types:[],pos:{}});
-    if(!x.desc&&e.desc)x.desc=e.desc;if(!x.types.includes(e.type))x.types.push(e.type);
+    if(!x.desc&&e.desc&&!(PROF==='defi'&&isPB(e.type)))x.desc=e.desc;if(!x.types.includes(e.type))x.types.push(e.type);
     if(e.type==='sel'&&e.desc)x.pos[e.pos||1]=x.pos[e.pos||1]||e.desc;
     if((e.type==='lsno'||e.type==='lsnf')&&e.sens&&SENS[e.sens]&&e.sens!=='fc')x.sens=e.sens;
     if(e.type==='lamp')x.color=x.color||e.color||'R';
@@ -2073,8 +2073,9 @@ document.getElementById('tabs').addEventListener('click',ev=>{const b=ev.target.
 window.addEventListener('hashchange',()=>{const p=profFromHash();if(p&&p!==PROF)switchProfile(p,true);});
 
 /* ---------- version et nouveautés ---------- */
-const VERSION='2.20';
+const VERSION='2.21';
 const CHANGELOG=[
+ ['2.21','Boutons et surcharge',['🔘 Dans les mises en situation, le numéro des boutons-poussoirs est à ton choix : la vérification regarde seulement si le circuit fonctionne. Les boutons n\'ont plus de description sur le schéma.','🔴🟢 Sur l\'image : bouton rouge = contact NF, bouton vert = contact NO.','Le contact de surcharge OL va du côté du neutre (X2, 0 V), après la bobine : solutions idéales et vérification mises à jour.']],
  ['2.20','Vérification plus claire',['🔎 Si tu changes le repère d\'un bouton à la main (ex. PB2 qui porte la description « Ouvrir » de PB1), la vérification te le signale au lieu de seulement dire que le montage ne fonctionne pas.']],
  ['2.19','Corrections',['🚗 Plafonnier de l\'auto : les portes s\'ouvrent maintenant vers l\'extérieur.']],
  ['2.18','Suivi des mises en situation',['🕓 Chaque mise en situation garde la date et l\'heure de la première réussite, le nombre de vérifications et la date du premier montage optimal.','📊 Nouveau bouton « Mon suivi » dans la liste des mises en situation : tableau de toutes tes réussites, que tu peux copier pour l\'envoyer à ton enseignant.']],
@@ -2312,14 +2313,14 @@ const DEFIS=[
   {t:'Marche arrière',steps:[ST('Arrière : KM2 colle, le moteur tourne, voyant jaune',{do:{press:'PB2'},ex:{KM2:true,M1:true,L2:true,L1:false},never:[['KM1','KM2']]}),ST('On relâche Arrière : il continue',{do:{release:'PB2'},ex:{KM2:true}}),ST('Avant pendant la marche arrière : rien ne change',{do:{press:'PB1'},ex:{KM1:false,KM2:true},never:[['KM1','KM2']]}),ST('',{do:{release:'PB1'}})]},
   {t:'Surcharge',steps:[ST('',{do:{press:'PB1'}}),ST('',{do:{release:'PB1'}}),ST('Le moteur surchauffe : OL1 déclenche et tout s\'arrête',{do:{ol:{OL1:true}},ex:{M1:false,KM1:false}}),ST('On réarme OL1 : le moteur ne repart pas tout seul',{do:{ol:{OL1:false}},ex:{M1:false}})]},
   {t:'Avant et Arrière en même temps',steps:[ST('Les deux boutons en même temps : un seul contacteur colle',{do:{press:['PB1','PB2']},ex:{M1:true},never:[['KM1','KM2']]}),ST('',{do:{release:['PB1','PB2']},never:[['KM1','KM2']]})]}],
- ideal:{list:[[0,0,'pbnf',{tag:'PB3',desc:'Arrêt'}],[0,1,'ol',{tag:'OL1',desc:''}],[0,2,'pbno',{tag:'PB1',desc:'Avant'}],[0,3,WR],[0,4,'nf',{tag:'KM2',desc:'Verrouillage'}],[0,5,'coil',{tag:'KM1',desc:'Avant',Vn:24}],[0,[6,7],WR],
+ ideal:{list:[[0,0,'pbnf',{tag:'PB3',desc:'Arrêt'}],[0,1,WR],[0,2,'pbno',{tag:'PB1',desc:'Avant'}],[0,3,WR],[0,4,'nf',{tag:'KM2',desc:'Verrouillage'}],[0,5,'coil',{tag:'KM1',desc:'Avant',Vn:24}],[0,6,'ol',{tag:'OL1',desc:''}],[0,7,WR],
   [1,2,'no',{tag:'KM1',desc:'Maintien'}],
-  [2,2,'pbno',{tag:'PB2',desc:'Arrière'}],[2,3,WR],[2,4,'nf',{tag:'KM1',desc:'Verrouillage'}],[2,5,'coil',{tag:'KM2',desc:'Arrière',Vn:24}],[2,[6,7],WR],
+  [2,2,'pbno',{tag:'PB2',desc:'Arrière'}],[2,3,WR],[2,4,'nf',{tag:'KM1',desc:'Verrouillage'}],[2,5,'coil',{tag:'KM2',desc:'Arrière',Vn:24}],
   [3,2,'no',{tag:'KM2',desc:'Maintien'}],
   [4,0,'no',{tag:'KM1'}],[4,[1,5],WR],[4,6,'lamp',{tag:'L1',desc:'Avant',Vn:24,color:'V'}],[4,7,WR],
   [5,0,'no',{tag:'KM2'}],[5,[1,5],WR],[5,6,'lamp',{tag:'L2',desc:'Arrière',Vn:24,color:'J'}],[5,7,WR],
   [6,0,'no',{tag:'KM1'}],[6,1,'olh',{tag:'OL1'}],[6,[2,5],WR],[6,6,'motor',{tag:'M1',desc:'Convoyeur',P:550,Vn:120}],[6,7,WR],
-  [7,0,'no',{tag:'KM2'}]],links:['0,2','0,3','1,2','2,2','2,3','6,1']},
+  [7,0,'no',{tag:'KM2'}]],links:['0,6','1,6','0,2','0,3','1,2','2,2','2,3','6,1']},
  keys:['Arrêt (NF) et le contact de surcharge OL1 (NF) sont en série au début : ils coupent les deux sens.','Chaque contacteur a son <b>maintien</b> (contact NO en parallèle sur son bouton).','<b>Verrouillage électrique :</b> un contact NF de KM2 dans la ligne de KM1, et un contact NF de KM1 dans la ligne de KM2. Si un sens est en marche, l\'autre ne peut pas coller.','En vrai, on ajoute souvent un verrouillage <b>mécanique</b> entre les deux contacteurs, et des boutons à double contact pour passer d\'un sens à l\'autre sans arrêter.'],
  qs:[['Pourquoi les deux contacteurs ne doivent-ils jamais coller en même temps ?','Pour inverser un moteur, on croise deux phases. Si les deux contacteurs collent, ces deux phases sont mises en court-circuit.'],['Courant du moteur','≈ 4,6 A (550 W ÷ 120 V), en alternatif.']],
  scene:'generic'},
@@ -2332,12 +2333,12 @@ const DEFIS=[
  tests:[{t:'Mode manuel',steps:[ST('Manuel, au repos : pompe arrêtée',{do:{sel:{SS1:1}},ex:{M1:false,L2:false}}),ST('Manuel : la pompe tourne tant qu\'on appuie',{do:{press:'PB1'},ex:{M1:true,L1:true}}),ST('On relâche : elle s\'arrête',{do:{release:'PB1'},ex:{M1:false}}),ST('En manuel, le flotteur ne fait rien',{do:{ls:{LS1:true}},ex:{M1:false}})]},
   {t:'Mode automatique',steps:[ST('Auto, eau basse : pompe arrêtée, voyant jaune',{do:{sel:{SS1:2}},ex:{M1:false,L2:true}}),ST('L\'eau monte (flotteur) : la pompe démarre',{do:{ls:{LS1:true}},ex:{M1:true,L1:true}}),ST('L\'eau a baissé : la pompe s\'arrête',{do:{ls:{LS1:false}},ex:{M1:false}}),ST('En automatique, le bouton manuel ne fait rien',{do:{press:'PB1'},ex:{M1:false}}),ST('',{do:{release:'PB1'}})]},
   {t:'Surcharge',steps:[ST('',{do:{sel:{SS1:2},ls:{LS1:true}}}),ST('OL1 déclenche : la pompe s\'arrête',{do:{ol:{OL1:true}},ex:{M1:false,L1:false}}),ST('En manuel aussi, OL1 empêche la pompe de tourner',{do:{sel:{SS1:1},press:'PB1'},ex:{M1:false}}),ST('',{do:{release:'PB1'}})]}],
- ideal:{list:[[0,0,'ol',{tag:'OL1',desc:''}],[0,1,'sel',{tag:'SS1',desc:'Manuel',pos:1}],[0,2,'pbno',{tag:'PB1',desc:'Marche manuelle'}],[0,[3,4],WR],[0,5,'coil',{tag:'KM1',desc:'Pompe',Vn:24}],[0,[6,7],WR],
+ ideal:{list:[[0,0,WR],[0,1,'sel',{tag:'SS1',desc:'Manuel',pos:1}],[0,2,'pbno',{tag:'PB1',desc:'Marche manuelle'}],[0,[3,4],WR],[0,5,'coil',{tag:'KM1',desc:'Pompe',Vn:24}],[0,6,'ol',{tag:'OL1',desc:''}],[0,7,WR],
   [1,1,'sel',{tag:'SS1',desc:'Auto',pos:2}],[1,2,'lsno',{tag:'LS1',desc:'Eau haute'}],
   [2,0,'no',{tag:'KM1'}],[2,[1,5],WR],[2,6,'lamp',{tag:'L1',desc:'En marche',Vn:24,color:'V'}],[2,7,WR],
   [3,0,'sel',{tag:'SS1',desc:'Auto',pos:2}],[3,[1,5],WR],[3,6,'lamp',{tag:'L2',desc:'Auto',Vn:24,color:'J'}],[3,7,WR],
   [4,0,'no',{tag:'KM1'}],[4,1,'olh',{tag:'OL1'}],[4,[2,5],WR],[4,6,'motor',{tag:'M1',desc:'Pompe',P:750,Vn:120}],[4,7,WR]],links:['0,1','0,3']},
- keys:['Deux branches en parallèle commandent KM1 : <b>SS1 position 1 + bouton</b> (manuel) ou <b>SS1 position 2 + flotteur</b> (auto). Un seul mode est actif à la fois.','Pas de maintien en manuel : c\'est une marche <b>par impulsion</b> (la pompe tourne tant qu\'on appuie).','Le contact de surcharge OL1 est en série au début : il coupe les deux modes. Son élément thermique est dans le circuit de puissance, en série avec la pompe.','Un 2ᵉ contact de SS1 (position 2) allume le voyant du mode automatique.'],
+ keys:['Deux branches en parallèle commandent KM1 : <b>SS1 position 1 + bouton</b> (manuel) ou <b>SS1 position 2 + flotteur</b> (auto). Un seul mode est actif à la fois.','Pas de maintien en manuel : c\'est une marche <b>par impulsion</b> (la pompe tourne tant qu\'on appuie).','Le contact de surcharge OL1 est du côté du neutre, après la bobine : il coupe les deux modes. Son élément thermique est dans le circuit de puissance, en série avec la pompe.','Un 2ᵉ contact de SS1 (position 2) allume le voyant du mode automatique.'],
  qs:[['Courant de la pompe','6,25 A (750 W ÷ 120 V), en alternatif.']],
  scene:'generic'},
 {id:'ventilation',lvl:3,icon:'🅿️',title:'La ventilation du stationnement',from:'Situation supplémentaire',
@@ -2366,12 +2367,12 @@ const DEFIS=[
   {t:'Protecteur du mandrin',steps:[ST('Protecteur ouvert : Marche ne démarre pas, voyant jaune',{do:{ls:{LS1:false},press:'PB1'},ex:{M1:false,L2:true}}),ST('',{do:{release:'PB1',ls:{LS1:true}}}),ST('',{do:{press:'PB1'}}),ST('',{do:{release:'PB1'},ex:{M1:true}}),ST('On ouvre le protecteur en marche : elle s\'arrête',{do:{ls:{LS1:false}},ex:{M1:false,L2:true}}),ST('On le referme : elle ne repart pas toute seule',{do:{ls:{LS1:true}},ex:{M1:false}})]},
   {t:'Arrêt d\'urgence',steps:[ST('',{do:{ls:{LS1:true},press:'PB1'}}),ST('',{do:{release:'PB1'},ex:{M1:true}}),ST('Arrêt d\'urgence enfoncé : tout s\'arrête',{do:{es:{AU1:true}},ex:{M1:false}}),ST('AU enfoncé : impossible de redémarrer',{do:{press:'PB1'},ex:{M1:false}}),ST('',{do:{release:'PB1'}}),ST('On déverrouille l\'AU : elle ne repart pas toute seule',{do:{es:{AU1:false}},ex:{M1:false}})]},
   {t:'Surcharge',steps:[ST('',{do:{ls:{LS1:true},press:'PB1'}}),ST('',{do:{release:'PB1'}}),ST('OL1 déclenche : la perceuse s\'arrête',{do:{ol:{OL1:true}},ex:{M1:false}}),ST('On réarme OL1 : elle ne repart pas toute seule',{do:{ol:{OL1:false}},ex:{M1:false}})]}],
- ideal:{list:[[0,0,'estop',{tag:'AU1',desc:''}],[0,1,'pbnf',{tag:'PB2',desc:'Arrêt'}],[0,2,'ol',{tag:'OL1',desc:''}],[0,3,'lsno',{tag:'LS1',desc:'Protecteur'}],[0,4,'pbno',{tag:'PB1',desc:'Marche'}],[0,5,'coil',{tag:'KM1',desc:'Moteur',Vn:24}],[0,[6,7],WR],
+ ideal:{list:[[0,0,'estop',{tag:'AU1',desc:''}],[0,1,'pbnf',{tag:'PB2',desc:'Arrêt'}],[0,2,WR],[0,3,'lsno',{tag:'LS1',desc:'Protecteur'}],[0,4,'pbno',{tag:'PB1',desc:'Marche'}],[0,5,'coil',{tag:'KM1',desc:'Moteur',Vn:24}],[0,6,'ol',{tag:'OL1',desc:''}],[0,7,WR],
   [1,4,'no',{tag:'KM1',desc:'Maintien'}],
   [2,0,'no',{tag:'KM1'}],[2,[1,5],WR],[2,6,'lamp',{tag:'L1',desc:'En marche',Vn:24,color:'V'}],[2,7,WR],
   [3,0,'lsnf',{tag:'LS1',desc:'Protecteur ouvert'}],[3,[1,5],WR],[3,6,'lamp',{tag:'L2',desc:'Protecteur ouvert',Vn:24,color:'J'}],[3,7,WR],
   [4,0,'no',{tag:'KM1'}],[4,1,'olh',{tag:'OL1'}],[4,[2,5],WR],[4,6,'motor',{tag:'M1',desc:'Perceuse',P:750,Vn:120}],[4,7,WR]],links:['0,4','0,5']},
- keys:['AU, Arrêt, OL1 et le protecteur sont tous <b>en série avant le maintien</b> : n\'importe lequel coupe la bobine, et la machine ne redémarre jamais toute seule.','Le maintien est en parallèle <b>seulement</b> sur le bouton Marche.','Le voyant « protecteur ouvert » utilise l\'autre contact (NF) du même fin de course.'],
+ keys:['AU, Arrêt et le protecteur sont <b>en série avant le maintien</b> et OL1 est <b>après la bobine</b> : n\'importe lequel coupe la bobine, et la machine ne redémarre jamais toute seule.','Le maintien est en parallèle <b>seulement</b> sur le bouton Marche.','Le voyant « protecteur ouvert » utilise l\'autre contact (NF) du même fin de course.'],
  qs:[['Pourquoi la machine ne doit-elle pas redémarrer toute seule ?','C\'est une exigence de sécurité : après un arrêt d\'urgence, un défaut ou l\'ouverture d\'un protecteur, il faut une action volontaire (Marche) pour redémarrer.']],
  scene:'generic'},
 {id:'feux',lvl:4,icon:'🚦',title:'Les feux de circulation',from:'Situation supplémentaire',
@@ -2423,7 +2424,7 @@ function kitItems(sc){
   const it=[];
   for(const k of sc.kit){
     const R=k.ret?{ret:k.ret}:{};if(k.k==='ls'&&k.sens&&k.sens!=='fc')R.sens=k.sens;
-    if(k.k==='pb'){it.push([k.tag+' · '+k.desc+' (NO)','pbno',Object.assign({tag:k.tag,desc:k.desc},R)],[k.tag+' · '+k.desc+' (NF)','pbnf',Object.assign({tag:k.tag,desc:k.desc},R)]);}
+    if(k.k==='pb'){it.push(['Bouton '+k.tag+' (NO)','pbno',Object.assign({tag:k.tag,desc:''},R)],['Bouton '+k.tag+' (NF)','pbnf',Object.assign({tag:k.tag,desc:''},R)]);}
     else if(k.k==='ls'){const sn=k.sens&&SENS[k.sens]&&k.sens!=='fc'?SENS[k.sens][1]+' ':'';it.push([sn+k.tag+' (NO) · '+k.desc,'lsno',Object.assign({tag:k.tag,desc:k.desc},R)],[sn+k.tag+' (NF) · '+k.desc,'lsnf',Object.assign({tag:k.tag,desc:k.desc},R)]);}
     else if(k.k==='es'){it.push([k.tag+' · '+(k.desc||"Arrêt d'urgence")+' (NF)','estop',{tag:k.tag,desc:k.desc||''}]);}
     else if(k.k==='sel'){const P=k.pos||{};it.push([k.tag+' · fermé en position 1'+(P[1]?' ('+P[1]+')':''),'sel',Object.assign({tag:k.tag,desc:P[1]||'',pos:1},R)],[k.tag+' · fermé en position 2'+(P[2]?' ('+P[2]+')':''),'sel',Object.assign({tag:k.tag,desc:P[2]||'',pos:2},R)]);}
@@ -2487,15 +2488,47 @@ EXS.defi=[['🗒️ Recommencer ce montage (vide)',()=>blankOf(DEFI.sc||DEFIS[0]
 
 /* ---------- vérification ---------- */
 function kitOf(tag){return DEFI.sc.kit.find(k=>k.tag===tag);}
+const isPB=t=>t==='pbno'||t==='pbnf';
+function pbNeed(sc,tag){return [...new Set(Object.values(idealOf(sc).cells).filter(e=>isPB(e.type)&&e.tag===tag).map(e=>e.type))];}
+const pbRed=(sc,tag)=>{const n=pbNeed(sc,tag);return n.length===1&&n[0]==='pbnf';};
+// le numéro d'un bouton est au choix de l'élève : on cherche quelle correspondance avec le matériel fonctionne
+function bestMap(sc){
+  const kit=sc.kit.filter(k=>k.k==='pb').map(k=>k.tag),have={};
+  for(const e of Object.values(D.cells))if(isPB(e.type))(have[e.tag]||(have[e.tag]=new Set())).add(e.type);
+  const mine=Object.keys(have).sort();
+  if(mine.length>kit.length)return{inv:{},d:D,tests:[],st:[`Tu utilises ${mine.length} numéros de boutons différents, mais il n'y a que ${kit.length} boutons dans le matériel.`]};
+  const need={};for(const t of kit)need[t]=pbNeed(sc,t);
+  const cands=[];(function rec(i,m,used){if(i===mine.length){const bad=mine.filter((t,j)=>!need[m[j]].every(x=>have[t].has(x))).length;cands.push({m:[...m],bad,moved:mine.filter((t,j)=>m[j]!==t).length});return;}
+    for(const t of kit)if(!used.has(t)){used.add(t);m.push(t);rec(i+1,m,used);m.pop();used.delete(t);}})(0,[],new Set());
+  cands.sort((a,b)=>a.bad-b.bad||a.moved-b.moved);
+  const keep=D;let best=null;
+  try{for(const c of cands){
+    const to={};mine.forEach((t,j)=>to[t]=c.m[j]);const d=Object.assign({},keep,{cells:{}});
+    for(const[k,e]of Object.entries(keep.cells))d.cells[k]=isPB(e.type)?Object.assign({},e,{tag:to[e.tag]}):e;
+    D=d;let st=structCheck(sc);const tests=st.length?[]:runTests(sc);
+    const inv={};for(const t of kit)inv[t]='_'+t;mine.forEach((t,j)=>inv[c.m[j]]=t);
+    const ok=!c.bad&&!st.length&&tests.every(t=>t.ok),score=(st.length?-1000:0)-c.bad*100+tests.reduce((a,t)=>a+t.steps.filter(x=>x.ok).length,0);
+    if(c.bad)st=st.concat(mine.map((t,j)=>({t,k:c.m[j]})).filter(o=>!need[o.k].every(x=>have[o.t].has(x))).map(o=>{const k=sc.kit.find(x=>x.tag===o.k),red=pbRed(sc,o.k);return `Le bouton ${red?'rouge':'vert'} « ${esc(k.desc)} » doit être câblé avec son contact ${need[o.k].map(x=>x==='pbnf'?'NF':'NO').join(' et ')}.`;}));
+    else st=st.map(x=>x.replace(/<b>([^<]+)<\/b>/g,(a,t)=>inv[t]&&inv[t][0]!=='_'?'<b>'+inv[t]+'</b>':a));
+    if(!best||score>best.score)best={inv,d,st,tests,score,ok};
+    if(ok)break;
+  }}finally{D=keep;}
+  return best;
+}
+// le contact de surcharge va du côté du neutre (X2, 0 V), après la bobine
+function olOnNeutral(r,c){
+  const seen=new Set(),q=[[r,c+1]];
+  while(q.length){const[y,x]=q.pop();if(x>=D.cols)return true;const id=y+','+x;if(seen.has(id))continue;seen.add(id);
+    for(const[cx,nx]of[[x,x+1],[x-1,x-1]]){const e=D.cells[y+','+cx];if(e&&(e.type==='wire'||e.type==='ol')&&!(cx===c&&y===r))q.push([y,nx]);}
+    if(D.vlinks[y+','+x])q.push([y+1,x]);if(D.vlinks[(y-1)+','+x])q.push([y-1,x]);}
+  return false;
+}
 function structCheck(sc){
   const out=[],cells=Object.entries(D.cells).filter(([,e])=>e.type!=='wire');
   const cnt={};for(const[,e]of cells){const k=e.tag+'|'+e.type;cnt[k]=(cnt[k]||0)+1;}
   const has=(tag,types)=>cells.some(([,e])=>e.tag===tag&&types.includes(e.type));
-  {// repère changé à la main : la description affichée appartient à un autre bouton du matériel
-    const kd={};for(const k of sc.kit)if((k.k==='pb'||k.k==='ls')&&k.desc)kd[k.tag]=k.desc;const seen=new Set();
-    for(const[,e]of cells){if(!['pbno','pbnf','lsno','lsnf'].includes(e.type)||!e.desc||!kd[e.tag]||seen.has(e.tag))continue;
-      const other=Object.keys(kd).find(t=>t!==e.tag&&kd[t]===e.desc&&kd[e.tag]!==e.desc);
-      if(other){seen.add(e.tag);out.push(`Attention : ton <b>${esc(e.tag)}</b> porte la description « ${esc(e.desc)} », mais dans le matériel fourni, <b>${esc(e.tag)}</b> = « ${esc(kd[e.tag])} » et « ${esc(e.desc)} » = <b>${esc(other)}</b>. La vérification se fait par repère : change le repère (ou remets le bon contact du matériel fourni).`);}}}
+  for(const[key,e]of cells){if(e.type!=='ol')continue;const[r,c]=key.split(',').map(Number);
+    if(!olOnNeutral(r,c)){out.push(`Le contact de surcharge <b>${esc(e.tag)}</b> va du côté du neutre (X2 ou 0 V) : place-le <b>après</b> la bobine du contacteur.`);break;}}
   for(const k of sc.kit){
     if(k.k==='load'&&!has(k.tag,[k.type]))out.push(`Il manque <b>${esc(k.tag)}</b> (${esc(k.desc)}) dans ton schéma.`);
     if(k.k==='es'&&(cnt[k.tag+'|estop']||0)>2)out.push(`L'arrêt d'urgence <b>${esc(k.tag)}</b> n'a que 2 blocs de contact NF.`);
@@ -2575,13 +2608,14 @@ function compCount(d){const m={};for(const e of Object.values(d.cells)){if(e.typ
 function verifyDefi(){
   const sc=DEFI.sc;if(!sc)return;
   if(DEFI.ideal){toast('Tu regardes la solution idéale : reviens à ton montage pour le vérifier.');return;}
-  const st=structCheck(sc),tests=st.length?[]:runTests(sc);
+  const map=bestMap(sc),st=map.st,tests=map.tests;
+  DEFI.map={m:map.inv,sig:mapSig(),id:sc.id};
   const ok=!st.length&&tests.every(t=>t.ok);
   let cmp=null;
   if(ok){
-    const mine=compCount(D),best=compCount(idealOf(sc));
+    const mine=compCount(map.d),best=compCount(idealOf(sc));
     const nm=Object.values(mine).reduce((a,b)=>a+b,0),nb=Object.values(best).reduce((a,b)=>a+b,0);
-    const extra=[];for(const k in mine){const d=mine[k]-(best[k]||0);if(d>0)extra.push((d>1?d+' × ':'')+k);}
+    const extra=[];for(const k in mine){const d=mine[k]-(best[k]||0);if(d>0)extra.push((d>1?d+' × ':'')+k.replace(/^\S+/,t=>map.inv[t]&&map.inv[t][0]!=='_'?map.inv[t]:t));}
     const rows=Object.keys(D.cells).reduce((a,k)=>Math.max(a,+k.split(',')[0]+1),0);
     cmp={nm,nb,extra,optimal:nm<=nb};
     setDone(sc.id,cmp.optimal?2:1);
@@ -2669,7 +2703,7 @@ function renderDefi(){
   $('dfTitle').innerHTML=`${sc.icon} ${esc(sc.title)}`;
   $('dfLvl').textContent=L[0];$('dfLvl').style.setProperty('--c',L[1]);
   $('dfStory').innerHTML=`<p>${sc.story}</p><p class="hint">💡 ${sc.hint}</p>`;
-  $('dfKit').innerHTML='<ul>'+sc.kit.map(k=>`<li><b>${esc(k.tag)}</b> · ${esc(k.k==='relay'?`Relais, bobine ${k.V} V ${k.dc?'c.c.':'c.a.'}, 4 contacts`:k.k==='timer'?`Relais temporisé ${k.mode||'TON'} ${k.preset} s${k.desc?' : '+k.desc:''}`:k.k==='pb'?`Bouton-poussoir « ${k.desc} » (1 NO + 1 NF)`:k.k==='ls'?`${(SENS[k.sens]||SENS.fc)[0]} (1 NO + 1 NF) : ${k.desc}`:k.k==='pot'?`Potentiomètre ${k.R} Ω : ${k.desc}`:k.k==='es'?`Arrêt d'urgence à accrochage (bloc NF)${k.desc?' : '+k.desc:''}`:k.k==='sel'?`Sélecteur 2 positions : 1 = ${(k.pos||{})[1]||'?'}, 2 = ${(k.pos||{})[2]||'?'}${k.ret==='ressort'?' (à rappel)':''}`:k.k==='ol'?`Relais de surcharge : contact NF + élément thermique${k.desc?' ('+k.desc+')':''}`:k.desc)}</li>`).join('')+'</ul>'+
+  $('dfKit').innerHTML='<ul>'+sc.kit.map(k=>`<li><b>${esc(k.tag)}</b> · ${esc(k.k==='relay'?`Relais, bobine ${k.V} V ${k.dc?'c.c.':'c.a.'}, 4 contacts`:k.k==='timer'?`Relais temporisé ${k.mode||'TON'} ${k.preset} s${k.desc?' : '+k.desc:''}`:k.k==='pb'?`Bouton-poussoir ${pbRed(sc,k.tag)?'rouge':'vert'} « ${k.desc} » (1 NO + 1 NF), numéro au choix`:k.k==='ls'?`${(SENS[k.sens]||SENS.fc)[0]} (1 NO + 1 NF) : ${k.desc}`:k.k==='pot'?`Potentiomètre ${k.R} Ω : ${k.desc}`:k.k==='es'?`Arrêt d'urgence à accrochage (bloc NF)${k.desc?' : '+k.desc:''}`:k.k==='sel'?`Sélecteur 2 positions : 1 = ${(k.pos||{})[1]||'?'}, 2 = ${(k.pos||{})[2]||'?'}${k.ret==='ressort'?' (à rappel)':''}`:k.k==='ol'?`Relais de surcharge : contact NF + élément thermique${k.desc?' ('+k.desc+')':''}`:k.desc)}</li>`).join('')+'</ul>'+
     '<p class="hint">Les circuits (sources) sont déjà prêts : '+sc.secs.map(s=>{const x=secsOf({secs:[s]})[0];return `${esc(x.name)}`;}).join(', ')+'.</p>';
   const R=DEFI.lastRes;
   $('dfStatus').innerHTML=(R?(R.ok?(R.cmp.optimal?'⭐ Montage réussi et optimal':'✅ Montage réussi'):'🔧 Dernière vérification : pas encore'):'')+(histTxt(sc.id)?`<small class="dfhist">🕓 ${histTxt(sc.id)}</small>`:'');
@@ -2681,14 +2715,18 @@ $('dfStatus').onclick=()=>{if(DEFI.lastRes)showResult();};
 function rr(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath();}
 function sT(c,t,x,y,f,col,al){c.font=f||'600 10.5px system-ui';c.fillStyle=col||'#33475b';c.textAlign=al||'center';c.textBaseline='middle';c.fillText(t,x,y);}
 const dOn=t=>!!DEFI.on[t],dFr=t=>DEFI.fr[t]||0;
-function sBtn(c,x,y,col,lab,tag,hold){
+const mapSig=()=>JSON.stringify([D.cells,D.vlinks]);
+function bt(t){const m=DEFI.map;return !DEFI.ideal&&m&&DEFI.sc&&m.id===DEFI.sc.id&&m.m[t]||t;}
+function liveMap(){if(DEFI.ideal||!DEFI.sc)return;const sig=mapSig();if(DEFI.map&&DEFI.map.id===DEFI.sc.id&&DEFI.map.sig===sig)return;DEFI.map={m:bestMap(DEFI.sc).inv,sig,id:DEFI.sc.id};}
+function sBtn(c,x,y,col,lab,kt,hold){
+  const tag=bt(kt);
   const p=hold?!!S.latched[tag]:isPressed(tag);
   c.fillStyle='#3a434d';c.beginPath();c.arc(x,y+3,14,0,7);c.fill();
   const g=c.createRadialGradient(x-4,y-4+(p?3:0),2,x,y+(p?3:0),13);g.addColorStop(0,col==='g'?'#7be495':'#ff8a8a');g.addColorStop(1,col==='g'?'#1e8f3e':'#c01818');
   c.fillStyle=g;c.beginPath();c.arc(x,y+(p?3:0),12,0,7);c.fill();
   if(hold&&p){sT(c,'✋',x,y+2,'15px system-ui');}
   sT(c,lab,x,y+25,'700 9.5px system-ui','#1f2933');
-  DEFI.hits.push({x:x-16,y:y-16,w:32,h:48,down(){if(hold)S.latched[tag]=!S.latched[tag];else S.pressed[tag]=true;},up(){if(!hold)S.pressed[tag]=false;}});
+  DEFI.hits.push({x:x-16,y:y-16,w:32,h:48,down(){liveMap();const t=bt(kt);if(hold)S.latched[t]=!S.latched[t];else S.pressed[t]=true;},up(){if(!hold)S.pressed[bt(kt)]=false;}});
 }
 function sLamp(c,x,y,col,on,lab){
   const cc=LAMPC[col]||col;c.save();if(on){c.shadowColor=cc;c.shadowBlur=18;}c.fillStyle=on?cc:'#d5dbe1';c.beginPath();c.arc(x,y,8,0,7);c.fill();c.restore();
@@ -2791,7 +2829,7 @@ const SCN={
     const mp=S.power;c.fillStyle=mp?'#334155':'#7f1d1d';rr(c,160,70,64,34,6);c.fill();sT(c,'⏻ Plaque '+(mp?'ON':'OFF'),192,87,'700 9.5px system-ui','#fff');hitBox(160,70,64,34,()=>{S.power=!S.power;});
     sLamp(c,255,40,'V',dOn('L1'));sT(c,'Armé',255,58,'700 9px system-ui','#cbd5e1');
     const bl=dOn('L2')&&Math.floor(t*3)%2===0;sLamp(c,255,96,'R',bl);sT(c,'ALARME',255,114,'700 9px system-ui','#fca5a5');
-    sBtn(c,192,138,'g','RÉARMER','PB1');c.fillStyle='#1e293b';c.fillRect(150,156,84,14);sT(c,'RÉARMER (NF)',192,163,'700 9.5px system-ui','#fff');sT(c,'Clique l\'objet, la batterie, l\'alimentation ou RÉARMER',150,194,'600 9px system-ui','#cbd5e1');}},
+    sBtn(c,192,138,'r','RÉARMER','PB1');c.fillStyle='#1e293b';c.fillRect(150,156,84,14);sT(c,'RÉARMER (NF)',192,163,'700 9.5px system-ui','#fff');sT(c,'Clique l\'objet, la batterie, l\'alimentation ou RÉARMER',150,194,'600 9px system-ui','#cbd5e1');}},
  reservoir:{init(){return{lv:.5,valve:true};},
   tick(d,dt){d.lv+=((dOn('M1')?.09:0)-(d.valve?.035:0))*dt;d.lv=Math.max(0,Math.min(1,d.lv));S.ls.LS1=d.lv<.2;S.ls.LS2=d.lv>=.9;},
   draw(c,d){c.fillStyle='#f1f5f9';c.fillRect(0,0,300,200);const x0=130,y0=22,w=100,h=140;
@@ -2835,12 +2873,12 @@ SCN.generic={init(){return{a:{}};},
     const ins=sc.kit.filter(k=>['pb','es','sel','ls','ol','pot'].includes(k.k)),outs=sc.kit.filter(k=>k.k==='load'||k.k==='timer'||k.k==='relay');
     c.fillStyle='#fff';rr(c,4,4,144,H-8,8);c.fill();rr(c,152,4,144,H-8,8);c.fill();
     sT(c,'COMMANDES',76,14,'700 8.5px system-ui','#64748b');sT(c,'SORTIES',224,14,'700 8.5px system-ui','#64748b');
-    let CW=46;const lbl=(k,x,y)=>{sT(c,k.tag,x,y,'700 9px system-ui','#1f2933');sT(c,shortTxt(k.desc,Math.max(5,Math.floor(CW/4.4))),x,y+10,'600 7.5px system-ui','#64748b');};
+    let CW=46;const lbl=(k,x,y)=>{if(k.k==='pb'){sT(c,shortTxt(k.desc,Math.max(6,Math.floor(CW/4))),x,y+3,'700 8.5px system-ui','#1f2933');return;}sT(c,k.tag,x,y,'700 9px system-ui','#1f2933');sT(c,shortTxt(k.desc,Math.max(5,Math.floor(CW/4.4))),x,y+10,'600 7.5px system-ui','#64748b');};
     CW=140/(ins.length<=2?Math.max(1,ins.length):ins.length<=4?2:3);gridPos(ins.length,6,140,22,H-28).forEach((p,i)=>{const k=ins[i],x=p.x,y=p.y-6;
-      if(k.k==='pb'){const hold=retOf('pb',k.tag)==='maintenu',pr=isPressed(k.tag);
-        c.fillStyle='#3a434d';c.beginPath();c.arc(x,y+3,13,0,7);c.fill();c.fillStyle=isStopName(k.desc)?(pr?'#8f1010':'#d62828'):(pr?'#146c2e':'#2f9e44');c.beginPath();c.arc(x,y+(pr?3:0),11,0,7);c.fill();
+      if(k.k==='pb'){const hold=retOf('pb',bt(k.tag))==='maintenu',pr=isPressed(bt(k.tag));
+        c.fillStyle='#3a434d';c.beginPath();c.arc(x,y+3,13,0,7);c.fill();c.fillStyle=pbRed(sc,k.tag)?(pr?'#8f1010':'#d62828'):(pr?'#146c2e':'#2f9e44');c.beginPath();c.arc(x,y+(pr?3:0),11,0,7);c.fill();
         if(hold&&pr)sT(c,'⏸',x,y+2,'11px system-ui','#fff');
-        hitBox(x-16,y-16,32,40,()=>inputDown('pb',k.tag,null),()=>{releasePB();});}
+        hitBox(x-16,y-16,32,40,()=>{liveMap();inputDown('pb',bt(k.tag),null);},()=>{releasePB();});}
       else if(k.k==='es'){const pr=!!S.estop[k.tag];c.fillStyle='#ffd43b';c.beginPath();c.arc(x,y,15,0,7);c.fill();c.fillStyle=pr?'#7f1d1d':'#e03131';c.beginPath();c.arc(x,y+(pr?1:0),11,0,7);c.fill();
         if(pr)sT(c,'ENFONCÉ',x,y,'700 6.5px system-ui','#fff');hitBox(x-17,y-17,34,40,()=>{S.estop[k.tag]=!S.estop[k.tag];});}
       else if(k.k==='sel'){const pos=S.sel[k.tag]||1,a=pos===1?-0.8:0.8;c.fillStyle='#e2e8f0';c.beginPath();c.arc(x,y,12,0,7);c.fill();c.strokeStyle='#334155';c.lineWidth=1.5;c.stroke();

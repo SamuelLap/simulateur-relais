@@ -508,11 +508,7 @@
    [
     0,
     2,
-    "ol",
-    {
-     "tag": "OL1",
-     "desc": ""
-    }
+    "wire"
    ],
    [
     0,
@@ -540,10 +536,16 @@
    ],
    [
     0,
-    [
-     6,
-     7
-    ],
+    6,
+    "ol",
+    {
+     "tag": "OL1",
+     "desc": ""
+    }
+   ],
+   [
+    0,
+    7,
     "wire"
    ],
    [
@@ -657,8 +659,8 @@
   ]
  },
  "keys": [
-  "<b>Maintien</b> : PB1 fait coller KM1, et un contact NO de KM1 en parallèle sur PB1 le garde en service.",
-  "PB2 (NF), TS1 (NF) et le contact NF d'OL1 sont <b>en série avant le maintien</b> : KM1 retombe et rien ne repart sans un nouvel appui sur Marche.",
+  "<b>Maintien</b> : le bouton Marche fait coller KM1, et un contact NO de KM1 en parallèle sur ce bouton le garde en service.",
+  "PB2 (NF) et TS1 (NF) sont <b>en série avant le maintien</b>, et le contact NF d'OL1 est <b>après la bobine</b>, côté neutre : KM1 retombe et rien ne repart sans un nouvel appui sur Marche.",
   "Le contact <b>NF de PS1</b> est dans la puissance, <b>hors du maintien</b> : à 120 psi le moteur s'arrête, mais KM1 reste collé et le moteur repart tout seul quand la pression baisse.",
   "Le même pressostat fournit un contact <b>NO</b> pour le voyant L1, en série avec un contact de KM1."
  ],
