@@ -1,0 +1,700 @@
+{
+ "lvl": 3,
+ "icon": "🧊",
+ "title": "La porte de la chambre froide",
+ "sum": "Lumière, ventilateur, alarme de porte ouverte temporisée et bouton Sourdine.",
+ "story": "Une chambre froide d'épicerie a une porte surveillée par un fin de course <b>LS1</b> (<b>actionné = porte ouverte</b>). Porte fermée, le <b>ventilateur de l'évaporateur M1</b> tourne en permanence. Dès que la porte s'ouvre, la <b>lumière L1</b> s'allume et le ventilateur s'arrête. Si la porte reste ouverte plus de <b>5 s</b>, la <b>sirène H1</b> se met à sonner. Le <b>bouton noir Sourdine</b> fait taire la sirène, mais seulement pendant qu'elle sonne; elle reste muette jusqu'à la fermeture de la porte. À la fermeture, tout revient au repos : lumière éteinte, ventilateur en marche. Si on rouvre la porte, le délai de 5 s repart de zéro. Après une panne de courant, la sourdine est oubliée : si la porte est encore ouverte, la sirène sonne de nouveau après 5 s.",
+ "hint": "Un relais qui suit la porte peut alimenter la lumière, la minuterie et couper le ventilateur. Pour la sourdine, il faut une mémoire qui ne peut s'enclencher que pendant que la sirène sonne, et qui retombe en même temps que la minuterie. LS1 actionné = porte ouverte.",
+ "secs": [
+  {
+   "id": "C",
+   "pre": "ca24",
+   "rows": 6,
+   "name": "Commande 24 V c.a."
+  },
+  {
+   "id": "P",
+   "pre": "ca120",
+   "rows": 1,
+   "name": "Puissance 120 V c.a."
+  }
+ ],
+ "kit": [
+  {
+   "k": "pb",
+   "tag": "PB1",
+   "desc": "Sourdine"
+  },
+  {
+   "k": "ls",
+   "tag": "LS1",
+   "desc": "Porte (actionné = porte ouverte)"
+  },
+  {
+   "k": "relay",
+   "tag": "KM1",
+   "desc": "Porte ouverte",
+   "V": 24,
+   "dc": false
+  },
+  {
+   "k": "relay",
+   "tag": "KM2",
+   "desc": "Sirène en sourdine",
+   "V": 24,
+   "dc": false
+  },
+  {
+   "k": "timer",
+   "tag": "TR1",
+   "desc": "Délai de l'alarme",
+   "preset": 5,
+   "mode": "TON"
+  },
+  {
+   "k": "load",
+   "type": "lamp",
+   "tag": "L1",
+   "desc": "Lumière de la chambre",
+   "p": {
+    "Vn": 24,
+    "color": "Bl"
+   }
+  },
+  {
+   "k": "load",
+   "type": "coil",
+   "tag": "H1",
+   "desc": "Sirène 24 V",
+   "p": {
+    "Vn": 24
+   }
+  },
+  {
+   "k": "load",
+   "type": "motor",
+   "tag": "M1",
+   "desc": "Ventilateur de l'évaporateur",
+   "p": {
+    "P": 250,
+    "Vn": 120
+   }
+  }
+ ],
+ "tests": [
+  {
+   "t": "Ouverture, alarme et fermeture",
+   "steps": [
+    {
+     "m": "Porte fermée : le ventilateur tourne, rien d'autre",
+     "ex": {
+      "M1": true,
+      "L1": false,
+      "H1": false,
+      "KM1": false,
+      "KM2": false,
+      "TR1": false
+     },
+     "never": [
+      [
+       "M1",
+       "L1"
+      ]
+     ]
+    },
+    {
+     "m": "Sourdine avec la porte fermée : aucun effet",
+     "do": {
+      "press": "PB1"
+     },
+     "ex": {
+      "M1": true,
+      "L1": false,
+      "H1": false,
+      "KM1": false,
+      "KM2": false,
+      "TR1": false
+     }
+    },
+    {
+     "m": "",
+     "do": {
+      "release": "PB1"
+     },
+     "ex": {
+      "M1": true,
+      "L1": false,
+      "H1": false,
+      "KM1": false,
+      "KM2": false,
+      "TR1": false
+     }
+    },
+    {
+     "m": "Porte ouverte : la lumière s'allume et le ventilateur s'arrête",
+     "do": {
+      "ls": {
+       "LS1": true
+      }
+     },
+     "ex": {
+      "M1": false,
+      "L1": true,
+      "H1": false,
+      "KM1": true,
+      "KM2": false
+     },
+     "never": [
+      [
+       "M1",
+       "L1"
+      ]
+     ]
+    },
+    {
+     "m": "Après 4,5 s : l'alarme ne sonne pas encore",
+     "wait": 4.5,
+     "ex": {
+      "M1": false,
+      "L1": true,
+      "H1": false,
+      "KM1": true,
+      "KM2": false
+     }
+    },
+    {
+     "m": "Après 5 s : la sirène sonne",
+     "wait": 0.8,
+     "ex": {
+      "M1": false,
+      "L1": true,
+      "H1": true,
+      "KM1": true
+     },
+     "never": [
+      [
+       "M1",
+       "L1"
+      ]
+     ]
+    },
+    {
+     "m": "Porte refermée : sirène et lumière s'éteignent, le ventilateur repart",
+     "do": {
+      "ls": {
+       "LS1": false
+      }
+     },
+     "ex": {
+      "M1": true,
+      "L1": false,
+      "H1": false,
+      "KM1": false,
+      "KM2": false,
+      "TR1": false
+     },
+     "never": [
+      [
+       "M1",
+       "L1"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "t": "Bouton Sourdine",
+   "steps": [
+    {
+     "m": "",
+     "do": {
+      "ls": {
+       "LS1": true
+      }
+     },
+     "ex": {
+      "M1": false,
+      "L1": true,
+      "H1": false,
+      "KM1": true,
+      "KM2": false
+     }
+    },
+    {
+     "m": "Sourdine avant l'alarme : sans effet",
+     "do": {
+      "press": "PB1"
+     },
+     "wait": 1,
+     "ex": {
+      "M1": false,
+      "L1": true,
+      "H1": false,
+      "KM1": true,
+      "KM2": false
+     }
+    },
+    {
+     "m": "",
+     "do": {
+      "release": "PB1"
+     },
+     "ex": {
+      "M1": false,
+      "L1": true,
+      "H1": false,
+      "KM1": true,
+      "KM2": false
+     }
+    },
+    {
+     "m": "L'alarme sonne quand même après 5 s",
+     "wait": 4.3,
+     "ex": {
+      "M1": false,
+      "L1": true,
+      "H1": true,
+      "KM1": true
+     }
+    },
+    {
+     "m": "Sourdine pendant l'alarme : la sirène se tait, la lumière reste",
+     "do": {
+      "press": "PB1"
+     },
+     "ex": {
+      "H1": false,
+      "L1": true,
+      "M1": false
+     }
+    },
+    {
+     "m": "On relâche Sourdine : la sirène reste coupée",
+     "do": {
+      "release": "PB1"
+     },
+     "wait": 2,
+     "ex": {
+      "H1": false,
+      "L1": true,
+      "M1": false
+     }
+    },
+    {
+     "m": "Porte refermée : retour au repos",
+     "do": {
+      "ls": {
+       "LS1": false
+      }
+     },
+     "ex": {
+      "M1": true,
+      "L1": false,
+      "H1": false,
+      "KM1": false,
+      "KM2": false,
+      "TR1": false
+     }
+    },
+    {
+     "m": "On rouvre : la sirène est de nouveau possible, mais pas avant 5 s",
+     "do": {
+      "ls": {
+       "LS1": true
+      }
+     },
+     "wait": 4.5,
+     "ex": {
+      "M1": false,
+      "L1": true,
+      "H1": false,
+      "KM1": true,
+      "KM2": false
+     }
+    },
+    {
+     "m": "Après 5 s : la sirène sonne de nouveau",
+     "wait": 0.8,
+     "ex": {
+      "M1": false,
+      "L1": true,
+      "H1": true,
+      "KM1": true
+     }
+    }
+   ]
+  },
+  {
+   "t": "Porte refermée avant le délai",
+   "steps": [
+    {
+     "m": "Porte ouverte 3 s",
+     "do": {
+      "ls": {
+       "LS1": true
+      }
+     },
+     "wait": 3,
+     "ex": {
+      "M1": false,
+      "L1": true,
+      "H1": false,
+      "KM1": true,
+      "KM2": false
+     }
+    },
+    {
+     "m": "Fermée : le délai repart à zéro",
+     "do": {
+      "ls": {
+       "LS1": false
+      }
+     },
+     "ex": {
+      "M1": true,
+      "L1": false,
+      "H1": false,
+      "KM1": false,
+      "KM2": false,
+      "TR1": false
+     }
+    },
+    {
+     "m": "Rouverte 3 s : toujours pas d'alarme",
+     "do": {
+      "ls": {
+       "LS1": true
+      }
+     },
+     "wait": 3,
+     "ex": {
+      "M1": false,
+      "L1": true,
+      "H1": false,
+      "KM1": true,
+      "KM2": false
+     }
+    },
+    {
+     "m": "Après 5 s au total depuis la réouverture : la sirène sonne",
+     "wait": 2.3,
+     "ex": {
+      "M1": false,
+      "L1": true,
+      "H1": true,
+      "KM1": true
+     }
+    }
+   ]
+  },
+  {
+   "t": "Panne de courant",
+   "steps": [
+    {
+     "m": "",
+     "do": {
+      "ls": {
+       "LS1": true
+      }
+     },
+     "wait": 5.3,
+     "ex": {
+      "M1": false,
+      "L1": true,
+      "H1": true,
+      "KM1": true
+     }
+    },
+    {
+     "m": "",
+     "do": {
+      "press": "PB1"
+     },
+     "ex": {
+      "H1": false
+     }
+    },
+    {
+     "m": "",
+     "do": {
+      "release": "PB1"
+     }
+    },
+    {
+     "m": "Coupure de courant : tout s'arrête",
+     "do": {
+      "power": false
+     },
+     "ex": {
+      "M1": false,
+      "L1": false,
+      "H1": false
+     }
+    },
+    {
+     "m": "Le courant revient, porte encore ouverte : la sourdine est oubliée, la sirène sonne après 5 s",
+     "do": {
+      "power": true
+     },
+     "wait": 5.3,
+     "ex": {
+      "M1": false,
+      "L1": true,
+      "H1": true,
+      "KM1": true
+     }
+    }
+   ]
+  }
+ ],
+ "ideal": {
+  "list": [
+   [
+    0,
+    0,
+    "lsno",
+    {
+     "tag": "LS1",
+     "desc": "Porte (actionné = porte ouverte)"
+    }
+   ],
+   [
+    0,
+    [
+     1,
+     4
+    ],
+    "wire"
+   ],
+   [
+    0,
+    5,
+    "coil",
+    {
+     "tag": "KM1",
+     "desc": "Porte ouverte",
+     "Vn": 24
+    }
+   ],
+   [
+    0,
+    [
+     6,
+     7
+    ],
+    "wire"
+   ],
+   [
+    1,
+    0,
+    "no",
+    {
+     "tag": "KM1"
+    }
+   ],
+   [
+    1,
+    [
+     1,
+     4
+    ],
+    "wire"
+   ],
+   [
+    1,
+    5,
+    "timer",
+    {
+     "tag": "TR1",
+     "desc": "Délai de l'alarme",
+     "mode": "TON",
+     "preset": 5,
+     "Vn": 24
+    }
+   ],
+   [
+    1,
+    [
+     6,
+     7
+    ],
+    "wire"
+   ],
+   [
+    2,
+    0,
+    "no",
+    {
+     "tag": "KM1"
+    }
+   ],
+   [
+    2,
+    [
+     1,
+     5
+    ],
+    "wire"
+   ],
+   [
+    2,
+    6,
+    "lamp",
+    {
+     "tag": "L1",
+     "desc": "Lumière",
+     "Vn": 24,
+     "color": "Bl"
+    }
+   ],
+   [
+    2,
+    7,
+    "wire"
+   ],
+   [
+    3,
+    0,
+    "tno",
+    {
+     "tag": "TR1"
+    }
+   ],
+   [
+    3,
+    1,
+    "pbno",
+    {
+     "tag": "PB1",
+     "desc": "Sourdine"
+    }
+   ],
+   [
+    3,
+    [
+     2,
+     4
+    ],
+    "wire"
+   ],
+   [
+    3,
+    5,
+    "coil",
+    {
+     "tag": "KM2",
+     "desc": "Sourdine",
+     "Vn": 24
+    }
+   ],
+   [
+    3,
+    [
+     6,
+     7
+    ],
+    "wire"
+   ],
+   [
+    4,
+    1,
+    "no",
+    {
+     "tag": "KM2",
+     "desc": "Maintien"
+    }
+   ],
+   [
+    5,
+    0,
+    "tno",
+    {
+     "tag": "TR1"
+    }
+   ],
+   [
+    5,
+    1,
+    "nf",
+    {
+     "tag": "KM2"
+    }
+   ],
+   [
+    5,
+    [
+     2,
+     5
+    ],
+    "wire"
+   ],
+   [
+    5,
+    6,
+    "coil",
+    {
+     "tag": "H1",
+     "desc": "Sirène",
+     "Vn": 24
+    }
+   ],
+   [
+    5,
+    7,
+    "wire"
+   ],
+   [
+    6,
+    0,
+    "nf",
+    {
+     "tag": "KM1"
+    }
+   ],
+   [
+    6,
+    [
+     1,
+     5
+    ],
+    "wire"
+   ],
+   [
+    6,
+    6,
+    "motor",
+    {
+     "tag": "M1",
+     "desc": "Ventilateur",
+     "P": 250,
+     "Vn": 120
+    }
+   ],
+   [
+    6,
+    7,
+    "wire"
+   ]
+  ],
+  "links": [
+   "3,1",
+   "3,2"
+  ]
+ },
+ "keys": [
+  "<b>KM1</b> suit la porte : un seul contact de LS1 commande la lumière, la minuterie et, par son contact NF, le ventilateur.",
+  "<b>TR1 (TON, 5 s)</b> retombe dès que la porte se ferme : le délai repart donc de zéro à chaque ouverture.",
+  "La mémoire <b>KM2</b> passe par un contact de TR1 en série avec Sourdine : on ne peut la mettre en sourdine que pendant l'alarme, et elle retombe à la fermeture de la porte.",
+  "La sirène a besoin de <b>TR1</b> (délai écoulé) et du contact <b>NF de KM2</b> (pas de sourdine). Le ventilateur est dans la puissance, sur un contact NF de KM1."
+ ],
+ "qs": [
+  [
+   "Courant du ventilateur de l'évaporateur",
+   "≈ 2,1 A (250 W ÷ 120 V)."
+  ],
+  [
+   "Pourquoi le contact de maintien de KM2 passe-t-il par TR1 ?",
+   "Parce que TR1 retombe quand la porte se ferme : la sourdine se désenclenche alors toute seule et la sirène pourra sonner à la prochaine ouverture trop longue."
+  ]
+ ]
+}

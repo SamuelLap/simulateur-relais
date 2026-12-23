@@ -15,6 +15,14 @@
    "lvl": 2,
    "icon": "🗜️",
    "sum": "Réservoir d'air comprimé : pressostat, surchauffe, surcharge et maintien."
+  },
+  {
+   "date": "2026-12-23",
+   "file": "2026-12-23.json",
+   "title": "La porte de la chambre froide",
+   "lvl": 3,
+   "icon": "🧊",
+   "sum": "Lumière, ventilateur, alarme de porte ouverte temporisée et bouton Sourdine."
   }
  ]
 }
