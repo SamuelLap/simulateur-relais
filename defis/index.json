@@ -23,6 +23,14 @@
    "lvl": 3,
    "icon": "🧊",
    "sum": "Lumière, ventilateur, alarme de porte ouverte temporisée et bouton Sourdine."
+  },
+  {
+   "date": "2026-12-24",
+   "file": "2026-12-24.json",
+   "title": "Le chauffage d'atelier avec ventilateur",
+   "lvl": 2,
+   "icon": "🔥",
+   "sum": "Thermostat, chauffage et ventilateur qui continue 5 s après la coupure."
   }
  ]
 }

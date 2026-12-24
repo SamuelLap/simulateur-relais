@@ -1,0 +1,646 @@
+{
+ "lvl": 2,
+ "icon": "🔥",
+ "title": "Le chauffage d'atelier avec ventilateur",
+ "sum": "Thermostat, chauffage et ventilateur qui continue 5 s après la coupure.",
+ "story": "Dans un petit atelier, un chauffage électrique de <b>3 000 W</b> est suivi d'un ventilateur. On appuie sur <b>Marche</b> (bouton vert) pour mettre le chauffage en service et sur <b>Arrêt</b> (bouton rouge) pour le mettre hors service; l'Arrêt l'emporte sur Marche. En service, le chauffage (contacteur <b>KM2</b>) fonctionne tant que le thermostat <b>TS1</b> n'est pas actionné (<b>actionné = 20 °C atteints dans la pièce</b>) et il repart tout seul quand la pièce refroidit. Le ventilateur <b>M1</b> tourne en même temps que le chauffage et continue <b>5 s</b> après que le chauffage s'est arrêté (par le thermostat ou par Arrêt) pour évacuer la chaleur. Après une panne de courant, rien ne redémarre sans un nouvel appui sur Marche.",
+ "hint": "Sépare ce qui met le chauffage <b>en service</b> (maintien) de ce que le thermostat commande. Pour le ventilateur, une minuterie à la retombée (TOF) garde son contact fermé après la coupure. TS1 actionné = 20 °C atteints.",
+ "secs": [
+  {
+   "id": "C",
+   "pre": "ca24",
+   "rows": 4,
+   "name": "Commande 24 V c.a."
+  },
+  {
+   "id": "P",
+   "pre": "l1l2",
+   "rows": 2,
+   "name": "Puissance 240 V"
+  }
+ ],
+ "kit": [
+  {
+   "k": "pb",
+   "tag": "PB1",
+   "desc": "Marche"
+  },
+  {
+   "k": "pb",
+   "tag": "PB2",
+   "desc": "Arrêt"
+  },
+  {
+   "k": "ls",
+   "sens": "temp",
+   "tag": "TS1",
+   "desc": "Thermostat (actionné = 20 °C atteints)"
+  },
+  {
+   "k": "relay",
+   "tag": "KM1",
+   "desc": "Contacteur : en service",
+   "V": 24,
+   "dc": false
+  },
+  {
+   "k": "relay",
+   "tag": "KM2",
+   "desc": "Contacteur du chauffage",
+   "V": 24,
+   "dc": false
+  },
+  {
+   "k": "timer",
+   "tag": "TR1",
+   "desc": "Post-ventilation",
+   "preset": 5,
+   "mode": "TOF"
+  },
+  {
+   "k": "load",
+   "type": "heater",
+   "tag": "H1",
+   "desc": "Chauffage 3 000 W",
+   "p": {
+    "P": 3000,
+    "Vn": 240
+   }
+  },
+  {
+   "k": "load",
+   "type": "motor",
+   "tag": "M1",
+   "desc": "Ventilateur",
+   "p": {
+    "P": 373,
+    "Vn": 240
+   }
+  }
+ ],
+ "tests": [
+  {
+   "t": "Chauffage et thermostat",
+   "steps": [
+    {
+     "m": "Au repos : tout est arrêté",
+     "ex": {
+      "M1": false,
+      "H1": false,
+      "KM1": false,
+      "KM2": false,
+      "TR1": false
+     }
+    },
+    {
+     "m": "Sans appui sur Marche, rien ne démarre même si la pièce est froide",
+     "wait": 1,
+     "ex": {
+      "M1": false,
+      "H1": false,
+      "KM1": false,
+      "KM2": false,
+      "TR1": false
+     }
+    },
+    {
+     "m": "Marche : la pièce est froide, le chauffage et le ventilateur démarrent",
+     "do": {
+      "press": "PB1"
+     },
+     "ex": {
+      "M1": true,
+      "H1": true,
+      "KM1": true,
+      "KM2": true,
+      "TR1": true
+     }
+    },
+    {
+     "m": "On relâche Marche : ça continue",
+     "do": {
+      "release": "PB1"
+     },
+     "ex": {
+      "M1": true,
+      "H1": true,
+      "KM1": true,
+      "KM2": true,
+      "TR1": true
+     }
+    },
+    {
+     "m": "TS1 actionné (20 °C atteints) : le chauffage s'arrête, mais le ventilateur continue",
+     "do": {
+      "ls": {
+       "TS1": true
+      }
+     },
+     "ex": {
+      "M1": true,
+      "H1": false,
+      "KM1": true,
+      "KM2": false,
+      "TR1": false
+     }
+    },
+    {
+     "m": "Après 2 s, le ventilateur tourne toujours",
+     "wait": 2,
+     "ex": {
+      "M1": true,
+      "H1": false,
+      "KM1": true,
+      "KM2": false,
+      "TR1": false
+     }
+    },
+    {
+     "m": "Après 5 s, le ventilateur s'arrête : le chauffage reste en service",
+     "wait": 3.5,
+     "ex": {
+      "M1": false,
+      "H1": false,
+      "KM1": true,
+      "KM2": false,
+      "TR1": false
+     }
+    },
+    {
+     "m": "La pièce refroidit (TS1 relâché) : le chauffage repart tout seul avec le ventilateur",
+     "do": {
+      "ls": {
+       "TS1": false
+      }
+     },
+     "ex": {
+      "M1": true,
+      "H1": true,
+      "KM1": true,
+      "KM2": true,
+      "TR1": true
+     }
+    }
+   ]
+  },
+  {
+   "t": "Arrêt et post-ventilation",
+   "steps": [
+    {
+     "m": "",
+     "do": {
+      "press": "PB1"
+     }
+    },
+    {
+     "m": "",
+     "do": {
+      "release": "PB1"
+     },
+     "ex": {
+      "M1": true,
+      "H1": true,
+      "KM1": true,
+      "KM2": true,
+      "TR1": true
+     }
+    },
+    {
+     "m": "Arrêt : le chauffage s'arrête tout de suite, le ventilateur refroidit l'appareil",
+     "do": {
+      "press": "PB2"
+     },
+     "ex": {
+      "M1": true,
+      "H1": false,
+      "KM1": false,
+      "KM2": false,
+      "TR1": false
+     }
+    },
+    {
+     "m": "",
+     "do": {
+      "release": "PB2"
+     },
+     "wait": 4.5,
+     "ex": {
+      "M1": true,
+      "H1": false,
+      "KM1": false,
+      "KM2": false,
+      "TR1": false
+     }
+    },
+    {
+     "m": "Après 5 s, le ventilateur s'arrête aussi",
+     "wait": 1,
+     "ex": {
+      "M1": false,
+      "H1": false,
+      "KM1": false,
+      "KM2": false,
+      "TR1": false
+     }
+    },
+    {
+     "m": "Rien ne repart tout seul",
+     "wait": 2,
+     "ex": {
+      "M1": false,
+      "H1": false,
+      "KM1": false,
+      "KM2": false,
+      "TR1": false
+     }
+    }
+   ]
+  },
+  {
+   "t": "Pièce déjà chaude et priorité de l'Arrêt",
+   "steps": [
+    {
+     "m": "Pièce chaude (TS1 actionné), hors service : rien ne tourne",
+     "do": {
+      "ls": {
+       "TS1": true
+      }
+     },
+     "ex": {
+      "M1": false,
+      "H1": false,
+      "KM1": false,
+      "KM2": false,
+      "TR1": false
+     }
+    },
+    {
+     "m": "Marche : en service, mais ni chauffage ni ventilateur",
+     "do": {
+      "press": "PB1"
+     },
+     "ex": {
+      "M1": false,
+      "H1": false,
+      "KM1": true,
+      "KM2": false,
+      "TR1": false
+     }
+    },
+    {
+     "m": "",
+     "do": {
+      "release": "PB1"
+     },
+     "ex": {
+      "M1": false,
+      "H1": false,
+      "KM1": true,
+      "KM2": false,
+      "TR1": false
+     }
+    },
+    {
+     "m": "La pièce refroidit : le chauffage démarre avec le ventilateur",
+     "do": {
+      "ls": {
+       "TS1": false
+      }
+     },
+     "ex": {
+      "M1": true,
+      "H1": true,
+      "KM1": true,
+      "KM2": true,
+      "TR1": true
+     }
+    },
+    {
+     "m": "Arrêt et Marche ensemble : l'Arrêt l'emporte",
+     "do": {
+      "press": [
+       "PB2",
+       "PB1"
+      ]
+     },
+     "ex": {
+      "M1": true,
+      "H1": false,
+      "KM1": false,
+      "KM2": false,
+      "TR1": false
+     }
+    },
+    {
+     "m": "",
+     "do": {
+      "release": [
+       "PB1",
+       "PB2"
+      ]
+     },
+     "wait": 5.5,
+     "ex": {
+      "M1": false,
+      "H1": false,
+      "KM1": false,
+      "KM2": false,
+      "TR1": false
+     }
+    },
+    {
+     "m": "Hors service, rien ne démarre même si la pièce est froide",
+     "wait": 1,
+     "ex": {
+      "M1": false,
+      "H1": false,
+      "KM1": false,
+      "KM2": false,
+      "TR1": false
+     }
+    }
+   ]
+  },
+  {
+   "t": "Panne de courant",
+   "steps": [
+    {
+     "m": "",
+     "do": {
+      "press": "PB1"
+     }
+    },
+    {
+     "m": "",
+     "do": {
+      "release": "PB1"
+     },
+     "ex": {
+      "M1": true,
+      "H1": true,
+      "KM1": true,
+      "KM2": true,
+      "TR1": true
+     }
+    },
+    {
+     "m": "Coupure de courant : tout s'arrête",
+     "do": {
+      "power": false
+     },
+     "ex": {
+      "M1": false,
+      "H1": false,
+      "KM1": false,
+      "KM2": false,
+      "TR1": false
+     }
+    },
+    {
+     "m": "Le courant revient : rien ne repart tout seul",
+     "do": {
+      "power": true
+     },
+     "wait": 6,
+     "ex": {
+      "M1": false,
+      "H1": false,
+      "KM1": false,
+      "KM2": false,
+      "TR1": false
+     }
+    }
+   ]
+  }
+ ],
+ "ideal": {
+  "list": [
+   [
+    0,
+    0,
+    "pbnf",
+    {
+     "tag": "PB2",
+     "desc": "Arrêt"
+    }
+   ],
+   [
+    0,
+    [
+     1,
+     2
+    ],
+    "wire"
+   ],
+   [
+    0,
+    3,
+    "pbno",
+    {
+     "tag": "PB1",
+     "desc": "Marche"
+    }
+   ],
+   [
+    0,
+    4,
+    "wire"
+   ],
+   [
+    0,
+    5,
+    "coil",
+    {
+     "tag": "KM1",
+     "desc": "En service",
+     "Vn": 24
+    }
+   ],
+   [
+    0,
+    [
+     6,
+     7
+    ],
+    "wire"
+   ],
+   [
+    1,
+    3,
+    "no",
+    {
+     "tag": "KM1",
+     "desc": "Maintien"
+    }
+   ],
+   [
+    2,
+    0,
+    "no",
+    {
+     "tag": "KM1",
+     "desc": ""
+    }
+   ],
+   [
+    2,
+    1,
+    "lsnf",
+    {
+     "tag": "TS1",
+     "desc": "Thermostat (actionné = 20 °C atteints)",
+     "sens": "temp"
+    }
+   ],
+   [
+    2,
+    [
+     2,
+     4
+    ],
+    "wire"
+   ],
+   [
+    2,
+    5,
+    "coil",
+    {
+     "tag": "KM2",
+     "desc": "Chauffage",
+     "Vn": 24
+    }
+   ],
+   [
+    2,
+    [
+     6,
+     7
+    ],
+    "wire"
+   ],
+   [
+    3,
+    0,
+    "no",
+    {
+     "tag": "KM2",
+     "desc": ""
+    }
+   ],
+   [
+    3,
+    [
+     1,
+     4
+    ],
+    "wire"
+   ],
+   [
+    3,
+    5,
+    "timer",
+    {
+     "tag": "TR1",
+     "desc": "Post-ventilation",
+     "mode": "TOF",
+     "preset": 5,
+     "Vn": 24
+    }
+   ],
+   [
+    3,
+    [
+     6,
+     7
+    ],
+    "wire"
+   ],
+   [
+    4,
+    0,
+    "no",
+    {
+     "tag": "KM2",
+     "desc": ""
+    }
+   ],
+   [
+    4,
+    [
+     1,
+     5
+    ],
+    "wire"
+   ],
+   [
+    4,
+    6,
+    "heater",
+    {
+     "tag": "H1",
+     "desc": "Chauffage",
+     "P": 3000,
+     "Vn": 240
+    }
+   ],
+   [
+    4,
+    7,
+    "wire"
+   ],
+   [
+    5,
+    0,
+    "tno",
+    {
+     "tag": "TR1",
+     "desc": ""
+    }
+   ],
+   [
+    5,
+    [
+     1,
+     5
+    ],
+    "wire"
+   ],
+   [
+    5,
+    6,
+    "motor",
+    {
+     "tag": "M1",
+     "desc": "Ventilateur",
+     "P": 373,
+     "Vn": 240
+    }
+   ],
+   [
+    5,
+    7,
+    "wire"
+   ]
+  ],
+  "links": [
+   "0,3",
+   "0,4"
+  ]
+ },
+ "keys": [
+  "<b>Maintien</b> : Marche fait coller KM1, et un contact NO de KM1 en parallèle sur Marche le garde en service; Arrêt (NF) est en série avant le maintien.",
+  "Le thermostat <b>NF</b> TS1 est en série avec KM1 pour KM2 seulement, <b>hors du maintien</b> : à 20 °C le chauffage s'arrête, mais KM1 reste collé et le chauffage repart tout seul.",
+  "La minuterie <b>TOF</b> TR1 est alimentée en même temps que KM2 : son contact NO ferme tout de suite pour le ventilateur et reste fermé 5 s après la coupure.",
+  "Le chauffage et le ventilateur sont chacun sur leur propre contact dans la puissance 240 V."
+ ],
+ "qs": [
+  [
+   "Courant du chauffage de 3 000 W",
+   "12,5 A (3 000 W ÷ 240 V)."
+  ],
+  [
+   "Pourquoi ne pas mettre TS1 dans le maintien de KM1 ?",
+   "Il ferait retomber KM1 à chaque fois que la pièce atteint 20 °C : il faudrait réappuyer sur Marche."
+  ]
+ ]
+}
