@@ -31,6 +31,14 @@
    "lvl": 2,
    "icon": "🔥",
    "sum": "Thermostat, chauffage et ventilateur qui continue 5 s après la coupure."
+  },
+  {
+   "date": "2026-12-25",
+   "file": "2026-12-25.json",
+   "title": "Le lave-auto à trois étapes",
+   "lvl": 4,
+   "icon": "🚗",
+   "sum": "Rinçage 4 s, brossage 5 s, séchage 6 s, détecteur de véhicule, arrêt d'urgence et surcharge."
   }
  ]
 }

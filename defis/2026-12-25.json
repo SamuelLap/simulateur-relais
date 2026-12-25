@@ -1,0 +1,131 @@
+{
+  "lvl": 4,
+  "icon": "🚗",
+  "title": "Le lave-auto à trois étapes",
+  "sum": "Rinçage 4 s, brossage 5 s, séchage 6 s, détecteur de véhicule, arrêt d'urgence et surcharge.",
+  "story": "Un lave-auto automatique lave un véhicule en <b>trois étapes</b>. Le détecteur <b>LS1</b> (<b>actionné = véhicule en place</b>) doit être actionné pour démarrer, et pendant tout le cycle. On appuie sur le <b>bouton vert Départ</b> : la <b>pompe M1</b> démarre pour le <b>rinçage</b> de <b>4 s</b>. Ensuite, pendant <b>5 s</b>, les <b>brosses M2</b> tournent <b>en même temps</b> que la pompe (brossage). Puis la pompe et les brosses s'arrêtent et le <b>souffleur M3</b> sèche le véhicule pendant <b>6 s</b>. À la fin du séchage, le cycle s'arrête tout seul. Le <b>bouton rouge Arrêt</b>, l'<b>arrêt d'urgence</b>, le départ du véhicule ou le déclenchement du <b>relais de surcharge de la pompe</b> arrêtent tout; rien ne repart tout seul ensuite.",
+  "hint": "Un relais de cycle se souvient que le lave-auto est en marche; trois minuteries TON en cascade (chacune lancée par la précédente) comptent les étapes. LS1 actionné = véhicule en place; la surcharge se place après la bobine.",
+  "secs": [
+    {"id": "C", "pre": "ca24", "rows": 5, "name": "Commande 24 V c.a."},
+    {"id": "P", "pre": "ca120", "rows": 3, "name": "Puissance 120 V c.a."}
+  ],
+  "kit": [
+    {"k": "es", "tag": "AU1", "desc": "Arrêt d'urgence"},
+    {"k": "pb", "tag": "PB1", "desc": "Départ"},
+    {"k": "pb", "tag": "PB2", "desc": "Arrêt"},
+    {"k": "ls", "tag": "LS1", "desc": "Détecteur de véhicule (actionné = véhicule en place)"},
+    {"k": "ol", "tag": "OL1", "desc": "Surcharge de la pompe"},
+    {"k": "relay", "tag": "CR1", "desc": "Cycle en cours", "V": 24, "dc": false},
+    {"k": "timer", "tag": "TR1", "desc": "Durée du rinçage", "preset": 4, "mode": "TON"},
+    {"k": "timer", "tag": "TR2", "desc": "Durée du brossage", "preset": 5, "mode": "TON"},
+    {"k": "timer", "tag": "TR3", "desc": "Durée du séchage", "preset": 6, "mode": "TON"},
+    {"k": "load", "type": "motor", "tag": "M1", "desc": "Pompe", "p": {"P": 750, "Vn": 120}},
+    {"k": "load", "type": "motor", "tag": "M2", "desc": "Brosses", "p": {"P": 370, "Vn": 120}},
+    {"k": "load", "type": "motor", "tag": "M3", "desc": "Souffleur", "p": {"P": 1100, "Vn": 120}}
+  ],
+  "tests": [
+    {"t": "Cycle complet", "steps": [
+      {"m": "Au repos : tout est arrêté", "ex": {"M1": false, "M2": false, "M3": false, "CR1": false}},
+      {"m": "Sans véhicule en place, Départ ne démarre rien", "do": {"press": "PB1"}, "ex": {"M1": false, "CR1": false}},
+      {"m": "", "do": {"release": "PB1"}},
+      {"m": "Le véhicule arrive : rien ne démarre tout seul", "do": {"ls": {"LS1": true}}, "wait": 1, "ex": {"M1": false, "M2": false, "M3": false, "CR1": false}},
+      {"m": "Départ : rinçage, seule la pompe tourne", "do": {"press": "PB1"}, "ex": {"M1": true, "M2": false, "M3": false, "CR1": true}},
+      {"m": "On relâche Départ : le cycle continue", "do": {"release": "PB1"}, "wait": 3, "ex": {"M1": true, "M2": false, "M3": false}},
+      {"m": "Après 4 s : brossage, pompe et brosses ensemble", "wait": 1.5, "ex": {"M1": true, "M2": true, "M3": false}},
+      {"m": "4 s plus tard : toujours en brossage", "wait": 4, "ex": {"M1": true, "M2": true, "M3": false}},
+      {"m": "Après 9 s : séchage, seul le souffleur tourne", "wait": 1, "ex": {"M1": false, "M2": false, "M3": true}},
+      {"m": "5 s de séchage : le souffleur tourne encore", "wait": 4.5, "ex": {"M1": false, "M2": false, "M3": true, "CR1": true}},
+      {"m": "Après 15 s : fin du cycle, tout s'arrête", "wait": 1.8, "ex": {"M1": false, "M2": false, "M3": false, "CR1": false}},
+      {"m": "Rien ne repart tout seul", "wait": 8, "ex": {"M1": false, "M2": false, "M3": false}}
+    ], "never": [["M1", "M3"], ["M2", "M3"]]},
+    {"t": "Arrêt pendant le brossage", "steps": [
+      {"m": "", "do": {"ls": {"LS1": true}}},
+      {"m": "", "do": {"press": "PB1"}},
+      {"m": "", "do": {"release": "PB1"}, "wait": 5.5, "ex": {"M1": true, "M2": true}},
+      {"m": "Arrêt : tout s'arrête", "do": {"press": "PB2"}, "ex": {"M1": false, "M2": false, "M3": false, "CR1": false}},
+      {"m": "Le cycle ne reprend pas", "do": {"release": "PB2"}, "wait": 12, "ex": {"M1": false, "M2": false, "M3": false}}
+    ]},
+    {"t": "Le véhicule quitte pendant le séchage", "steps": [
+      {"m": "", "do": {"ls": {"LS1": true}}},
+      {"m": "", "do": {"press": "PB1"}},
+      {"m": "", "do": {"release": "PB1"}, "wait": 10, "ex": {"M3": true}},
+      {"m": "Le véhicule n'est plus en place : tout s'arrête", "do": {"ls": {"LS1": false}}, "wait": 0.5, "ex": {"M1": false, "M2": false, "M3": false, "CR1": false}},
+      {"m": "Le véhicule revient : rien ne repart tout seul", "do": {"ls": {"LS1": true}}, "wait": 2, "ex": {"M1": false, "M2": false, "M3": false}},
+      {"m": "Un nouveau cycle recommence au rinçage", "do": {"press": "PB1"}, "ex": {"M1": true, "M2": false, "M3": false}},
+      {"m": "", "do": {"release": "PB1"}}
+    ]},
+    {"t": "Surcharge de la pompe", "steps": [
+      {"m": "", "do": {"ls": {"LS1": true}}},
+      {"m": "", "do": {"press": "PB1"}},
+      {"m": "", "do": {"release": "PB1"}, "wait": 2, "ex": {"M1": true}},
+      {"m": "La surcharge se déclenche : tout s'arrête", "do": {"ol": {"OL1": true}}, "ex": {"M1": false, "M2": false, "M3": false, "CR1": false}},
+      {"m": "Le cycle ne reprend pas", "wait": 12, "ex": {"M1": false, "M2": false, "M3": false}},
+      {"m": "On réarme la surcharge : rien ne repart tout seul", "do": {"ol": {"OL1": false}}, "wait": 2, "ex": {"M1": false, "M2": false, "M3": false}},
+      {"m": "Un nouveau cycle peut démarrer", "do": {"press": "PB1"}, "ex": {"M1": true}},
+      {"m": "", "do": {"release": "PB1"}}
+    ]},
+    {"t": "Arrêt d'urgence pendant le brossage", "steps": [
+      {"m": "", "do": {"ls": {"LS1": true}}},
+      {"m": "", "do": {"press": "PB1"}},
+      {"m": "", "do": {"release": "PB1"}, "wait": 6, "ex": {"M2": true}},
+      {"m": "Arrêt d'urgence : tout s'arrête", "do": {"es": {"AU1": true}}, "ex": {"M1": false, "M2": false, "M3": false, "CR1": false}},
+      {"m": "AU enfoncé : Départ ne démarre rien", "do": {"press": "PB1"}, "ex": {"M1": false}},
+      {"m": "", "do": {"release": "PB1"}},
+      {"m": "On déverrouille l'AU : rien ne repart tout seul", "do": {"es": {"AU1": false}}, "wait": 2, "ex": {"M1": false, "M2": false, "M3": false}},
+      {"m": "Un nouveau cycle peut démarrer", "do": {"press": "PB1"}, "ex": {"M1": true, "M2": false}},
+      {"m": "", "do": {"release": "PB1"}}
+    ]}
+  ],
+  "ideal": {
+    "list": [
+      [0, 0, "estop", {"tag": "AU1", "desc": ""}],
+      [0, 1, "pbnf", {"tag": "PB2", "desc": "Arrêt"}],
+      [0, 2, "lsno", {"tag": "LS1", "desc": "Détecteur de véhicule (actionné = véhicule en place)"}],
+      [0, 3, "tnf", {"tag": "TR3", "desc": "Fin du séchage"}],
+      [0, 4, "pbno", {"tag": "PB1", "desc": "Départ"}],
+      [0, 5, "coil", {"tag": "CR1", "desc": "Cycle", "Vn": 24}],
+      [0, 6, "ol", {"tag": "OL1", "desc": ""}],
+      [0, 7, "wire"],
+      [1, 4, "no", {"tag": "CR1", "desc": "Maintien"}],
+      [2, 0, "no", {"tag": "CR1"}],
+      [2, [1, 4], "wire"],
+      [2, 5, "timer", {"tag": "TR1", "desc": "Rinçage", "mode": "TON", "preset": 4, "Vn": 24}],
+      [2, [6, 7], "wire"],
+      [3, 0, "tno", {"tag": "TR1"}],
+      [3, [1, 4], "wire"],
+      [3, 5, "timer", {"tag": "TR2", "desc": "Brossage", "mode": "TON", "preset": 5, "Vn": 24}],
+      [3, [6, 7], "wire"],
+      [4, 0, "tno", {"tag": "TR2"}],
+      [4, [1, 4], "wire"],
+      [4, 5, "timer", {"tag": "TR3", "desc": "Séchage", "mode": "TON", "preset": 6, "Vn": 24}],
+      [4, [6, 7], "wire"],
+      [5, 0, "no", {"tag": "CR1"}],
+      [5, 1, "tnf", {"tag": "TR2", "desc": "Brossage"}],
+      [5, 2, "olh", {"tag": "OL1", "desc": ""}],
+      [5, [3, 5], "wire"],
+      [5, 6, "motor", {"tag": "M1", "desc": "Pompe", "P": 750, "Vn": 120}],
+      [5, 7, "wire"],
+      [6, 0, "tno", {"tag": "TR1"}],
+      [6, 1, "tnf", {"tag": "TR2"}],
+      [6, [2, 5], "wire"],
+      [6, 6, "motor", {"tag": "M2", "desc": "Brosses", "P": 370, "Vn": 120}],
+      [6, 7, "wire"],
+      [7, 0, "tno", {"tag": "TR2"}],
+      [7, [1, 5], "wire"],
+      [7, 6, "motor", {"tag": "M3", "desc": "Souffleur", "P": 1100, "Vn": 120}],
+      [7, 7, "wire"]
+    ],
+    "links": ["0,4", "0,5"]
+  },
+  "keys": [
+    "CR1 est le relais de <b>cycle</b> : Départ le fait coller et son contact NO le maintient. AU, Arrêt, le détecteur LS1 et le <b>NF temporisé de TR3</b> sont en série avant le maintien; la surcharge est après la bobine.",
+    "Trois minuteries <b>en cascade</b> : TR1 (4 s) démarre avec CR1, son NO temporisé lance TR2 (5 s), dont le NO temporisé lance TR3 (6 s). Le cycle dure 4 + 5 + 6 = 15 s.",
+    "La pompe tourne tant que CR1 est collé et que <b>TR2 n'a pas fini</b> (NF de TR2). Les brosses tournent quand TR1 a fini et que TR2 n'a pas fini. Le souffleur tourne quand TR2 a fini.",
+    "À la fin du séchage, le NF de TR3 coupe CR1 : les trois minuteries retombent et tout s'arrête. Le relais de surcharge protège la pompe : son déclenchement coupe CR1, donc tout le cycle."
+  ],
+  "qs": [
+    ["Durée totale d'un cycle", "15 s (4 s de rinçage + 5 s de brossage + 6 s de séchage)."],
+    ["Courant du souffleur", "9,2 A (1100 W ÷ 120 V), en alternatif."],
+    ["Courant maximal quand la pompe et les brosses tournent ensemble", "9,3 A ((750 W + 370 W) ÷ 120 V)."]
+  ]
+}
