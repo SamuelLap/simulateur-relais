@@ -1,0 +1,389 @@
+{
+ "lvl": 1,
+ "icon": "🌾",
+ "title": "La vis sans fin du séchoir à grain",
+ "sum": "Marche/Arrêt avec maintien et grille de protection qui doit être en place.",
+ "story": "Sur une ferme, une vis sans fin entraînée par un moteur <b>M1</b> de <b>750 W</b> (120 V) transporte le grain vers le séchoir; le contacteur est <b>KM1</b>. On appuie sur <b>Marche</b> (bouton vert) et la vis continue de tourner quand on relâche; <b>Arrêt</b> (bouton rouge) l'arrête, et l'Arrêt l'emporte sur Marche. Une grille de protection est surveillée par le fin de course <b>LS1</b> (<b>actionné = grille en place</b>) : sans grille, la vis ne démarre pas, et si on enlève la grille pendant que la vis tourne, elle s'arrête et <b>ne repart pas toute seule</b> quand on remet la grille. Après une panne de courant, elle ne redémarre pas sans un nouvel appui sur Marche.",
+ "hint": "Le bouton Marche seul ne suffit pas : il faut garder KM1 collé avec son propre contact. Place les deux sécurités (Arrêt et grille) <b>avant</b> le maintien. LS1 actionné = grille en place.",
+ "secs": [
+  {
+   "id": "C",
+   "pre": "ca24",
+   "rows": 2,
+   "name": "Commande 24 V c.a."
+  },
+  {
+   "id": "P",
+   "pre": "ca120",
+   "rows": 1,
+   "name": "Puissance 120 V c.a."
+  }
+ ],
+ "kit": [
+  {
+   "k": "pb",
+   "tag": "PB1",
+   "desc": "Marche"
+  },
+  {
+   "k": "pb",
+   "tag": "PB2",
+   "desc": "Arrêt"
+  },
+  {
+   "k": "ls",
+   "tag": "LS1",
+   "desc": "Grille (actionné = en place)"
+  },
+  {
+   "k": "relay",
+   "tag": "KM1",
+   "desc": "Contacteur de la vis",
+   "V": 24,
+   "dc": false
+  },
+  {
+   "k": "load",
+   "type": "motor",
+   "tag": "M1",
+   "desc": "Moteur de la vis 750 W",
+   "p": {
+    "P": 750,
+    "Vn": 120
+   }
+  }
+ ],
+ "tests": [
+  {
+   "t": "Marche, maintien et arrêt",
+   "steps": [
+    {
+     "m": "Au repos : la vis est arrêtée",
+     "ex": {
+      "M1": false,
+      "KM1": false
+     }
+    },
+    {
+     "m": "Sans grille en place, Marche ne démarre rien",
+     "do": {
+      "press": "PB1"
+     },
+     "wait": 0.5,
+     "ex": {
+      "M1": false,
+      "KM1": false
+     }
+    },
+    {
+     "m": "",
+     "do": {
+      "release": "PB1"
+     },
+     "ex": {
+      "M1": false,
+      "KM1": false
+     }
+    },
+    {
+     "m": "La grille est mise en place : rien ne démarre tout seul",
+     "do": {
+      "ls": {
+       "LS1": true
+      }
+     },
+     "wait": 1,
+     "ex": {
+      "M1": false,
+      "KM1": false
+     }
+    },
+    {
+     "m": "Marche : la vis démarre",
+     "do": {
+      "press": "PB1"
+     },
+     "ex": {
+      "M1": true,
+      "KM1": true
+     }
+    },
+    {
+     "m": "On relâche Marche : la vis continue",
+     "do": {
+      "release": "PB1"
+     },
+     "wait": 1,
+     "ex": {
+      "M1": true,
+      "KM1": true
+     }
+    },
+    {
+     "m": "Arrêt : la vis s'arrête",
+     "do": {
+      "press": "PB2"
+     },
+     "ex": {
+      "M1": false,
+      "KM1": false
+     }
+    },
+    {
+     "m": "On relâche Arrêt : elle reste arrêtée",
+     "do": {
+      "release": "PB2"
+     },
+     "wait": 1,
+     "ex": {
+      "M1": false,
+      "KM1": false
+     }
+    },
+    {
+     "m": "Arrêt et Marche ensemble : l'Arrêt l'emporte",
+     "do": {
+      "press": [
+       "PB1",
+       "PB2"
+      ]
+     },
+     "ex": {
+      "M1": false,
+      "KM1": false
+     }
+    },
+    {
+     "m": "",
+     "do": {
+      "release": [
+       "PB1",
+       "PB2"
+      ]
+     },
+     "wait": 1,
+     "ex": {
+      "M1": false,
+      "KM1": false
+     }
+    }
+   ]
+  },
+  {
+   "t": "Grille de protection et panne de courant",
+   "steps": [
+    {
+     "m": "La grille est en place, la vis tourne après Marche",
+     "do": {
+      "ls": {
+       "LS1": true
+      },
+      "press": "PB1"
+     },
+     "ex": {
+      "M1": true,
+      "KM1": true
+     }
+    },
+    {
+     "m": "",
+     "do": {
+      "release": "PB1"
+     },
+     "ex": {
+      "M1": true,
+      "KM1": true
+     }
+    },
+    {
+     "m": "On enlève la grille : la vis s'arrête",
+     "do": {
+      "ls": {
+       "LS1": false
+      }
+     },
+     "ex": {
+      "M1": false,
+      "KM1": false
+     }
+    },
+    {
+     "m": "On remet la grille : la vis ne repart pas toute seule",
+     "do": {
+      "ls": {
+       "LS1": true
+      }
+     },
+     "wait": 1,
+     "ex": {
+      "M1": false,
+      "KM1": false
+     }
+    },
+    {
+     "m": "Marche : la vis repart",
+     "do": {
+      "press": "PB1"
+     },
+     "ex": {
+      "M1": true,
+      "KM1": true
+     }
+    },
+    {
+     "m": "",
+     "do": {
+      "release": "PB1"
+     },
+     "ex": {
+      "M1": true,
+      "KM1": true
+     }
+    },
+    {
+     "m": "Panne de courant de la commande : la vis s'arrête",
+     "do": {
+      "pw": {
+       "C": false
+      }
+     },
+     "ex": {
+      "M1": false,
+      "KM1": false
+     }
+    },
+    {
+     "m": "Le courant revient : la vis ne redémarre pas sans Marche",
+     "do": {
+      "pw": {
+       "C": true
+      }
+     },
+     "wait": 1,
+     "ex": {
+      "M1": false,
+      "KM1": false
+     }
+    }
+   ]
+  }
+ ],
+ "ideal": {
+  "list": [
+   [
+    0,
+    0,
+    "pbnf",
+    {
+     "tag": "PB2",
+     "desc": "Arrêt"
+    }
+   ],
+   [
+    0,
+    1,
+    "lsno",
+    {
+     "tag": "LS1",
+     "desc": "Grille (actionné = en place)"
+    }
+   ],
+   [
+    0,
+    2,
+    "pbno",
+    {
+     "tag": "PB1",
+     "desc": "Marche"
+    }
+   ],
+   [
+    0,
+    [
+     3,
+     4
+    ],
+    "wire"
+   ],
+   [
+    0,
+    5,
+    "coil",
+    {
+     "tag": "KM1",
+     "desc": "Contacteur de la vis",
+     "Vn": 24
+    }
+   ],
+   [
+    0,
+    [
+     6,
+     7
+    ],
+    "wire"
+   ],
+   [
+    1,
+    2,
+    "no",
+    {
+     "tag": "KM1",
+     "desc": "Maintien"
+    }
+   ],
+   [
+    2,
+    0,
+    "no",
+    {
+     "tag": "KM1",
+     "desc": ""
+    }
+   ],
+   [
+    2,
+    [
+     1,
+     5
+    ],
+    "wire"
+   ],
+   [
+    2,
+    6,
+    "motor",
+    {
+     "tag": "M1",
+     "desc": "Moteur de la vis 750 W",
+     "P": 750,
+     "Vn": 120
+    }
+   ],
+   [
+    2,
+    7,
+    "wire"
+   ]
+  ],
+  "links": [
+   "0,2",
+   "0,3"
+  ]
+ },
+ "keys": [
+  "<b>Maintien</b> : Marche fait coller KM1, et un contact NO de KM1 en parallèle sur le bouton Marche le garde collé quand on relâche.",
+  "Le bouton Arrêt (NF) et le fin de course de la grille LS1 (NO, fermé quand la grille est en place) sont <b>en série avant le maintien</b> : en les ouvrant, KM1 retombe et la vis ne repart pas toute seule.",
+  "Le contact de puissance de KM1 alimente le moteur M1 en 120 V; après une panne de courant, il faut un nouvel appui sur Marche."
+ ],
+ "qs": [
+  [
+   "Courant du moteur de la vis sans fin",
+   "6,25 A (750 W ÷ 120 V)."
+  ],
+  [
+   "Pourquoi LS1 doit-il être en série avant le maintien?",
+   "Parce que le maintien ne doit pas le contourner : en série avant lui, l'ouverture de LS1 coupe la bobine et KM1 retombe malgré son propre contact."
+  ]
+ ]
+}

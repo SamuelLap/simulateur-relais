@@ -39,6 +39,14 @@
    "lvl": 4,
    "icon": "🚗",
    "sum": "Rinçage 4 s, brossage 5 s, séchage 6 s, détecteur de véhicule, arrêt d'urgence et surcharge."
+  },
+  {
+   "date": "2026-12-26",
+   "file": "2026-12-26.json",
+   "title": "La vis sans fin du séchoir à grain",
+   "lvl": 1,
+   "icon": "🌾",
+   "sum": "Marche/Arrêt avec maintien et grille de protection qui doit être en place."
   }
  ]
 }
