@@ -47,6 +47,14 @@
    "lvl": 1,
    "icon": "🌾",
    "sum": "Marche/Arrêt avec maintien et grille de protection qui doit être en place."
+  },
+  {
+   "date": "2026-12-27",
+   "file": "2026-12-27.json",
+   "title": "Le convoyeur avec détecteur de bourrage",
+   "lvl": 3,
+   "icon": "📦",
+   "sum": "Convoyeur à colis : arrêt automatique et alarme après 3 s de bourrage, réarmement par bouton."
   }
  ]
 }

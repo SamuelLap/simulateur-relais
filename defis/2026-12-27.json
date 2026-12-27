@@ -1,0 +1,130 @@
+{
+  "lvl": 3,
+  "icon": "📦",
+  "title": "Le convoyeur avec détecteur de bourrage",
+  "sum": "Convoyeur à colis : arrêt automatique et alarme après 3 s de bourrage, réarmement par bouton.",
+  "story": "Un convoyeur de colis dans un entrepôt est commandé par le bouton vert <b>Marche</b> et le bouton rouge <b>Arrêt</b>, avec un <b>arrêt d'urgence</b> et le relais de surcharge du moteur. Un détecteur de bourrage est installé à la sortie : <b>actionné = un colis bloque le passage</b>. Si le détecteur reste actionné <b>3 s de suite</b>, le convoyeur s'arrête et le <b>voyant rouge de défaut</b> s'allume; il reste allumé même si le colis est retiré, et le convoyeur ne peut pas repartir tant qu'on n'a pas appuyé sur le bouton bleu <b>Réarmement</b>. Une obstruction de moins de 3 s ne fait rien. Le <b>voyant vert</b> indique que le convoyeur est en marche. Rien ne repart tout seul après un arrêt, un arrêt d'urgence ou une surcharge.",
+  "hint": "Un premier relais commande le convoyeur; une minuterie TON compte le temps de bourrage et un deuxième relais mémorise le défaut jusqu'au réarmement. N'oublie pas que « actionné » veut dire colis bloqué.",
+  "secs": [
+    {"id": "C", "pre": "ca24", "rows": 7, "name": "Commande 24 V c.a."},
+    {"id": "P", "pre": "ca120", "rows": 1, "name": "Puissance 120 V c.a."}
+  ],
+  "kit": [
+    {"k": "es", "tag": "AU1", "desc": "Arrêt d'urgence"},
+    {"k": "pb", "tag": "PB1", "desc": "Marche"},
+    {"k": "pb", "tag": "PB2", "desc": "Arrêt"},
+    {"k": "pb", "tag": "PB3", "desc": "Réarmement"},
+    {"k": "ls", "tag": "LS1", "desc": "Détecteur de bourrage (actionné = colis bloqué)"},
+    {"k": "ol", "tag": "OL1", "desc": "Surcharge du moteur"},
+    {"k": "relay", "tag": "CR1", "desc": "Convoyeur en marche", "V": 24, "dc": false},
+    {"k": "relay", "tag": "CR2", "desc": "Défaut mémorisé", "V": 24, "dc": false},
+    {"k": "timer", "tag": "TR1", "desc": "Délai de bourrage", "preset": 3, "mode": "TON"},
+    {"k": "load", "type": "lamp", "tag": "L1", "desc": "Voyant : défaut de bourrage", "p": {"Vn": 24, "color": "R"}},
+    {"k": "load", "type": "lamp", "tag": "L2", "desc": "Voyant : convoyeur en marche", "p": {"Vn": 24, "color": "V"}},
+    {"k": "load", "type": "motor", "tag": "M1", "desc": "Moteur du convoyeur", "p": {"P": 750, "Vn": 120}}
+  ],
+  "tests": [
+    {"t": "Marche et arrêt normaux", "steps": [
+      {"m": "Au repos : rien ne tourne, aucun voyant", "ex": {"M1": false, "L1": false, "L2": false}},
+      {"m": "Marche : le convoyeur tourne, voyant vert allumé", "do": {"press": "PB1"}, "ex": {"M1": true, "L2": true, "L1": false}},
+      {"m": "On relâche Marche : il continue", "do": {"release": "PB1"}, "ex": {"M1": true, "L2": true}},
+      {"m": "Arrêt : tout s'arrête", "do": {"press": "PB2"}, "ex": {"M1": false, "L2": false, "L1": false}},
+      {"m": "Rien ne repart tout seul", "do": {"release": "PB2"}, "wait": 1, "ex": {"M1": false, "L2": false}}
+    ]},
+    {"t": "Obstruction de moins de 3 s", "steps": [
+      {"m": "", "do": {"press": "PB1"}},
+      {"m": "", "do": {"release": "PB1"}, "ex": {"M1": true}},
+      {"m": "Colis bloqué 2,5 s : le convoyeur tourne encore", "do": {"ls": {"LS1": true}}, "wait": 2.5, "ex": {"M1": true, "L1": false}},
+      {"m": "Le colis passe : le délai repart de zéro", "do": {"ls": {"LS1": false}}, "wait": 4, "ex": {"M1": true, "L1": false, "L2": true}},
+      {"m": "Nouveau blocage de 2,5 s : toujours pas de défaut", "do": {"ls": {"LS1": true}}, "wait": 2.5, "ex": {"M1": true, "L1": false}}
+    ]},
+    {"t": "Bourrage et réarmement", "steps": [
+      {"m": "", "do": {"press": "PB1"}},
+      {"m": "", "do": {"release": "PB1"}, "ex": {"M1": true}},
+      {"m": "Colis bloqué 2,5 s : pas encore de défaut", "do": {"ls": {"LS1": true}}, "wait": 2.5, "ex": {"M1": true, "L1": false}},
+      {"m": "Après 3 s : le convoyeur s'arrête, voyant rouge allumé, voyant vert éteint", "wait": 0.8, "ex": {"M1": false, "L1": true, "L2": false}},
+      {"m": "On retire le colis : le défaut reste mémorisé", "do": {"ls": {"LS1": false}}, "wait": 1, "ex": {"M1": false, "L1": true}},
+      {"m": "Marche avec un défaut : le convoyeur ne repart pas", "do": {"press": "PB1"}, "ex": {"M1": false, "L2": false, "L1": true}},
+      {"m": "", "do": {"release": "PB1"}, "wait": 0.5, "ex": {"M1": false}},
+      {"m": "Réarmement : le voyant rouge s'éteint, le convoyeur reste arrêté", "do": {"press": "PB3"}, "ex": {"L1": false, "M1": false}},
+      {"m": "", "do": {"release": "PB3"}, "wait": 0.5, "ex": {"L1": false, "M1": false}},
+      {"m": "Marche : le convoyeur repart", "do": {"press": "PB1"}, "ex": {"M1": true, "L2": true}},
+      {"m": "", "do": {"release": "PB1"}, "ex": {"M1": true}}
+    ]},
+    {"t": "Réarmement avec le colis encore bloqué", "steps": [
+      {"m": "", "do": {"press": "PB1"}},
+      {"m": "", "do": {"release": "PB1"}},
+      {"m": "Le bourrage se déclare après 3 s", "do": {"ls": {"LS1": true}}, "wait": 3.3, "ex": {"M1": false, "L1": true}},
+      {"m": "", "do": {"press": "PB3"}, "ex": {"L1": false}},
+      {"m": "", "do": {"release": "PB3"}},
+      {"m": "On repart sans retirer le colis : le convoyeur tourne", "do": {"press": "PB1"}, "ex": {"M1": true, "L1": false}},
+      {"m": "", "do": {"release": "PB1"}, "wait": 2.5, "ex": {"M1": true, "L1": false}},
+      {"m": "Le colis est toujours là après 3 s : nouveau défaut", "wait": 0.8, "ex": {"M1": false, "L1": true}}
+    ]},
+    {"t": "Arrêt d'urgence", "steps": [
+      {"m": "", "do": {"press": "PB1"}},
+      {"m": "", "do": {"release": "PB1"}, "ex": {"M1": true}},
+      {"m": "Arrêt d'urgence : tout s'arrête", "do": {"es": {"AU1": true}}, "ex": {"M1": false, "L2": false, "L1": false}},
+      {"m": "AU enfoncé : Marche ne démarre rien", "do": {"press": "PB1"}, "ex": {"M1": false}},
+      {"m": "", "do": {"release": "PB1"}},
+      {"m": "On déverrouille l'AU : rien ne repart tout seul", "do": {"es": {"AU1": false}}, "wait": 1, "ex": {"M1": false, "L2": false}},
+      {"m": "Un nouveau départ est possible", "do": {"press": "PB1"}, "ex": {"M1": true}},
+      {"m": "", "do": {"release": "PB1"}}
+    ]},
+    {"t": "Surcharge du moteur", "steps": [
+      {"m": "", "do": {"press": "PB1"}},
+      {"m": "", "do": {"release": "PB1"}, "ex": {"M1": true}},
+      {"m": "Surcharge : le convoyeur s'arrête, voyant vert éteint", "do": {"ol": {"OL1": true}}, "ex": {"M1": false, "L2": false, "L1": false}},
+      {"m": "Le relais de surcharge est réarmé : rien ne repart tout seul", "do": {"ol": {"OL1": false}}, "wait": 1, "ex": {"M1": false, "L2": false}}
+    ]}
+  ],
+  "ideal": {
+    "list": [
+      [0, 0, "estop", {"tag": "AU1", "desc": ""}],
+      [0, 1, "pbnf", {"tag": "PB2", "desc": "Arrêt"}],
+      [0, 2, "nf", {"tag": "CR2", "desc": "Pas de défaut"}],
+      [0, 3, "pbno", {"tag": "PB1", "desc": "Marche"}],
+      [0, 4, "wire"],
+      [0, 5, "coil", {"tag": "CR1", "desc": "Convoyeur", "Vn": 24}],
+      [0, 6, "ol", {"tag": "OL1", "desc": "Surcharge"}],
+      [0, 7, "wire"],
+      [1, 3, "no", {"tag": "CR1", "desc": "Maintien"}],
+      [2, 0, "no", {"tag": "CR1"}],
+      [2, 1, "lsno", {"tag": "LS1", "desc": "Bourrage"}],
+      [2, [2, 4], "wire"],
+      [2, 5, "timer", {"tag": "TR1", "desc": "Délai de bourrage", "mode": "TON", "preset": 3, "Vn": 24}],
+      [2, [6, 7], "wire"],
+      [3, 0, "pbnf", {"tag": "PB3", "desc": "Réarmement"}],
+      [3, [1, 2], "wire"],
+      [3, 3, "tno", {"tag": "TR1"}],
+      [3, 4, "wire"],
+      [3, 5, "coil", {"tag": "CR2", "desc": "Défaut mémorisé", "Vn": 24}],
+      [3, [6, 7], "wire"],
+      [4, 3, "no", {"tag": "CR2", "desc": "Maintien du défaut"}],
+      [5, 0, "no", {"tag": "CR2"}],
+      [5, [1, 5], "wire"],
+      [5, 6, "lamp", {"tag": "L1", "desc": "Défaut de bourrage", "Vn": 24, "color": "R"}],
+      [5, 7, "wire"],
+      [6, 0, "no", {"tag": "CR1"}],
+      [6, [1, 5], "wire"],
+      [6, 6, "lamp", {"tag": "L2", "desc": "Convoyeur en marche", "Vn": 24, "color": "V"}],
+      [6, 7, "wire"],
+      [7, 0, "no", {"tag": "CR1"}],
+      [7, 1, "olh", {"tag": "OL1", "desc": "Surcharge"}],
+      [7, [2, 5], "wire"],
+      [7, 6, "motor", {"tag": "M1", "desc": "Convoyeur", "P": 750, "Vn": 120}],
+      [7, 7, "wire"]
+    ],
+    "links": ["0,3", "0,4", "3,3", "3,4"]
+  },
+  "keys": [
+    "CR1 commande le convoyeur : Marche le fait coller et son contact NO le maintient. AU, Arrêt et le <b>NF de CR2</b> sont en série avant le maintien; le contact NF du relais de surcharge est après la bobine.",
+    "TR1 (TON, 3 s) n'est alimentée que si le convoyeur tourne <b>et</b> que le détecteur est actionné. Si le colis passe avant 3 s, la minuterie retombe et le délai repart de zéro.",
+    "À la fin des 3 s, le contact NO temporisé de TR1 fait coller CR2, qui <b>se maintient seul</b> : le défaut est mémorisé. Son NF coupe CR1, donc le convoyeur s'arrête, et son NO allume le voyant rouge.",
+    "Le bouton Réarmement (NF) en série avant le maintien de CR2 est le seul moyen d'effacer le défaut."
+  ],
+  "qs": [
+    ["Courant du moteur du convoyeur", "6,25 A (750 W ÷ 120 V)."],
+    ["Pendant combien de temps un colis peut-il bloquer le détecteur sans causer de défaut?", "Moins de 3 s : la minuterie TR1 doit rester alimentée 3 s de suite pour agir."]
+  ]
+}
