@@ -55,6 +55,14 @@
    "lvl": 3,
    "icon": "📦",
    "sum": "Convoyeur à colis : arrêt automatique et alarme après 3 s de bourrage, réarmement par bouton."
+  },
+  {
+   "date": "2026-12-28",
+   "file": "2026-12-28.json",
+   "title": "La pompe d'arrosage de la serre",
+   "lvl": 1,
+   "icon": "🌱",
+   "sum": "Bouton Arrosage à maintenir, flotte de niveau et voyant « Bassin vide »."
   }
  ]
 }

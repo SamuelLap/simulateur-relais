@@ -1,0 +1,334 @@
+{
+ "lvl": 1,
+ "icon": "🌱",
+ "title": "La pompe d'arrosage de la serre",
+ "sum": "Bouton Arrosage à maintenir, flotte de niveau et voyant « Bassin vide ».",
+ "story": "Dans une serre, une pompe <b>M1</b> de <b>373 W</b> (120 V), commandée par le contacteur <b>KM1</b>, puise l'eau d'un bassin pour arroser les plants. La pompe tourne <b>seulement tant qu'on garde enfoncé</b> le bouton vert <b>Arrosage</b>; dès qu'on le relâche, elle s'arrête. Une flotte <b>FS1</b> surveille le bassin (<b>FS1 actionné = assez d'eau dans le bassin</b>) : sans assez d'eau, la pompe ne démarre pas (elle tournerait à sec) et elle s'arrête si le niveau baisse trop. Le voyant rouge <b>L1</b> « Bassin vide » est allumé <b>chaque fois que l'eau est insuffisante</b>, que l'on appuie sur le bouton ou non.",
+ "hint": "Ici, pas de maintien : le bouton Arrosage et la flotte sont simplement en série avec la bobine KM1. FS1 actionné = assez d'eau; le voyant, lui, doit s'allumer quand FS1 n'est <b>pas</b> actionné.",
+ "secs": [
+  {
+   "id": "C",
+   "pre": "ca24",
+   "rows": 2,
+   "name": "Commande 24 V c.a."
+  },
+  {
+   "id": "P",
+   "pre": "ca120",
+   "rows": 1,
+   "name": "Puissance 120 V c.a."
+  }
+ ],
+ "kit": [
+  {
+   "k": "pb",
+   "tag": "PB1",
+   "desc": "Arrosage"
+  },
+  {
+   "k": "ls",
+   "sens": "niv",
+   "tag": "FS1",
+   "desc": "Flotte du bassin (actionné = assez d'eau)"
+  },
+  {
+   "k": "relay",
+   "tag": "KM1",
+   "desc": "Contacteur de la pompe",
+   "V": 24,
+   "dc": false
+  },
+  {
+   "k": "load",
+   "type": "lamp",
+   "tag": "L1",
+   "desc": "Bassin vide",
+   "p": {
+    "Vn": 24,
+    "color": "R"
+   }
+  },
+  {
+   "k": "load",
+   "type": "motor",
+   "tag": "M1",
+   "desc": "Pompe 373 W",
+   "p": {
+    "P": 373,
+    "Vn": 120
+   }
+  }
+ ],
+ "tests": [
+  {
+   "t": "Arrosage et niveau du bassin",
+   "steps": [
+    {
+     "m": "Au repos, le bassin est vide : le voyant rouge est allumé, la pompe arrêtée",
+     "ex": {
+      "M1": false,
+      "KM1": false,
+      "L1": true
+     }
+    },
+    {
+     "m": "On appuie sur Arrosage sans assez d'eau : la pompe ne démarre pas",
+     "do": {
+      "press": "PB1"
+     },
+     "wait": 0.5,
+     "ex": {
+      "M1": false,
+      "KM1": false,
+      "L1": true
+     }
+    },
+    {
+     "m": "",
+     "do": {
+      "release": "PB1"
+     },
+     "ex": {
+      "M1": false,
+      "KM1": false,
+      "L1": true
+     }
+    },
+    {
+     "m": "Le bassin se remplit : le voyant s'éteint, la pompe ne démarre pas toute seule",
+     "do": {
+      "ls": {
+       "FS1": true
+      }
+     },
+     "wait": 1,
+     "ex": {
+      "M1": false,
+      "KM1": false,
+      "L1": false
+     }
+    },
+    {
+     "m": "Arrosage enfoncé : la pompe tourne",
+     "do": {
+      "press": "PB1"
+     },
+     "ex": {
+      "M1": true,
+      "KM1": true,
+      "L1": false
+     }
+    },
+    {
+     "m": "On relâche Arrosage : la pompe s'arrête",
+     "do": {
+      "release": "PB1"
+     },
+     "wait": 1,
+     "ex": {
+      "M1": false,
+      "KM1": false,
+      "L1": false
+     }
+    }
+   ]
+  },
+  {
+   "t": "Manque d'eau pendant l'arrosage",
+   "steps": [
+    {
+     "m": "Le bassin est plein et on garde Arrosage enfoncé : la pompe tourne",
+     "do": {
+      "ls": {
+       "FS1": true
+      },
+      "press": "PB1"
+     },
+     "ex": {
+      "M1": true,
+      "KM1": true,
+      "L1": false
+     }
+    },
+    {
+     "m": "Le niveau baisse trop : la pompe s'arrête et le voyant s'allume",
+     "do": {
+      "ls": {
+       "FS1": false
+      }
+     },
+     "wait": 0.5,
+     "ex": {
+      "M1": false,
+      "KM1": false,
+      "L1": true
+     }
+    },
+    {
+     "m": "On relâche Arrosage : la pompe reste arrêtée, le voyant reste allumé",
+     "do": {
+      "release": "PB1"
+     },
+     "wait": 1,
+     "ex": {
+      "M1": false,
+      "KM1": false,
+      "L1": true
+     }
+    },
+    {
+     "m": "Le bassin se remplit encore : la pompe ne repart pas sans appui sur Arrosage",
+     "do": {
+      "ls": {
+       "FS1": true
+      }
+     },
+     "wait": 1,
+     "ex": {
+      "M1": false,
+      "KM1": false,
+      "L1": false
+     }
+    }
+   ]
+  }
+ ],
+ "ideal": {
+  "list": [
+   [
+    0,
+    0,
+    "pbno",
+    {
+     "tag": "PB1",
+     "desc": "Arrosage"
+    }
+   ],
+   [
+    0,
+    1,
+    "lsno",
+    {
+     "tag": "FS1",
+     "desc": "Flotte du bassin (actionné = assez d'eau)",
+     "sens": "niv"
+    }
+   ],
+   [
+    0,
+    [
+     2,
+     4
+    ],
+    "wire"
+   ],
+   [
+    0,
+    5,
+    "coil",
+    {
+     "tag": "KM1",
+     "desc": "Contacteur de la pompe",
+     "Vn": 24
+    }
+   ],
+   [
+    0,
+    [
+     6,
+     7
+    ],
+    "wire"
+   ],
+   [
+    1,
+    0,
+    "lsnf",
+    {
+     "tag": "FS1",
+     "desc": "Flotte du bassin (actionné = assez d'eau)",
+     "sens": "niv"
+    }
+   ],
+   [
+    1,
+    [
+     1,
+     4
+    ],
+    "wire"
+   ],
+   [
+    1,
+    5,
+    "wire"
+   ],
+   [
+    1,
+    6,
+    "lamp",
+    {
+     "tag": "L1",
+     "desc": "Bassin vide",
+     "Vn": 24,
+     "color": "R"
+    }
+   ],
+   [
+    1,
+    7,
+    "wire"
+   ],
+   [
+    2,
+    0,
+    "no",
+    {
+     "tag": "KM1",
+     "desc": ""
+    }
+   ],
+   [
+    2,
+    [
+     1,
+     5
+    ],
+    "wire"
+   ],
+   [
+    2,
+    6,
+    "motor",
+    {
+     "tag": "M1",
+     "desc": "Pompe 373 W",
+     "P": 373,
+     "Vn": 120
+    }
+   ],
+   [
+    2,
+    7,
+    "wire"
+   ]
+  ],
+  "links": []
+ },
+ "keys": [
+  "<b>Sans maintien</b> : le bouton Arrosage (NO) est en série avec la bobine KM1; la pompe tourne seulement tant qu'on le garde enfoncé.",
+  "La flotte FS1 est utilisée par son contact <b>NO</b> en série avec Arrosage : sans assez d'eau, KM1 ne colle pas, ce qui protège la pompe contre la marche à sec.",
+  "Le <b>contact NF</b> de la même flotte alimente le voyant rouge L1 : il s'allume quand FS1 n'est pas actionné, donc quand l'eau est insuffisante.",
+  "Le contact de puissance de KM1 alimente la pompe M1 en 120 V."
+ ],
+ "qs": [
+  [
+   "Courant de la pompe d'arrosage",
+   "3,1 A (373 W ÷ 120 V ≈ 3,11 A)."
+  ],
+  [
+   "Pourquoi utiliser les deux contacts (NO et NF) de la flotte?",
+   "Le NO autorise la pompe seulement quand il y a assez d'eau; le NF fait l'inverse et allume le voyant quand il en manque : les deux contacts changent d'état ensemble."
+  ]
+ ]
+}
