@@ -63,6 +63,14 @@
    "lvl": 1,
    "icon": "🌱",
    "sum": "Bouton Arrosage à maintenir, flotte de niveau et voyant « Bassin vide »."
+  },
+  {
+   "date": "2026-12-29",
+   "file": "2026-12-29.json",
+   "title": "Le puisard de sous-sol avec vidange manuelle",
+   "lvl": 2,
+   "icon": "💧",
+   "sum": "Deux flotteurs, pompe avec maintien, vidange manuelle et relais de surcharge."
   }
  ]
 }

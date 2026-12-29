@@ -1,0 +1,535 @@
+{
+ "lvl": 2,
+ "icon": "💧",
+ "title": "Le puisard de sous-sol avec vidange manuelle",
+ "sum": "Deux flotteurs, pompe avec maintien, vidange manuelle et relais de surcharge.",
+ "story": "Dans le sous-sol d'un édifice, une pompe de <b>746 W</b> vide un puisard. La pompe (contacteur <b>KM1</b>) démarre toute seule quand la flotte haute <b>FS1</b> est actionnée (<b>actionné = eau au-dessus de 60 cm</b>) et continue de pomper tant que la flotte basse <b>FS2</b> reste actionnée (<b>actionné = eau au-dessus de 30 cm</b>); elle s'arrête quand l'eau passe sous 30 cm. Si l'eau est entre 30 et 60 cm et que la pompe est arrêtée, elle ne démarre pas. Tant qu'on garde le bouton vert <b>Vidange manuelle</b> enfoncé, la pompe tourne, peu importe le niveau; elle s'arrête dès qu'on le relâche, sauf si l'eau est au-dessus de <b>30 cm</b> : la pompe reste alors en marche jusqu'à ce que l'eau passe sous 30 cm. Le voyant vert <b>L1</b> indique que la pompe tourne. Le relais de surcharge <b>OL1</b> arrête la pompe, même en manuel, et elle ne repart ensuite que si FS1 est actionnée de nouveau. Après une panne de courant, elle ne repart pas toute seule non plus sans que FS1 soit actionnée de nouveau.",
+ "hint": "Le maintien se fait en parallèle sur la flotte haute seulement, et la flotte basse est en série avec le tout pour couper. Le bouton manuel est une branche séparée qui contourne les flottes. FS1 actionné = eau au-dessus de 60 cm; FS2 actionné = eau au-dessus de 30 cm.",
+ "secs": [
+  {
+   "id": "C",
+   "pre": "ca24",
+   "rows": 4,
+   "name": "Commande 24 V c.a."
+  },
+  {
+   "id": "P",
+   "pre": "ca120",
+   "rows": 1,
+   "name": "Puissance 120 V c.a."
+  }
+ ],
+ "kit": [
+  {
+   "k": "pb",
+   "tag": "PB1",
+   "desc": "Vidange manuelle"
+  },
+  {
+   "k": "ls",
+   "sens": "niv",
+   "tag": "FS1",
+   "desc": "Flotte haute (actionné = eau au-dessus de 60 cm)"
+  },
+  {
+   "k": "ls",
+   "sens": "niv",
+   "tag": "FS2",
+   "desc": "Flotte basse (actionné = eau au-dessus de 30 cm)"
+  },
+  {
+   "k": "ol",
+   "tag": "OL1",
+   "desc": "Surcharge de la pompe"
+  },
+  {
+   "k": "relay",
+   "tag": "KM1",
+   "desc": "Contacteur de la pompe",
+   "V": 24,
+   "dc": false
+  },
+  {
+   "k": "load",
+   "type": "lamp",
+   "tag": "L1",
+   "desc": "Voyant : pompe en marche",
+   "p": {
+    "Vn": 24,
+    "color": "V"
+   }
+  },
+  {
+   "k": "load",
+   "type": "motor",
+   "tag": "M1",
+   "desc": "Pompe du puisard",
+   "p": {
+    "P": 746,
+    "Vn": 120
+   }
+  }
+ ],
+ "tests": [
+  {
+   "t": "Remplissage et vidange automatique",
+   "steps": [
+    {
+     "m": "Au repos : la pompe est arrêtée",
+     "ex": {
+      "M1": false,
+      "KM1": false,
+      "L1": false
+     }
+    },
+    {
+     "m": "L'eau monte à 40 cm (FS2 actionnée seulement) : la pompe ne démarre pas",
+     "do": {
+      "ls": {
+       "FS2": true
+      }
+     },
+     "wait": 1,
+     "ex": {
+      "M1": false,
+      "KM1": false,
+      "L1": false
+     }
+    },
+    {
+     "m": "L'eau dépasse 60 cm (FS1 actionnée) : la pompe démarre et le voyant s'allume",
+     "do": {
+      "ls": {
+       "FS1": true
+      }
+     },
+     "ex": {
+      "M1": true,
+      "KM1": true,
+      "L1": true
+     }
+    },
+    {
+     "m": "L'eau redescend sous 60 cm (FS1 relâchée) : la pompe continue",
+     "do": {
+      "ls": {
+       "FS1": false
+      }
+     },
+     "ex": {
+      "M1": true,
+      "KM1": true,
+      "L1": true
+     }
+    },
+    {
+     "m": "L'eau passe sous 30 cm (FS2 relâchée) : la pompe s'arrête",
+     "do": {
+      "ls": {
+       "FS2": false
+      }
+     },
+     "ex": {
+      "M1": false,
+      "KM1": false,
+      "L1": false
+     }
+    }
+   ]
+  },
+  {
+   "t": "Vidange manuelle",
+   "steps": [
+    {
+     "m": "Puisard presque vide : on garde Vidange manuelle enfoncé, la pompe tourne",
+     "do": {
+      "press": "PB1"
+     },
+     "ex": {
+      "M1": true,
+      "KM1": true,
+      "L1": true
+     }
+    },
+    {
+     "m": "On relâche : la pompe s'arrête",
+     "do": {
+      "release": "PB1"
+     },
+     "ex": {
+      "M1": false,
+      "KM1": false,
+      "L1": false
+     }
+    },
+    {
+     "m": "Eau à 40 cm, pompe arrêtée",
+     "do": {
+      "ls": {
+       "FS2": true
+      }
+     },
+     "ex": {
+      "M1": false,
+      "KM1": false,
+      "L1": false
+     }
+    },
+    {
+     "m": "Vidange manuelle enfoncé : la pompe tourne",
+     "do": {
+      "press": "PB1"
+     },
+     "ex": {
+      "M1": true,
+      "KM1": true,
+      "L1": true
+     }
+    },
+    {
+     "m": "On relâche : l'eau est au-dessus de 30 cm, la pompe reste en marche",
+     "do": {
+      "release": "PB1"
+     },
+     "wait": 1,
+     "ex": {
+      "M1": true,
+      "KM1": true,
+      "L1": true
+     }
+    },
+    {
+     "m": "L'eau passe sous 30 cm : la pompe s'arrête",
+     "do": {
+      "ls": {
+       "FS2": false
+      }
+     },
+     "ex": {
+      "M1": false,
+      "KM1": false,
+      "L1": false
+     }
+    }
+   ]
+  },
+  {
+   "t": "Surcharge",
+   "steps": [
+    {
+     "m": "L'eau monte au-dessus de 60 cm : la pompe tourne",
+     "do": {
+      "ls": {
+       "FS2": true,
+       "FS1": true
+      }
+     },
+     "ex": {
+      "M1": true,
+      "KM1": true,
+      "L1": true
+     }
+    },
+    {
+     "m": "OL1 déclenche : la pompe s'arrête",
+     "do": {
+      "ol": {
+       "OL1": true
+      }
+     },
+     "ex": {
+      "M1": false,
+      "KM1": false,
+      "L1": false
+     }
+    },
+    {
+     "m": "Vidange manuelle ne la fait pas démarrer quand OL1 est déclenché",
+     "do": {
+      "press": "PB1"
+     },
+     "ex": {
+      "M1": false,
+      "KM1": false,
+      "L1": false
+     }
+    },
+    {
+     "m": "",
+     "do": {
+      "release": "PB1"
+     },
+     "ex": {
+      "M1": false,
+      "KM1": false,
+      "L1": false
+     }
+    },
+    {
+     "m": "OL1 est réarmé, FS1 est toujours actionnée mais la pompe ne repart pas toute seule : elle repart seulement avec une nouvelle action de FS1",
+     "do": {
+      "ol": {
+       "OL1": false
+      },
+      "ls": {
+       "FS1": false
+      }
+     },
+     "wait": 1,
+     "ex": {
+      "M1": false,
+      "KM1": false,
+      "L1": false
+     }
+    },
+    {
+     "m": "FS1 est actionnée de nouveau : la pompe repart",
+     "do": {
+      "ls": {
+       "FS1": true
+      }
+     },
+     "ex": {
+      "M1": true,
+      "KM1": true,
+      "L1": true
+     }
+    }
+   ]
+  },
+  {
+   "t": "Panne de courant",
+   "steps": [
+    {
+     "m": "",
+     "do": {
+      "ls": {
+       "FS2": true,
+       "FS1": true
+      }
+     },
+     "ex": {
+      "M1": true,
+      "KM1": true,
+      "L1": true
+     }
+    },
+    {
+     "m": "L'eau baisse sous 60 cm, mais elle reste au-dessus de 30 cm : la pompe tourne",
+     "do": {
+      "ls": {
+       "FS1": false
+      }
+     },
+     "ex": {
+      "M1": true,
+      "KM1": true,
+      "L1": true
+     }
+    },
+    {
+     "m": "Coupure de courant : tout s'arrête",
+     "do": {
+      "power": false
+     },
+     "ex": {
+      "M1": false,
+      "KM1": false,
+      "L1": false
+     }
+    },
+    {
+     "m": "Le courant revient : la pompe ne repart pas toute seule",
+     "do": {
+      "power": true
+     },
+     "wait": 2,
+     "ex": {
+      "M1": false,
+      "KM1": false,
+      "L1": false
+     }
+    }
+   ]
+  }
+ ],
+ "ideal": {
+  "list": [
+   [
+    0,
+    0,
+    "lsno",
+    {
+     "tag": "FS2",
+     "desc": "Flotte basse (actionné = eau au-dessus de 30 cm)",
+     "sens": "niv"
+    }
+   ],
+   [
+    0,
+    1,
+    "lsno",
+    {
+     "tag": "FS1",
+     "desc": "Flotte haute (actionné = eau au-dessus de 60 cm)",
+     "sens": "niv"
+    }
+   ],
+   [
+    0,
+    [
+     2,
+     4
+    ],
+    "wire"
+   ],
+   [
+    0,
+    5,
+    "coil",
+    {
+     "tag": "KM1",
+     "desc": "Contacteur de la pompe",
+     "Vn": 24
+    }
+   ],
+   [
+    0,
+    6,
+    "ol",
+    {
+     "tag": "OL1",
+     "desc": ""
+    }
+   ],
+   [
+    0,
+    7,
+    "wire"
+   ],
+   [
+    1,
+    1,
+    "no",
+    {
+     "tag": "KM1",
+     "desc": "Maintien"
+    }
+   ],
+   [
+    2,
+    0,
+    "pbno",
+    {
+     "tag": "PB1",
+     "desc": "Vidange manuelle"
+    }
+   ],
+   [
+    2,
+    [
+     1,
+     4
+    ],
+    "wire"
+   ],
+   [
+    3,
+    0,
+    "no",
+    {
+     "tag": "KM1",
+     "desc": ""
+    }
+   ],
+   [
+    3,
+    [
+     1,
+     5
+    ],
+    "wire"
+   ],
+   [
+    3,
+    6,
+    "lamp",
+    {
+     "tag": "L1",
+     "desc": "Pompe en marche",
+     "Vn": 24,
+     "color": "V"
+    }
+   ],
+   [
+    3,
+    7,
+    "wire"
+   ],
+   [
+    4,
+    0,
+    "no",
+    {
+     "tag": "KM1",
+     "desc": ""
+    }
+   ],
+   [
+    4,
+    1,
+    "olh",
+    {
+     "tag": "OL1",
+     "desc": ""
+    }
+   ],
+   [
+    4,
+    [
+     2,
+     5
+    ],
+    "wire"
+   ],
+   [
+    4,
+    6,
+    "motor",
+    {
+     "tag": "M1",
+     "desc": "Pompe du puisard",
+     "P": 746,
+     "Vn": 120
+    }
+   ],
+   [
+    4,
+    7,
+    "wire"
+   ]
+  ],
+  "links": [
+   "0,1",
+   "0,2",
+   "0,5",
+   "1,5"
+  ]
+ },
+ "keys": [
+  "<b>Maintien sur la flotte haute</b> : un contact NO de KM1 est en parallèle sur FS1 seulement. Une fois la pompe partie, FS1 peut se relâcher, et le circuit reste fermé tant que FS2 est actionnée.",
+  "La flotte basse <b>FS2</b> (contact NO) est en série avant le maintien : quand l'eau passe sous 30 cm, elle ouvre le circuit et la pompe s'arrête.",
+  "Le bouton <b>Vidange manuelle</b> est une branche séparée qui contourne les flottes; elle passe quand même par la bobine et par OL1, donc la surcharge arrête la pompe aussi en manuel.",
+  "Le contact <b>OL1</b> est placé après la bobine, côté neutre. Comme le maintien est perdu après l'arrêt, la pompe ne repart pas toute seule après une surcharge ou une panne."
+ ],
+ "qs": [
+  [
+   "Courant de la pompe de 746 W sur 120 V",
+   "6,2 A (746 W ÷ 120 V)."
+  ],
+  [
+   "Pourquoi ne pas mettre FS1 en série avec la bobine sans maintien?",
+   "La pompe s'arrêterait dès que l'eau passe sous 60 cm et elle ne viderait jamais le puisard jusqu'à 30 cm."
+  ]
+ ]
+}
