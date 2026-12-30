@@ -71,6 +71,14 @@
    "lvl": 2,
    "icon": "💧",
    "sum": "Deux flotteurs, pompe avec maintien, vidange manuelle et relais de surcharge."
+  },
+  {
+   "date": "2026-12-30",
+   "file": "2026-12-30.json",
+   "title": "La cabine de peinture avec purge",
+   "lvl": 3,
+   "icon": "🎨",
+   "sum": "Ventilateur, détecteur de débit, purge de 5 s et vanne de pistolet verrouillée."
   }
  ]
 }

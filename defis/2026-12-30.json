@@ -1,0 +1,923 @@
+{
+ "lvl": 3,
+ "icon": "🎨",
+ "title": "La cabine de peinture avec purge",
+ "sum": "Ventilateur, détecteur de débit, purge de 5 s et vanne de pistolet verrouillée.",
+ "story": "Dans un atelier de carrosserie, le ventilateur d'extraction de la cabine de peinture (<b>746 W</b>, contacteur <b>KM1</b>) démarre avec le bouton vert <b>Marche</b> et reste en marche après qu'on l'a relâché; le bouton rouge <b>Arrêt</b>, l'arrêt d'urgence <b>AU1</b> ou la surcharge <b>OL1</b> l'arrêtent. Le détecteur de débit <b>FLS1</b> (<b>actionné = air extrait en circulation</b>) confirme que l'air circule. Quand le ventilateur tourne <b>et</b> que FLS1 est actionné, la minuterie <b>TR1</b> compte une purge de <b>5 s</b>; ensuite le voyant vert <b>L1</b> « Prêt à peindre » s'allume. Tant que le bouton <b>Peinture</b> est gardé enfoncé et que la cabine est prête, l'électrovanne <b>Y1</b> de l'air du pistolet est ouverte. Si le débit tombe (FLS1 relâché), la vanne se ferme, le voyant s'éteint et la purge de 5 s doit être refaite. Rien ne redémarre tout seul après un arrêt, une surcharge ou une panne de courant.",
+ "hint": "Le maintien se fait sur le bouton Marche seulement. La minuterie TR1 est alimentée seulement si le ventilateur tourne et si FLS1 est actionné (FLS1 actionné = air en circulation); son contact temporisé autorise à la fois le voyant et la vanne.",
+ "secs": [
+  {
+   "id": "C",
+   "pre": "ca24",
+   "rows": 5,
+   "name": "Commande 24 V c.a."
+  },
+  {
+   "id": "P",
+   "pre": "ca120",
+   "rows": 1,
+   "name": "Puissance 120 V c.a."
+  }
+ ],
+ "kit": [
+  {
+   "k": "es",
+   "tag": "AU1",
+   "desc": "Arrêt d'urgence"
+  },
+  {
+   "k": "pb",
+   "tag": "PB1",
+   "desc": "Marche"
+  },
+  {
+   "k": "pb",
+   "tag": "PB2",
+   "desc": "Arrêt"
+  },
+  {
+   "k": "pb",
+   "tag": "PB3",
+   "desc": "Peinture"
+  },
+  {
+   "k": "ls",
+   "sens": "deb",
+   "tag": "FLS1",
+   "desc": "Débit d'air (actionné = air en circulation)"
+  },
+  {
+   "k": "ol",
+   "tag": "OL1",
+   "desc": "Surcharge du ventilateur"
+  },
+  {
+   "k": "relay",
+   "tag": "KM1",
+   "desc": "Contacteur du ventilateur",
+   "V": 24,
+   "dc": false
+  },
+  {
+   "k": "timer",
+   "tag": "TR1",
+   "desc": "Purge de 5 s",
+   "preset": 5,
+   "mode": "TON"
+  },
+  {
+   "k": "load",
+   "type": "coil",
+   "tag": "Y1",
+   "desc": "Électrovanne d'air du pistolet 24 V",
+   "p": {
+    "Vn": 24
+   }
+  },
+  {
+   "k": "load",
+   "type": "lamp",
+   "tag": "L1",
+   "desc": "Voyant : prêt à peindre",
+   "p": {
+    "Vn": 24,
+    "color": "V"
+   }
+  },
+  {
+   "k": "load",
+   "type": "motor",
+   "tag": "M1",
+   "desc": "Ventilateur d'extraction",
+   "p": {
+    "P": 746,
+    "Vn": 120
+   }
+  }
+ ],
+ "tests": [
+  {
+   "t": "Démarrage et purge",
+   "steps": [
+    {
+     "m": "Au repos : tout est arrêté",
+     "ex": {
+      "M1": false,
+      "KM1": false,
+      "L1": false,
+      "Y1": false
+     }
+    },
+    {
+     "m": "Débit actionné et bouton Peinture enfoncé alors que le ventilateur est arrêté : rien ne se passe",
+     "do": {
+      "ls": {
+       "FLS1": true
+      },
+      "press": "PB3"
+     },
+     "wait": 5.5,
+     "ex": {
+      "M1": false,
+      "KM1": false,
+      "L1": false,
+      "Y1": false
+     }
+    },
+    {
+     "m": "",
+     "do": {
+      "release": "PB3",
+      "ls": {
+       "FLS1": false
+      }
+     },
+     "ex": {
+      "M1": false,
+      "KM1": false,
+      "L1": false,
+      "Y1": false
+     }
+    },
+    {
+     "m": "On appuie sur Marche : le ventilateur démarre, mais le voyant et la vanne restent éteints",
+     "do": {
+      "press": "PB1"
+     },
+     "ex": {
+      "M1": true,
+      "KM1": true,
+      "L1": false,
+      "Y1": false
+     }
+    },
+    {
+     "m": "On relâche Marche : le ventilateur reste en marche",
+     "do": {
+      "release": "PB1"
+     },
+     "wait": 0.5,
+     "ex": {
+      "M1": true,
+      "KM1": true,
+      "L1": false,
+      "Y1": false
+     }
+    },
+    {
+     "m": "Le débit s'établit (FLS1 actionné) : la purge de 5 s commence",
+     "do": {
+      "ls": {
+       "FLS1": true
+      }
+     },
+     "wait": 4.5,
+     "ex": {
+      "M1": true,
+      "KM1": true,
+      "L1": false,
+      "Y1": false
+     }
+    },
+    {
+     "m": "Pendant la purge, le bouton Peinture n'ouvre pas la vanne",
+     "do": {
+      "press": "PB3"
+     },
+     "ex": {
+      "M1": true,
+      "KM1": true,
+      "L1": false,
+      "Y1": false
+     }
+    },
+    {
+     "m": "On relâche Peinture; la purge est terminée : le voyant Prêt à peindre s'allume",
+     "do": {
+      "release": "PB3"
+     },
+     "wait": 0.8,
+     "ex": {
+      "M1": true,
+      "KM1": true,
+      "L1": true,
+      "Y1": false
+     }
+    },
+    {
+     "m": "Prêt : on garde le bouton Peinture enfoncé, la vanne s'ouvre",
+     "do": {
+      "press": "PB3"
+     },
+     "ex": {
+      "M1": true,
+      "KM1": true,
+      "L1": true,
+      "Y1": true
+     }
+    },
+    {
+     "m": "On relâche Peinture : la vanne se ferme, le ventilateur et le voyant restent",
+     "do": {
+      "release": "PB3"
+     },
+     "ex": {
+      "M1": true,
+      "KM1": true,
+      "L1": true,
+      "Y1": false
+     }
+    }
+   ]
+  },
+  {
+   "t": "Perte de débit d'air",
+   "steps": [
+    {
+     "m": "On appuie sur Marche : le ventilateur démarre",
+     "do": {
+      "press": "PB1"
+     },
+     "ex": {
+      "M1": true,
+      "KM1": true,
+      "L1": false,
+      "Y1": false
+     }
+    },
+    {
+     "m": "On relâche Marche : le ventilateur reste en marche",
+     "do": {
+      "release": "PB1"
+     },
+     "wait": 0.5,
+     "ex": {
+      "M1": true,
+      "KM1": true,
+      "L1": false,
+      "Y1": false
+     }
+    },
+    {
+     "m": "Le débit d'air s'établit (FLS1 actionné) : la purge de 5 s commence, pas encore prêt",
+     "do": {
+      "ls": {
+       "FLS1": true
+      }
+     },
+     "wait": 4.5,
+     "ex": {
+      "M1": true,
+      "KM1": true,
+      "L1": false,
+      "Y1": false
+     }
+    },
+    {
+     "m": "La purge est terminée : le voyant Prêt à peindre s'allume",
+     "wait": 0.8,
+     "ex": {
+      "M1": true,
+      "KM1": true,
+      "L1": true,
+      "Y1": false
+     }
+    },
+    {
+     "m": "Prêt : Peinture enfoncé, la vanne s'ouvre",
+     "do": {
+      "press": "PB3"
+     },
+     "ex": {
+      "M1": true,
+      "KM1": true,
+      "L1": true,
+      "Y1": true
+     }
+    },
+    {
+     "m": "Le filtre se bouche, le débit tombe (FLS1 relâché) : la vanne se ferme et le voyant s'éteint, le ventilateur reste en marche",
+     "do": {
+      "ls": {
+       "FLS1": false
+      }
+     },
+     "ex": {
+      "M1": true,
+      "KM1": true,
+      "L1": false,
+      "Y1": false
+     }
+    },
+    {
+     "m": "Même si Peinture est enfoncé, rien ne sort tant que la purge n'est pas refaite",
+     "do": {
+      "press": "PB3"
+     },
+     "wait": 1,
+     "ex": {
+      "M1": true,
+      "KM1": true,
+      "L1": false,
+      "Y1": false
+     }
+    },
+    {
+     "m": "Le débit revient : la purge recommence, la vanne reste fermée",
+     "do": {
+      "ls": {
+       "FLS1": true
+      }
+     },
+     "wait": 4.5,
+     "ex": {
+      "M1": true,
+      "KM1": true,
+      "L1": false,
+      "Y1": false
+     }
+    },
+    {
+     "m": "Purge terminée : le voyant s'allume et la vanne s'ouvre (Peinture toujours enfoncé)",
+     "wait": 0.8,
+     "ex": {
+      "M1": true,
+      "KM1": true,
+      "L1": true,
+      "Y1": true
+     }
+    }
+   ]
+  },
+  {
+   "t": "Arrêt et arrêt d'urgence",
+   "steps": [
+    {
+     "m": "On appuie sur Marche : le ventilateur démarre",
+     "do": {
+      "press": "PB1"
+     },
+     "ex": {
+      "M1": true,
+      "KM1": true,
+      "L1": false,
+      "Y1": false
+     }
+    },
+    {
+     "m": "On relâche Marche : le ventilateur reste en marche",
+     "do": {
+      "release": "PB1"
+     },
+     "wait": 0.5,
+     "ex": {
+      "M1": true,
+      "KM1": true,
+      "L1": false,
+      "Y1": false
+     }
+    },
+    {
+     "m": "Le débit d'air s'établit (FLS1 actionné) : la purge de 5 s commence, pas encore prêt",
+     "do": {
+      "ls": {
+       "FLS1": true
+      }
+     },
+     "wait": 4.5,
+     "ex": {
+      "M1": true,
+      "KM1": true,
+      "L1": false,
+      "Y1": false
+     }
+    },
+    {
+     "m": "La purge est terminée : le voyant Prêt à peindre s'allume",
+     "wait": 0.8,
+     "ex": {
+      "M1": true,
+      "KM1": true,
+      "L1": true,
+      "Y1": false
+     }
+    },
+    {
+     "m": "Peinture enfoncé : la vanne s'ouvre",
+     "do": {
+      "press": "PB3"
+     },
+     "ex": {
+      "M1": true,
+      "KM1": true,
+      "L1": true,
+      "Y1": true
+     }
+    },
+    {
+     "m": "On appuie sur le bouton rouge Arrêt : tout s'arrête",
+     "do": {
+      "press": "PB2"
+     },
+     "ex": {
+      "M1": false,
+      "KM1": false,
+      "L1": false,
+      "Y1": false
+     }
+    },
+    {
+     "m": "On relâche Arrêt : rien ne redémarre tout seul",
+     "do": {
+      "release": "PB2"
+     },
+     "wait": 1,
+     "ex": {
+      "M1": false,
+      "KM1": false,
+      "L1": false,
+      "Y1": false
+     }
+    },
+    {
+     "m": "",
+     "do": {
+      "release": "PB3"
+     },
+     "ex": {
+      "M1": false,
+      "KM1": false,
+      "L1": false,
+      "Y1": false
+     }
+    },
+    {
+     "m": "On redémarre : Marche, le débit est toujours actionné; la purge recommence à zéro",
+     "do": {
+      "press": "PB1"
+     },
+     "ex": {
+      "M1": true,
+      "KM1": true,
+      "L1": false,
+      "Y1": false
+     }
+    },
+    {
+     "m": "",
+     "do": {
+      "release": "PB1"
+     },
+     "wait": 4.5,
+     "ex": {
+      "M1": true,
+      "KM1": true,
+      "L1": false,
+      "Y1": false
+     }
+    },
+    {
+     "m": "Prêt de nouveau",
+     "wait": 0.8,
+     "ex": {
+      "M1": true,
+      "KM1": true,
+      "L1": true,
+      "Y1": false
+     }
+    },
+    {
+     "m": "Arrêt d'urgence enfoncé : tout s'arrête",
+     "do": {
+      "es": {
+       "AU1": true
+      }
+     },
+     "ex": {
+      "M1": false,
+      "KM1": false,
+      "L1": false,
+      "Y1": false
+     }
+    },
+    {
+     "m": "On libère l'arrêt d'urgence : rien ne redémarre tout seul",
+     "do": {
+      "es": {
+       "AU1": false
+      }
+     },
+     "wait": 6,
+     "ex": {
+      "M1": false,
+      "KM1": false,
+      "L1": false,
+      "Y1": false
+     }
+    }
+   ]
+  },
+  {
+   "t": "Surcharge et panne de courant",
+   "steps": [
+    {
+     "m": "On appuie sur Marche : le ventilateur démarre",
+     "do": {
+      "press": "PB1"
+     },
+     "ex": {
+      "M1": true,
+      "KM1": true,
+      "L1": false,
+      "Y1": false
+     }
+    },
+    {
+     "m": "On relâche Marche : le ventilateur reste en marche",
+     "do": {
+      "release": "PB1"
+     },
+     "wait": 0.5,
+     "ex": {
+      "M1": true,
+      "KM1": true,
+      "L1": false,
+      "Y1": false
+     }
+    },
+    {
+     "m": "Le débit d'air s'établit (FLS1 actionné) : la purge de 5 s commence, pas encore prêt",
+     "do": {
+      "ls": {
+       "FLS1": true
+      }
+     },
+     "wait": 4.5,
+     "ex": {
+      "M1": true,
+      "KM1": true,
+      "L1": false,
+      "Y1": false
+     }
+    },
+    {
+     "m": "La purge est terminée : le voyant Prêt à peindre s'allume",
+     "wait": 0.8,
+     "ex": {
+      "M1": true,
+      "KM1": true,
+      "L1": true,
+      "Y1": false
+     }
+    },
+    {
+     "m": "Le relais de surcharge OL1 déclenche : le ventilateur s'arrête, le voyant s'éteint",
+     "do": {
+      "ol": {
+       "OL1": true
+      }
+     },
+     "ex": {
+      "M1": false,
+      "KM1": false,
+      "L1": false,
+      "Y1": false
+     }
+    },
+    {
+     "m": "OL1 est réarmé : rien ne redémarre tout seul",
+     "do": {
+      "ol": {
+       "OL1": false
+      }
+     },
+     "wait": 6,
+     "ex": {
+      "M1": false,
+      "KM1": false,
+      "L1": false,
+      "Y1": false
+     }
+    },
+    {
+     "m": "On redémarre avec Marche : la purge recommence",
+     "do": {
+      "press": "PB1"
+     },
+     "ex": {
+      "M1": true,
+      "KM1": true,
+      "L1": false,
+      "Y1": false
+     }
+    },
+    {
+     "m": "",
+     "do": {
+      "release": "PB1"
+     },
+     "wait": 4.5,
+     "ex": {
+      "M1": true,
+      "KM1": true,
+      "L1": false,
+      "Y1": false
+     }
+    },
+    {
+     "m": "Prêt de nouveau",
+     "wait": 0.8,
+     "ex": {
+      "M1": true,
+      "KM1": true,
+      "L1": true,
+      "Y1": false
+     }
+    },
+    {
+     "m": "Coupure de courant : tout s'arrête",
+     "do": {
+      "power": false
+     },
+     "ex": {
+      "M1": false,
+      "KM1": false,
+      "L1": false,
+      "Y1": false
+     }
+    },
+    {
+     "m": "Le courant revient : rien ne redémarre tout seul",
+     "do": {
+      "power": true
+     },
+     "wait": 6,
+     "ex": {
+      "M1": false,
+      "KM1": false,
+      "L1": false,
+      "Y1": false
+     }
+    }
+   ]
+  }
+ ],
+ "ideal": {
+  "list": [
+   [
+    0,
+    0,
+    "estop",
+    {
+     "tag": "AU1",
+     "desc": "Arrêt d'urgence"
+    }
+   ],
+   [
+    0,
+    1,
+    "pbnf",
+    {
+     "tag": "PB2",
+     "desc": "Arrêt"
+    }
+   ],
+   [
+    0,
+    2,
+    "pbno",
+    {
+     "tag": "PB1",
+     "desc": "Marche"
+    }
+   ],
+   [
+    0,
+    [
+     3,
+     4
+    ],
+    "wire"
+   ],
+   [
+    0,
+    5,
+    "coil",
+    {
+     "tag": "KM1",
+     "desc": "Ventilateur",
+     "Vn": 24
+    }
+   ],
+   [
+    0,
+    6,
+    "ol",
+    {
+     "tag": "OL1",
+     "desc": ""
+    }
+   ],
+   [
+    0,
+    7,
+    "wire"
+   ],
+   [
+    1,
+    2,
+    "no",
+    {
+     "tag": "KM1",
+     "desc": "Maintien"
+    }
+   ],
+   [
+    2,
+    0,
+    "no",
+    {
+     "tag": "KM1",
+     "desc": ""
+    }
+   ],
+   [
+    2,
+    1,
+    "lsno",
+    {
+     "tag": "FLS1",
+     "desc": "Débit d'air (actionné = air en circulation)",
+     "sens": "deb"
+    }
+   ],
+   [
+    2,
+    [
+     2,
+     4
+    ],
+    "wire"
+   ],
+   [
+    2,
+    5,
+    "timer",
+    {
+     "tag": "TR1",
+     "desc": "Purge",
+     "mode": "TON",
+     "preset": 5,
+     "Vn": 24
+    }
+   ],
+   [
+    2,
+    [
+     6,
+     7
+    ],
+    "wire"
+   ],
+   [
+    3,
+    0,
+    "tno",
+    {
+     "tag": "TR1",
+     "desc": ""
+    }
+   ],
+   [
+    3,
+    [
+     1,
+     5
+    ],
+    "wire"
+   ],
+   [
+    3,
+    6,
+    "lamp",
+    {
+     "tag": "L1",
+     "desc": "Prêt à peindre",
+     "Vn": 24,
+     "color": "V"
+    }
+   ],
+   [
+    3,
+    7,
+    "wire"
+   ],
+   [
+    4,
+    0,
+    "tno",
+    {
+     "tag": "TR1",
+     "desc": ""
+    }
+   ],
+   [
+    4,
+    1,
+    "pbno",
+    {
+     "tag": "PB3",
+     "desc": "Peinture"
+    }
+   ],
+   [
+    4,
+    [
+     2,
+     4
+    ],
+    "wire"
+   ],
+   [
+    4,
+    5,
+    "coil",
+    {
+     "tag": "Y1",
+     "desc": "Vanne d'air du pistolet",
+     "Vn": 24
+    }
+   ],
+   [
+    4,
+    [
+     6,
+     7
+    ],
+    "wire"
+   ],
+   [
+    5,
+    0,
+    "no",
+    {
+     "tag": "KM1",
+     "desc": ""
+    }
+   ],
+   [
+    5,
+    1,
+    "olh",
+    {
+     "tag": "OL1",
+     "desc": ""
+    }
+   ],
+   [
+    5,
+    [
+     2,
+     5
+    ],
+    "wire"
+   ],
+   [
+    5,
+    6,
+    "motor",
+    {
+     "tag": "M1",
+     "desc": "Ventilateur d'extraction",
+     "P": 746,
+     "Vn": 120
+    }
+   ],
+   [
+    5,
+    7,
+    "wire"
+   ]
+  ],
+  "links": [
+   "0,2",
+   "0,3"
+  ]
+ },
+ "keys": [
+  "<b>Maintien sur Marche</b> : un contact NO de KM1 en parallèle sur le bouton Marche seulement; l'arrêt d'urgence, le bouton Arrêt (NF) et OL1 (après la bobine) restent en série.",
+  "<b>La purge</b> : TR1 (TON, 5 s) n'est alimentée que si KM1 est fermé <b>et</b> que FLS1 est actionné. Si le débit disparaît, TR1 retombe tout de suite et le délai repart à zéro.",
+  "<b>Le contact temporisé de TR1</b> commande le voyant et sert de permissif en série avec le bouton Peinture pour la vanne Y1 : pas de peinture sans purge ni sans débit.",
+  "Comme le maintien est perdu à l'arrêt, à la surcharge ou à la panne, le ventilateur ne repart jamais tout seul."
+ ],
+ "qs": [
+  [
+   "Courant du ventilateur de 746 W sur 120 V",
+   "6,2 A (746 W ÷ 120 V)."
+  ],
+  [
+   "Pourquoi TR1 passe-t-elle par le contact de KM1 et pas seulement par FLS1?",
+   "Sans le contact de KM1, un détecteur de débit actionné par erreur lancerait la purge alors que le ventilateur est arrêté : le voyant « Prêt à peindre » pourrait s'allumer sans air."
+  ]
+ ]
+}
