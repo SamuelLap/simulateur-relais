@@ -79,6 +79,14 @@
    "lvl": 3,
    "icon": "🎨",
    "sum": "Ventilateur, détecteur de débit, purge de 5 s et vanne de pistolet verrouillée."
+  },
+  {
+   "date": "2026-12-31",
+   "file": "2026-12-31.json",
+   "title": "L'éclairage de stationnement avec minuterie de sécurité",
+   "lvl": 2,
+   "icon": "💡",
+   "sum": "Éclairage avec maintien, photocellule de jour et extinction automatique après 6 s."
   }
  ]
 }

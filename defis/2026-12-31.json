@@ -1,0 +1,510 @@
+{
+ "lvl": 2,
+ "icon": "💡",
+ "title": "L'éclairage de stationnement avec minuterie de sécurité",
+ "sum": "Éclairage avec maintien, photocellule de jour et extinction automatique après 6 s.",
+ "story": "Un lampadaire de stationnement de <b>500 W</b> s'allume avec le bouton vert <b>Marche</b> et s'éteint avec le bouton rouge <b>Arrêt</b> (l'Arrêt l'emporte). Le contacteur <b>KM1</b> commande l'éclairage et le voyant vert <b>L1</b> « Éclairage allumé ». La photocellule <b>LS1</b> est <b>actionnée quand il fait jour</b> : de jour, Marche ne fait rien, et si le jour se lève pendant que l'éclairage est allumé, il s'éteint. Par sécurité, une minuterie <b>TR1</b> éteint tout <b>6 s</b> après l'allumage (durée réduite pour l'exercice). L'éclairage ne se rallume jamais tout seul : il faut un nouvel appui sur Marche.",
+ "hint": "Mets la photocellule (NF, car actionnée = jour) et le contact de la minuterie en série avec Arrêt, <b>avant</b> le maintien. La minuterie TR1 est alimentée en même temps que KM1 : un TON de 6 s ouvre son contact NF au bout de 6 s.",
+ "secs": [
+  {
+   "id": "C",
+   "pre": "ca24",
+   "rows": 4,
+   "name": "Commande 24 V c.a."
+  },
+  {
+   "id": "P",
+   "pre": "ca120",
+   "rows": 1,
+   "name": "Puissance 120 V c.a."
+  }
+ ],
+ "kit": [
+  {
+   "k": "pb",
+   "tag": "PB1",
+   "desc": "Marche"
+  },
+  {
+   "k": "pb",
+   "tag": "PB2",
+   "desc": "Arrêt"
+  },
+  {
+   "k": "ls",
+   "tag": "LS1",
+   "desc": "Photocellule (actionné = il fait jour)"
+  },
+  {
+   "k": "relay",
+   "tag": "KM1",
+   "desc": "Contacteur de l'éclairage",
+   "V": 24,
+   "dc": false
+  },
+  {
+   "k": "timer",
+   "tag": "TR1",
+   "desc": "Extinction de sécurité",
+   "preset": 6,
+   "mode": "TON"
+  },
+  {
+   "k": "load",
+   "type": "lamp",
+   "tag": "L1",
+   "desc": "Voyant vert : éclairage allumé",
+   "p": {
+    "Vn": 24,
+    "color": "V"
+   }
+  },
+  {
+   "k": "load",
+   "type": "bulb",
+   "tag": "H1",
+   "desc": "Lampadaire 500 W",
+   "p": {
+    "P": 500,
+    "Vn": 120
+   }
+  }
+ ],
+ "tests": [
+  {
+   "t": "Allumage et arrêt",
+   "steps": [
+    {
+     "m": "Au repos : tout est éteint",
+     "ex": {
+      "H1": false,
+      "L1": false,
+      "KM1": false,
+      "TR1": false
+     }
+    },
+    {
+     "m": "Il fait nuit, mais sans appui sur Marche rien ne s'allume",
+     "wait": 1,
+     "ex": {
+      "H1": false,
+      "L1": false,
+      "KM1": false,
+      "TR1": false
+     }
+    },
+    {
+     "m": "Marche : le lampadaire et le voyant s'allument",
+     "do": {
+      "press": "PB1"
+     },
+     "ex": {
+      "H1": true,
+      "L1": true,
+      "KM1": true,
+      "TR1": true
+     }
+    },
+    {
+     "m": "On relâche Marche : ça reste allumé",
+     "do": {
+      "release": "PB1"
+     },
+     "wait": 1,
+     "ex": {
+      "H1": true,
+      "L1": true,
+      "KM1": true,
+      "TR1": true
+     }
+    },
+    {
+     "m": "Arrêt : tout s'éteint",
+     "do": {
+      "press": "PB2"
+     },
+     "ex": {
+      "H1": false,
+      "L1": false,
+      "KM1": false,
+      "TR1": false
+     }
+    },
+    {
+     "m": "On relâche Arrêt : ça reste éteint",
+     "do": {
+      "release": "PB2"
+     },
+     "wait": 1,
+     "ex": {
+      "H1": false,
+      "L1": false,
+      "KM1": false,
+      "TR1": false
+     }
+    }
+   ]
+  },
+  {
+   "t": "Minuterie de sécurité",
+   "steps": [
+    {
+     "m": "",
+     "do": {
+      "press": "PB1"
+     }
+    },
+    {
+     "m": "Après l'allumage, on relâche Marche",
+     "do": {
+      "release": "PB1"
+     },
+     "ex": {
+      "H1": true,
+      "L1": true,
+      "KM1": true,
+      "TR1": true
+     }
+    },
+    {
+     "m": "Après 4,5 s, c'est encore allumé",
+     "wait": 4.5,
+     "ex": {
+      "H1": true,
+      "L1": true,
+      "KM1": true,
+      "TR1": true
+     }
+    },
+    {
+     "m": "Après 6 s, la minuterie éteint tout",
+     "wait": 1.8,
+     "ex": {
+      "H1": false,
+      "L1": false,
+      "KM1": false,
+      "TR1": false
+     }
+    },
+    {
+     "m": "Ça ne se rallume pas tout seul",
+     "wait": 1.5,
+     "ex": {
+      "H1": false,
+      "L1": false,
+      "KM1": false,
+      "TR1": false
+     }
+    },
+    {
+     "m": "Un nouvel appui sur Marche rallume",
+     "do": {
+      "press": "PB1"
+     },
+     "ex": {
+      "H1": true,
+      "L1": true,
+      "KM1": true,
+      "TR1": true
+     }
+    },
+    {
+     "m": "",
+     "do": {
+      "release": "PB1"
+     },
+     "ex": {
+      "H1": true,
+      "L1": true,
+      "KM1": true,
+      "TR1": true
+     }
+    }
+   ]
+  },
+  {
+   "t": "Photocellule de jour",
+   "steps": [
+    {
+     "m": "Il fait jour (photocellule actionnée) : Marche ne fait rien",
+     "do": {
+      "ls": {
+       "LS1": true
+      },
+      "press": "PB1"
+     },
+     "wait": 0.5,
+     "ex": {
+      "H1": false,
+      "L1": false,
+      "KM1": false,
+      "TR1": false
+     }
+    },
+    {
+     "m": "",
+     "do": {
+      "release": "PB1"
+     },
+     "ex": {
+      "H1": false,
+      "L1": false,
+      "KM1": false,
+      "TR1": false
+     }
+    },
+    {
+     "m": "La nuit tombe, puis Marche allume",
+     "do": {
+      "ls": {
+       "LS1": false
+      },
+      "press": "PB1"
+     },
+     "ex": {
+      "H1": true,
+      "L1": true,
+      "KM1": true,
+      "TR1": true
+     }
+    },
+    {
+     "m": "",
+     "do": {
+      "release": "PB1"
+     },
+     "ex": {
+      "H1": true,
+      "L1": true,
+      "KM1": true,
+      "TR1": true
+     }
+    },
+    {
+     "m": "Le jour se lève : l'éclairage s'éteint",
+     "do": {
+      "ls": {
+       "LS1": true
+      }
+     },
+     "ex": {
+      "H1": false,
+      "L1": false,
+      "KM1": false,
+      "TR1": false
+     }
+    },
+    {
+     "m": "La nuit revient : ça ne se rallume pas tout seul",
+     "do": {
+      "ls": {
+       "LS1": false
+      }
+     },
+     "wait": 1,
+     "ex": {
+      "H1": false,
+      "L1": false,
+      "KM1": false,
+      "TR1": false
+     }
+    }
+   ]
+  }
+ ],
+ "ideal": {
+  "list": [
+   [
+    0,
+    0,
+    "pbnf",
+    {
+     "tag": "PB2",
+     "desc": "Arrêt"
+    }
+   ],
+   [
+    0,
+    1,
+    "lsnf",
+    {
+     "tag": "LS1",
+     "desc": "Photocellule (actionné = il fait jour)"
+    }
+   ],
+   [
+    0,
+    2,
+    "tnf",
+    {
+     "tag": "TR1",
+     "desc": "Extinction de sécurité"
+    }
+   ],
+   [
+    0,
+    3,
+    "pbno",
+    {
+     "tag": "PB1",
+     "desc": "Marche"
+    }
+   ],
+   [
+    0,
+    4,
+    "wire"
+   ],
+   [
+    0,
+    5,
+    "coil",
+    {
+     "tag": "KM1",
+     "desc": "Éclairage",
+     "Vn": 24
+    }
+   ],
+   [
+    0,
+    [
+     6,
+     7
+    ],
+    "wire"
+   ],
+   [
+    1,
+    3,
+    "no",
+    {
+     "tag": "KM1",
+     "desc": "Maintien"
+    }
+   ],
+   [
+    2,
+    0,
+    "no",
+    {
+     "tag": "KM1",
+     "desc": ""
+    }
+   ],
+   [
+    2,
+    [
+     1,
+     4
+    ],
+    "wire"
+   ],
+   [
+    2,
+    5,
+    "timer",
+    {
+     "tag": "TR1",
+     "desc": "Extinction de sécurité",
+     "mode": "TON",
+     "preset": 6,
+     "Vn": 24
+    }
+   ],
+   [
+    2,
+    [
+     6,
+     7
+    ],
+    "wire"
+   ],
+   [
+    3,
+    0,
+    "no",
+    {
+     "tag": "KM1",
+     "desc": ""
+    }
+   ],
+   [
+    3,
+    [
+     1,
+     5
+    ],
+    "wire"
+   ],
+   [
+    3,
+    6,
+    "lamp",
+    {
+     "tag": "L1",
+     "desc": "Éclairage allumé",
+     "Vn": 24,
+     "color": "V"
+    }
+   ],
+   [
+    3,
+    7,
+    "wire"
+   ],
+   [
+    4,
+    0,
+    "no",
+    {
+     "tag": "KM1",
+     "desc": ""
+    }
+   ],
+   [
+    4,
+    [
+     1,
+     5
+    ],
+    "wire"
+   ],
+   [
+    4,
+    6,
+    "bulb",
+    {
+     "tag": "H1",
+     "desc": "Lampadaire 500 W",
+     "P": 500,
+     "Vn": 120
+    }
+   ],
+   [
+    4,
+    7,
+    "wire"
+   ]
+  ],
+  "links": [
+   "0,3",
+   "0,4"
+  ]
+ },
+ "keys": [
+  "<b>Maintien</b> : Marche fait coller KM1 et un contact NO de KM1 en parallèle sur Marche le garde allumé.",
+  "Arrêt (NF), la photocellule (NF, car actionnée = jour) et le contact NF de TR1 sont en série <b>avant</b> le maintien : n'importe lequel coupe KM1.",
+  "La minuterie <b>TON</b> TR1 est alimentée avec KM1; après 6 s, son contact NF s'ouvre et KM1 retombe, ce qui remet TR1 au repos.",
+  "Le voyant est sur un contact NO de KM1 dans la commande, le lampadaire sur un autre dans la puissance 120 V."
+ ],
+ "qs": [
+  [
+   "Courant du lampadaire de 500 W",
+   "4,17 A (500 W ÷ 120 V)."
+  ],
+  [
+   "Pourquoi la photocellule est-elle un contact NF ?",
+   "Actionnée = jour : il faut que le circuit s'ouvre de jour, donc le contact NF s'ouvre quand elle est actionnée."
+  ]
+ ]
+}
