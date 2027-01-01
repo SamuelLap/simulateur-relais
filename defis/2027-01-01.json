@@ -1,0 +1,121 @@
+{
+  "lvl": 4,
+  "icon": "🔨",
+  "title": "La poinçonneuse à deux mains",
+  "sum": "Commande à deux mains, protecteur, pressage 4 s, remontée 3 s et relais de surcharge.",
+  "story": "Une <b>poinçonneuse hydraulique</b> démarre seulement si l'opérateur appuie sur les <b>deux boutons verts</b> (main gauche et main droite) en même temps et que le <b>protecteur est fermé</b>. Le moteur de la pompe tourne pendant tout le cycle. Pendant <b>4 s</b>, l'électrovanne de <b>descente</b> est ouverte (pressage), puis elle se ferme et l'électrovanne de <b>remontée</b> s'ouvre pendant <b>3 s</b>, avec le voyant jaune « Remontée ». À la fin, tout s'arrête tout seul. Après le départ, on peut relâcher les boutons : le cycle continue. L'<b>arrêt d'urgence</b>, l'<b>ouverture du protecteur</b> ou le <b>déclenchement du relais de surcharge</b> arrêtent le cycle tout de suite, et rien ne repart tout seul.",
+  "hint": "Les deux boutons verts sont en série. Un relais de cycle se maintient; une minuterie compte le pressage, une autre la remontée. « Actionné » pour le protecteur veut dire « fermé ».",
+  "secs": [
+    {"id": "C", "pre": "ca24", "rows": 7, "name": "Commande 24 V c.a."},
+    {"id": "P", "pre": "ca120", "rows": 1, "name": "Puissance 120 V c.a."}
+  ],
+  "kit": [
+    {"k": "es", "tag": "AU1", "desc": "Arrêt d'urgence"},
+    {"k": "pb", "tag": "PB1", "desc": "Main gauche"},
+    {"k": "pb", "tag": "PB2", "desc": "Main droite"},
+    {"k": "ls", "tag": "LS1", "desc": "Protecteur (actionné = fermé)"},
+    {"k": "ol", "tag": "OL1", "desc": "Surcharge de la pompe"},
+    {"k": "relay", "tag": "CR1", "desc": "Cycle en cours", "V": 24, "dc": false},
+    {"k": "timer", "tag": "TR1", "desc": "Durée du pressage", "preset": 4, "mode": "TON"},
+    {"k": "timer", "tag": "TR2", "desc": "Durée de la remontée", "preset": 3, "mode": "TON"},
+    {"k": "load", "type": "coil", "tag": "Y1", "desc": "Électrovanne de descente 24 V", "p": {"Vn": 24}},
+    {"k": "load", "type": "coil", "tag": "Y2", "desc": "Électrovanne de remontée 24 V", "p": {"Vn": 24}},
+    {"k": "load", "type": "lamp", "tag": "L1", "desc": "Voyant : remontée", "p": {"Vn": 24, "color": "J"}},
+    {"k": "load", "type": "motor", "tag": "M1", "desc": "Moteur de la pompe", "p": {"P": 1200, "Vn": 120}}
+  ],
+  "tests": [
+    {"t": "Cycle complet", "steps": [
+      {"m": "Protecteur fermé", "do": {"ls": {"LS1": true}}},
+      {"m": "Les deux mains : la pompe tourne et la descente s'ouvre", "do": {"press": ["PB1", "PB2"]}, "ex": {"M1": true, "Y1": true, "Y2": false, "L1": false}},
+      {"m": "On relâche les deux boutons : le cycle continue", "do": {"release": ["PB1", "PB2"]}, "ex": {"M1": true, "Y1": true}},
+      {"m": "3,7 s : toujours en pressage", "wait": 3.7, "ex": {"M1": true, "Y1": true, "Y2": false, "L1": false}},
+      {"m": "Après 4 s : la descente se ferme, la remontée s'ouvre, voyant allumé", "wait": 0.6, "ex": {"M1": true, "Y1": false, "Y2": true, "L1": true}},
+      {"m": "2,5 s de remontée : encore en cours", "wait": 2.5, "ex": {"M1": true, "Y2": true, "L1": true}},
+      {"m": "Après 3 s : fin du cycle, tout s'arrête", "wait": 0.8, "ex": {"M1": false, "Y1": false, "Y2": false, "L1": false}},
+      {"m": "Rien ne repart tout seul", "wait": 8, "ex": {"M1": false, "Y1": false, "Y2": false, "L1": false}}
+    ]},
+    {"t": "Commande à deux mains", "steps": [
+      {"m": "", "do": {"ls": {"LS1": true}}},
+      {"m": "Une seule main (gauche) : rien ne démarre", "do": {"press": "PB1"}, "wait": 0.5, "ex": {"M1": false, "Y1": false}},
+      {"m": "", "do": {"release": "PB1"}},
+      {"m": "Une seule main (droite) : rien ne démarre", "do": {"press": "PB2"}, "wait": 0.5, "ex": {"M1": false, "Y1": false}},
+      {"m": "", "do": {"release": "PB2"}, "wait": 0.5, "ex": {"M1": false}}
+    ]},
+    {"t": "Protecteur ouvert", "steps": [
+      {"m": "Protecteur ouvert : les deux mains ne démarrent rien", "do": {"press": ["PB1", "PB2"]}, "wait": 0.5, "ex": {"M1": false, "Y1": false}},
+      {"m": "", "do": {"release": ["PB1", "PB2"]}},
+      {"m": "On ferme le protecteur : rien ne part tout seul", "do": {"ls": {"LS1": true}}, "wait": 0.5, "ex": {"M1": false, "Y1": false}},
+      {"m": "", "do": {"press": ["PB1", "PB2"]}, "ex": {"M1": true, "Y1": true}},
+      {"m": "", "do": {"release": ["PB1", "PB2"]}, "wait": 1},
+      {"m": "On ouvre le protecteur en plein pressage : tout s'arrête", "do": {"ls": {"LS1": false}}, "ex": {"M1": false, "Y1": false, "Y2": false, "L1": false}},
+      {"m": "On referme le protecteur : le cycle ne reprend pas", "do": {"ls": {"LS1": true}}, "wait": 5, "ex": {"M1": false, "Y1": false, "Y2": false}}
+    ]},
+    {"t": "Arrêt d'urgence pendant la remontée", "steps": [
+      {"m": "", "do": {"ls": {"LS1": true}}},
+      {"m": "", "do": {"press": ["PB1", "PB2"]}},
+      {"m": "", "do": {"release": ["PB1", "PB2"]}, "wait": 4.5, "ex": {"Y2": true}},
+      {"m": "Arrêt d'urgence pendant la remontée : tout s'arrête", "do": {"es": {"AU1": true}}, "ex": {"M1": false, "Y1": false, "Y2": false, "L1": false}},
+      {"m": "On déverrouille l'AU : rien ne repart tout seul", "do": {"es": {"AU1": false}}, "wait": 4, "ex": {"M1": false, "Y1": false, "Y2": false}},
+      {"m": "Un nouveau cycle peut démarrer", "do": {"press": ["PB1", "PB2"]}, "ex": {"M1": true, "Y1": true}},
+      {"m": "", "do": {"release": ["PB1", "PB2"]}}
+    ]},
+    {"t": "Surcharge de la pompe", "steps": [
+      {"m": "", "do": {"ls": {"LS1": true}}},
+      {"m": "", "do": {"press": ["PB1", "PB2"]}},
+      {"m": "", "do": {"release": ["PB1", "PB2"]}, "wait": 1, "ex": {"M1": true}},
+      {"m": "Le relais de surcharge déclenche : tout s'arrête", "do": {"ol": {"OL1": true}}, "ex": {"M1": false, "Y1": false, "Y2": false, "L1": false}},
+      {"m": "On réarme : rien ne repart tout seul", "do": {"ol": {"OL1": false}}, "wait": 5, "ex": {"M1": false, "Y1": false, "Y2": false}}
+    ]}
+  ],
+  "ideal": {
+    "list": [
+      [0, 0, "estop", {"tag": "AU1", "desc": ""}],
+      [0, 1, "lsno", {"tag": "LS1", "desc": "Protecteur (actionné = fermé)"}],
+      [0, 2, "tnf", {"tag": "TR2", "desc": "Fin du cycle"}],
+      [0, 3, "pbno", {"tag": "PB1", "desc": "Main gauche"}],
+      [0, 4, "pbno", {"tag": "PB2", "desc": "Main droite"}],
+      [0, 5, "coil", {"tag": "CR1", "desc": "Cycle", "Vn": 24}],
+      [0, 6, "ol", {"tag": "OL1", "desc": "Surcharge"}],
+      [0, 7, "wire"],
+      [1, 3, "no", {"tag": "CR1", "desc": "Maintien"}],
+      [1, 4, "wire"],
+      [2, 0, "no", {"tag": "CR1"}],
+      [2, [1, 4], "wire"],
+      [2, 5, "timer", {"tag": "TR1", "desc": "Pressage", "mode": "TON", "preset": 4, "Vn": 24}],
+      [2, [6, 7], "wire"],
+      [3, 0, "tno", {"tag": "TR1"}],
+      [3, [1, 4], "wire"],
+      [3, 5, "timer", {"tag": "TR2", "desc": "Remontée", "mode": "TON", "preset": 3, "Vn": 24}],
+      [3, [6, 7], "wire"],
+      [4, 0, "no", {"tag": "CR1"}],
+      [4, 1, "tnf", {"tag": "TR1"}],
+      [4, [2, 4], "wire"],
+      [4, 5, "coil", {"tag": "Y1", "desc": "Descente", "Vn": 24}],
+      [4, [6, 7], "wire"],
+      [5, 0, "tno", {"tag": "TR1"}],
+      [5, [1, 4], "wire"],
+      [5, 5, "coil", {"tag": "Y2", "desc": "Remontée", "Vn": 24}],
+      [5, [6, 7], "wire"],
+      [6, 0, "tno", {"tag": "TR1"}],
+      [6, [1, 5], "wire"],
+      [6, 6, "lamp", {"tag": "L1", "desc": "Remontée", "Vn": 24, "color": "J"}],
+      [6, 7, "wire"],
+      [7, 0, "no", {"tag": "CR1"}],
+      [7, 1, "olh", {"tag": "OL1"}],
+      [7, [2, 5], "wire"],
+      [7, 6, "motor", {"tag": "M1", "desc": "Pompe", "P": 1200, "Vn": 120}],
+      [7, 7, "wire"]
+    ],
+    "links": ["0,3", "0,5"]
+  },
+  "keys": [
+    "Les deux boutons verts sont en <b>série</b> : il faut les deux mains pour démarrer. Le contact NO de CR1 est en parallèle sur les <b>deux</b> boutons, ce qui permet de les relâcher sans arrêter le cycle.",
+    "L'arrêt d'urgence, le <b>protecteur</b> (NO actionné = fermé), le <b>NF temporisé de TR2</b> et le contact de surcharge sont en série avec la bobine de CR1 : n'importe lequel coupe le cycle.",
+    "TR1 (4 s) commence avec le cycle : son NF temporisé alimente la descente, son NO temporisé ouvre la remontée, allume le voyant et lance TR2 (3 s).",
+    "À la fin de la remontée, le NF de TR2 coupe CR1 : tout retombe et rien ne repart sans un nouveau départ à deux mains."
+  ],
+  "qs": [
+    ["Durée totale d'un cycle", "7 s (4 s de pressage + 3 s de remontée)."],
+    ["Courant de la pompe", "10 A (1200 W ÷ 120 V), en alternatif."]
+  ]
+}

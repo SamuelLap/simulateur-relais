@@ -87,6 +87,14 @@
    "lvl": 2,
    "icon": "💡",
    "sum": "Éclairage avec maintien, photocellule de jour et extinction automatique après 6 s."
+  },
+  {
+   "date": "2027-01-01",
+   "file": "2027-01-01.json",
+   "title": "La poinçonneuse à deux mains",
+   "lvl": 4,
+   "icon": "🔨",
+   "sum": "Commande à deux mains, protecteur, pressage 4 s, remontée 3 s et relais de surcharge."
   }
  ]
 }
