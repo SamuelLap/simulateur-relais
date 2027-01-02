@@ -1,0 +1,283 @@
+{
+ "lvl": 1,
+ "icon": "🐄",
+ "title": "Le ventilateur d'étable avec thermostat",
+ "sum": "Ventilation automatique quand il fait chaud, avec un bouton pour forcer la marche.",
+ "story": "Dans une étable, un ventilateur <b>M1</b> de <b>250 W</b> (120 V) est commandé par le contacteur <b>KM1</b>. Un thermostat <b>TS1</b> démarre le ventilateur tout seul quand il fait chaud (<b>TS1 actionné = température ≥ 25 °C</b>) et l'arrête quand la température redescend. Le fermier peut aussi <b>forcer la ventilation</b> avec le bouton vert « Forcer » : le ventilateur tourne tant qu'on le garde enfoncé, même s'il ne fait pas chaud. Il n'y a pas de maintien : dès que le bouton est relâché et qu'il ne fait pas chaud, le ventilateur s'arrête.",
+ "hint": "Il y a deux façons de faire tourner le ventilateur : il faut donc deux chemins <b>en parallèle</b> vers la bobine de KM1. TS1 actionné = il fait chaud (≥ 25 °C).",
+ "secs": [
+  {
+   "id": "C",
+   "pre": "ca24",
+   "rows": 2,
+   "name": "Commande 24 V c.a."
+  },
+  {
+   "id": "P",
+   "pre": "ca120",
+   "rows": 1,
+   "name": "Puissance 120 V c.a."
+  }
+ ],
+ "kit": [
+  {
+   "k": "ls",
+   "sens": "temp",
+   "tag": "TS1",
+   "desc": "Température ≥ 25 °C"
+  },
+  {
+   "k": "pb",
+   "tag": "PB1",
+   "desc": "Forcer"
+  },
+  {
+   "k": "relay",
+   "tag": "KM1",
+   "desc": "Contacteur du ventilateur",
+   "V": 24,
+   "dc": false
+  },
+  {
+   "k": "load",
+   "type": "motor",
+   "tag": "M1",
+   "desc": "Ventilateur 250 W",
+   "p": {
+    "P": 250,
+    "Vn": 120
+   }
+  }
+ ],
+ "tests": [
+  {
+   "t": "Thermostat et bouton Forcer",
+   "steps": [
+    {
+     "m": "Au repos, il ne fait pas chaud : le ventilateur est arrêté",
+     "ex": {
+      "M1": false,
+      "KM1": false
+     }
+    },
+    {
+     "m": "Il fait chaud (TS1 actionné) : le ventilateur démarre",
+     "do": {
+      "ls": {
+       "TS1": true
+      }
+     },
+     "wait": 0.5,
+     "ex": {
+      "M1": true,
+      "KM1": true
+     }
+    },
+    {
+     "m": "La température redescend : le ventilateur s'arrête",
+     "do": {
+      "ls": {
+       "TS1": false
+      }
+     },
+     "wait": 0.5,
+     "ex": {
+      "M1": false,
+      "KM1": false
+     }
+    },
+    {
+     "m": "On garde le bouton Forcer enfoncé : le ventilateur tourne",
+     "do": {
+      "press": "PB1"
+     },
+     "wait": 0.5,
+     "ex": {
+      "M1": true,
+      "KM1": true
+     }
+    },
+    {
+     "m": "On relâche Forcer : il ne fait pas chaud, le ventilateur s'arrête (pas de maintien)",
+     "do": {
+      "release": "PB1"
+     },
+     "wait": 1,
+     "ex": {
+      "M1": false,
+      "KM1": false
+     }
+    }
+   ]
+  },
+  {
+   "t": "Chaud et bouton en même temps",
+   "steps": [
+    {
+     "m": "Il fait chaud et on appuie sur Forcer : le ventilateur tourne",
+     "do": {
+      "ls": {
+       "TS1": true
+      },
+      "press": "PB1"
+     },
+     "wait": 0.5,
+     "ex": {
+      "M1": true,
+      "KM1": true
+     }
+    },
+    {
+     "m": "On relâche Forcer : il fait encore chaud, le ventilateur continue",
+     "do": {
+      "release": "PB1"
+     },
+     "wait": 0.5,
+     "ex": {
+      "M1": true,
+      "KM1": true
+     }
+    },
+    {
+     "m": "Panne de courant de la commande : le ventilateur s'arrête",
+     "do": {
+      "pw": {
+       "C": false
+      }
+     },
+     "wait": 0.5,
+     "ex": {
+      "M1": false,
+      "KM1": false
+     }
+    },
+    {
+     "m": "Le courant revient et il fait toujours chaud : le ventilateur repart",
+     "do": {
+      "pw": {
+       "C": true
+      }
+     },
+     "wait": 0.5,
+     "ex": {
+      "M1": true,
+      "KM1": true
+     }
+    },
+    {
+     "m": "La température redescend : le ventilateur s'arrête",
+     "do": {
+      "ls": {
+       "TS1": false
+      }
+     },
+     "wait": 0.5,
+     "ex": {
+      "M1": false,
+      "KM1": false
+     }
+    }
+   ]
+  }
+ ],
+ "ideal": {
+  "list": [
+   [
+    0,
+    0,
+    "lsno",
+    {
+     "tag": "TS1",
+     "desc": "Température ≥ 25 °C",
+     "sens": "temp"
+    }
+   ],
+   [
+    0,
+    [
+     1,
+     4
+    ],
+    "wire"
+   ],
+   [
+    0,
+    5,
+    "coil",
+    {
+     "tag": "KM1",
+     "desc": "Contacteur du ventilateur",
+     "Vn": 24
+    }
+   ],
+   [
+    0,
+    [
+     6,
+     7
+    ],
+    "wire"
+   ],
+   [
+    1,
+    0,
+    "pbno",
+    {
+     "tag": "PB1",
+     "desc": "Forcer"
+    }
+   ],
+   [
+    2,
+    0,
+    "no",
+    {
+     "tag": "KM1",
+     "desc": ""
+    }
+   ],
+   [
+    2,
+    [
+     1,
+     5
+    ],
+    "wire"
+   ],
+   [
+    2,
+    6,
+    "motor",
+    {
+     "tag": "M1",
+     "desc": "Ventilateur 250 W",
+     "P": 250,
+     "Vn": 120
+    }
+   ],
+   [
+    2,
+    7,
+    "wire"
+   ]
+  ],
+  "links": [
+   "0,1"
+  ]
+ },
+ "keys": [
+  "<b>Deux chemins en parallèle</b> : le thermostat TS1 (NO, fermé quand il fait chaud) et le bouton Forcer alimentent chacun la bobine de KM1; un seul suffit.",
+  "<b>Pas de maintien</b> : aucun contact de KM1 en parallèle sur le bouton, donc le ventilateur s'arrête dès que le bouton est relâché et qu'il ne fait plus chaud.",
+  "Le contact de puissance de KM1 alimente le ventilateur en 120 V; le thermostat et le bouton ne voient que la commande 24 V."
+ ],
+ "qs": [
+  [
+   "Courant du ventilateur",
+   "2,08 A (250 W ÷ 120 V)."
+  ],
+  [
+   "Pourquoi le thermostat et le bouton sont-ils en parallèle et non en série?",
+   "En parallèle, il suffit d'un des deux pour alimenter KM1 (fonction OU); en série, il faudrait les deux en même temps (fonction ET)."
+  ]
+ ]
+}
